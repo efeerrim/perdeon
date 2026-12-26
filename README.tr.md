@@ -1,0 +1,220 @@
+<p align="center"><a href="README.md">English</a> | <strong>Türkçe</strong></p>
+
+<p align="center"><img src="packaging/macos/icon/perdeon.svg" width="128" height="128" alt="Perdeon logosu: bir ekran ve yanında perdenin arkasındaki ikinci ekran"></p>
+
+<h1 align="center">Perdeon</h1>
+
+<p align="center"><strong>Ekranların, senin kuralların.</strong><br><sub>Your displays, your rules.</sub></p>
+
+<p align="center">
+  <a href="https://github.com/efeerrim/perdeon/releases"><img src="https://img.shields.io/github/v/release/efeerrim/perdeon?include_prereleases&amp;label=s%C3%BCr%C3%BCm&amp;color=1D5FD6" alt="En yeni sürüm"></a>
+  <a href="#katkı-ve-lisans"><img src="https://img.shields.io/badge/lisans-MIT%20veya%20Apache--2.0-1D5FD6" alt="Lisans: MIT veya Apache-2.0"></a>
+  <a href="https://github.com/efeerrim/perdeon/actions/workflows/ci.yml"><img src="https://github.com/efeerrim/perdeon/actions/workflows/ci.yml/badge.svg?branch=main" alt="Otomatik testlerin sonucu"></a>
+  <a href="#platform-desteği"><img src="https://img.shields.io/badge/platformlar-Linux%20%7C%20Windows%20%7C%20macOS-525866" alt="Platformlar: Linux, Windows, macOS"></a>
+</p>
+
+<p align="center">
+Perdeon, karşınızdakilere bakan ekranda sizin seçtiğiniz posteri gösterir.<br>
+Kendi ekranınızı yalnızca siz istediğinizde görürler.
+</p>
+
+<p align="center">
+  <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/Perdeon-0.3.0-beta.1-macos-universal.dmg"><img src="docs/images/download-macos.tr.svg" width="256" height="64" alt="macOS için indir (DMG, Deneysel)"></a>
+  <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/Perdeon-0.3.0-beta.1-windows-x64-setup.exe"><img src="docs/images/download-windows.tr.svg" width="256" height="64" alt="Windows için indir (kurulum programı, Windows 11'de Beta)"></a>
+  <a href="#linux"><img src="docs/images/download-linux.tr.svg" width="256" height="64" alt="Linux için indir (DEB, RPM veya TAR.GZ, Beta)"></a>
+</p>
+
+<p align="center">
+  Linux: <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/perdeon_0.3.0-beta.1_amd64.deb">DEB</a> · <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/perdeon-0.3.0-beta.1-1.x86_64.rpm">RPM</a> · <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/perdeon-0.3.0-beta.1-linux-x86_64.tar.gz">TAR.GZ</a> &nbsp;|&nbsp;
+  Windows: <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/Perdeon-0.3.0-beta.1-windows-x64-portable.zip">taşınabilir ZIP</a> &nbsp;|&nbsp;
+  <a href="https://github.com/efeerrim/perdeon/releases/tag/v0.3.0-beta.1">Bütün dosyalar ve sağlama toplamları</a>
+</p>
+
+<p align="center"><sub><strong>Beta:</strong> temel işlevler testlerimizde çalıştı. <strong>Deneysel:</strong> az denendi, bazı şeyler çalışmayabilir. Windows 10 da Deneysel.</sub></p>
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/home.tr.dark.png">
+  <img src="docs/images/home.tr.light.png" width="780" alt="Perdeon'un ana ekranı. İki ekran çizili, ikincisinde bir karşılama posteri var. Altında üç seçenek: Poster göster, Ekranımı paylaş, Otomatik geçiş.">
+</picture>
+</p>
+
+## Özellikler
+
+- **Karşı ekranda sizin posteriniz.** Bir resim veya düz renk, istediğiniz yerde logonuzla.
+- **Tek tıkla paylaşım.** Siz posteri geri getirene kadar karşı ekran sizinkinin aynısını gösterir.
+- **Otomatik geçiş.** Seçtiğiniz bir program açılınca paylaşım başlar, kapatınca poster geri gelir.
+- **İmleç sizde kalır.** Posterin üzerine kaçmaz ([Wayland dışında](docs/KNOWN_LIMITATIONS.tr.md#linux-wayland)).
+- **Ekranlarınız eski hâline döner.** Perdeon bir şeyi değiştirmeden önce ekran düzeninizi kaydeder.
+- **Türkçe ve İngilizce, açık ve koyu.** Pencere sisteminize veya seçiminize uyar.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/setup.tr.dark.png">
+        <img src="docs/images/setup.tr.light.png" width="100%" alt="Kurulumun ilk sayfası: Perdeon'a hoş geldiniz, 5 adımın birincisi, dil seçimiyle.">
+      </picture>
+      <br><strong>İlk kurulum.</strong> Beş kısa adımda ekranlarınız bulunur ve poster ayarlanır.
+    </td>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/automatic.tr.dark.png">
+        <img src="docs/images/automatic.tr.light.png" width="100%" alt="Otomatik geçiş sayfası. Uygulama listesinde LibreOffice ve posterin dönmesinden önceki bekleme süresi var.">
+      </picture>
+      <br><strong>Otomatik geçiş.</strong> Uygulamaları ve Perdeon'un önce sorup sormayacağını seçin.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/poster.tr.dark.png">
+        <img src="docs/images/poster.tr.light.png" width="100%" alt="Poster sayfası. Önizleme, arka plan resmi, logonun yeri ve boyutu.">
+      </picture>
+      <br><strong>Poster ve logo.</strong> Önizleme, karşı ekranda ne görüneceğini gösterir.
+    </td>
+    <td valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/advanced.tr.dark.png">
+        <img src="docs/images/advanced.tr.light.png" width="100%" alt="Gelişmiş ayarlarda otomasyon kuralları sayfası. İzlenen programlar ve hazır seçenekler.">
+      </picture>
+      <br><strong>Gelişmiş ayarlar.</strong> Kurallar, profiller ve tanılama. Gerekene kadar yolunuza çıkmaz.
+    </td>
+  </tr>
+</table>
+
+## Nerede işe yarar?
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens-poster.tr.dark.png">
+        <img src="docs/images/screens-poster.tr.light.png" width="100%" alt="İki ekran. Soldakinde kişisel notlar açık, sağdakinde karşılama posteri var.">
+      </picture>
+      <br>Siz notlarınızı okursunuz. Karşınızdaki posteri görür.
+    </td>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens-shared.tr.dark.png">
+        <img src="docs/images/screens-shared.tr.light.png" width="100%" alt="İki ekran. İkisinde de aynı kat planı var.">
+      </picture>
+      <br>Kat planını açarsınız. İkiniz de görürsünüz.
+    </td>
+  </tr>
+</table>
+
+- **Görüşme odaları ve ofisler:** planı, raporu veya teklifi sırası gelince gösterin, öncesinde hiçbir şey görünmesin.
+- **Danışmalar ve bekleme salonları:** aynı bilgisayar iş görürken karşıda bir karşılama ekranı dursun.
+- **Sınıflar ve toplantı odaları:** sunum açılana kadar projeksiyonda kapak sayfası kalsın.
+- **Mağazalar ve tezgâhlar:** müşteri ekranında kampanyanız, sizin ekranınızda kasanız olsun.
+
+## Kurulum
+
+İki ekran gerekir. Sisteminize uygun dosyayı indirip açın, sonra **Perdeon**'u diğer programlar gibi başlatın. Ekranlarınızı
+bulur ve posterin hangisinde duracağını sorar.
+
+Paketlerde Microsoft veya Apple imzası yok, bu yüzden Windows ve macOS bir kez uyarır.
+[Uyarı ne anlama geliyor?](docs/INSTALLATION.tr.md#ilk-açılıştan-önce)
+
+### macOS
+
+[DMG dosyasını indirin](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/Perdeon-0.3.0-beta.1-macos-universal.dmg)
+ve Perdeon'u *Uygulamalar* klasörüne sürükleyin. macOS açmayı reddederse *Sistem Ayarları*, *Gizlilik ve Güvenlik*
+bölümünde *Yine de Aç*'ı seçin. macOS 12 ve sonrası, Apple Silicon ve Intel. **Deneysel.** [Adımlar](docs/INSTALLATION.tr.md#macos)
+
+### Windows
+
+[Kurulum programını indirin](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/Perdeon-0.3.0-beta.1-windows-x64-setup.exe)
+ve açın. *Windows kişisel bilgisayarınızı korudu* yazısında *Ek bilgi*, ardından *Yine de çalıştır*'ı seçin. Windows 11'de
+**Beta**, Windows 10'da **Deneysel**. [Adımlar](docs/INSTALLATION.tr.md#windows)
+
+Kurmadan kullanmak için
+[taşınabilir ZIP dosyasını](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/Perdeon-0.3.0-beta.1-windows-x64-portable.zip)
+bir klasöre çıkarıp `perdeonw.exe` dosyasını açın.
+
+### Linux
+
+| Sisteminiz | Dosya |
+|---|---|
+| Debian, Ubuntu, Linux Mint | [DEB dosyasını indirin](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/perdeon_0.3.0-beta.1_amd64.deb) |
+| Fedora | [RPM dosyasını indirin](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/perdeon-0.3.0-beta.1-1.x86_64.rpm) |
+| Diğerleri | [TAR.GZ dosyasını indirin](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/perdeon-0.3.0-beta.1-linux-x86_64.tar.gz), klasöre çıkarıp `perdeon`'u açın |
+
+DEB veya RPM dosyasını açtığınızda sisteminizin yazılım merkezi kurar. Hepsi 64 bit Intel ve AMD bilgisayarlar içindir.
+**Beta.** [Adımlar](docs/INSTALLATION.tr.md#linux)
+
+### Paket yöneticileri
+
+<!-- package-managers -->
+Homebrew, APT ve DNF depoları bu sürümle birlikte açılıyor. Komutları, gerçek adreslerinden çalıştıkları görülür görülmez
+burada olacak. WinGet ve AUR hazırlandı ama henüz kullanılamıyor. [Her birinin durumu](docs/PACKAGING.md#status)
+
+## Platform desteği
+
+| Sistem | Durum | Poster | Paylaşım | İmleci posterden uzak tutma | Ne ile denendi |
+|---|---|---|---|---|---|
+| Linux, X11 | **Beta** | Var | Var | Var | Debian, Ubuntu, Fedora ve Arch üzerinde sanal ekranlar |
+| Linux, Wayland | **Beta** | KDE, GNOME¹, Sway, Hyprland | KDE², GNOME, Hyprland | Yok | Sanal makinede KDE Plasma 6 ve GNOME, diğerleri konteynerde |
+| Windows 11 | **Beta** | Var | Var | Var | İki sanal ekranlı sanal makinede Windows 11 24H2 |
+| Windows 10 | **Deneysel** | Var | Var | Var | Hiç çalıştırılmadı |
+| macOS, Apple Silicon | **Deneysel** | Var | Var³ | Var, geri alınır | macOS 27.3 yüklü bir Mac, ikinci ekran benzetimle |
+| macOS, Intel | **Deneysel** | Var | Var³ | Var, geri alınır | Tek ekranlı bir derleme sunucusu, kimse kullanmadı |
+
+¹ Birlikte gelen eklentiyle. ² Yalnızca `kscreen-doctor` aynalama yapabiliyorsa: 6.8.4 yapabilir, 6.3.6 yapamaz. ³ İki gerçek ekranlı bir Mac'te denenmedi.
+
+Sanal ekran gerçek monitörün yerini tutmaz. Tam test henüz hiçbir sistemde iki fiziksel monitörle yapılmadı.
+
+### Bilinen sınırlamalar
+
+- Perdeon kendini güncellemez. Yeni sürümü eskisinin üzerine kurun, ayarlarınız kalır.
+- Ekran okuyucular pencereyi henüz görmüyor. Klavye her yerde çalışır.
+- Paylaşım sırasında çökerse ekranlar, Perdeon yeniden başlayana kadar aynı görüntüde kalabilir.
+- Windows'ta paylaşım, bağlı bütün ekranların katılmasını ister.
+- macOS'ta servis sürekli olarak bir işlemci çekirdeğinin yaklaşık %2-3'ünü kullanır.
+
+[Sisteme göre bütün sınırlamalar](docs/KNOWN_LIMITATIONS.tr.md) · [Ayrıntılı platform matrisi](docs/PLATFORM_MATRIX.md)
+
+## Komut satırı, MCP ve Agent Skill
+
+Yukarıdakilerin hiçbiri terminal gerektirmez. Perdeon'u betikle yönetmek veya bir AI ajanına kullandırmak isterseniz aynı
+işlevler orada da var:
+
+```bash
+# Hangi ekranlar bağlı?
+perdeon displays
+# Neyin değişeceğini göster, değiştirme
+perdeon poster set --outputs HDMI-1 --background poster.png --dry-run
+# Şimdi veya Remmina her açıldığında paylaş
+perdeon mode mirror
+perdeon trigger add remmina
+# Betikler için şu anki durum
+perdeon status --json
+```
+
+Birlikte gelen MCP sunucusu bilgisayarınızda, standart girdi ve çıktı üzerinden çalışır. Ağ portu açmaz:
+
+```json
+{ "mcpServers": { "perdeon": { "command": "perdeon", "args": ["mcp"] } } }
+```
+
+- [Komut satırı başvurusu](docs/CLI_REFERENCE.md): bütün komutlar, JSON biçimi ve çıkış kodları (İngilizce)
+- [MCP rehberi](docs/MCP_GUIDE.md): Claude, Codex ve Hermes Agent kurulumu, bütün araçlar, güvenlik kuralları (İngilizce)
+- [Agent Skill](skills/perdeon/SKILL.md): ajana önce bakmayı, değişikliği önceden göstermeyi ve yalnızca isteneni değiştirmeyi öğretir (İngilizce)
+
+## Gizlilik
+
+Perdeon yalnızca sizin bilgisayarınızda çalışır. Hesap, telemetri ve reklam yoktur, internete bağlanmaz. Posterleriniz ve
+ayarlarınız kullanıcı klasörünüzde kalır. Poster, ekranınızın yanlışlıkla görülmesini önler. Bilgisayarınızın başına oturan
+birine karşı kilit değildir. [Gizlilik ve güvenliğin ayrıntıları](docs/PRIVACY_AND_SECURITY.md) (İngilizce)
+
+## Katkı ve lisans
+
+Şu anda en çok işe yarayan, iki gerçek monitörle yapılan denemelerin sonucudur. Sisteminizi ve ne olduğunu yazarak
+[kayıt açın](https://github.com/efeerrim/perdeon/issues) veya [nasıl katkı verileceğini](CONTRIBUTING.md) okuyun. Güvenlik
+sorunlarını [SECURITY.md](SECURITY.md) dosyasında yazdığı gibi bildirin.
+
+[Mimari](docs/ARCHITECTURE.md) · [Ayar dosyası ve taşıma](docs/CONFIG_MIGRATION.md) · [Paketler ve sürümler](docs/PACKAGING.md) · [Değişiklik günlüğü](CHANGELOG.md)
+
+[MIT Lisansı](LICENSE-MIT) veya [Apache Lisansı 2.0](LICENSE-APACHE) ile özgürce kullanılır, seçim sizin.
+[Kullanılan parçaların lisansları](THIRD_PARTY_LICENSES.md)

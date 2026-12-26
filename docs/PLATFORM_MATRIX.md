@@ -4,7 +4,7 @@ Perdeon queries runtime capabilities on every launch (`perdeon capabilities --js
 
 **Status of 0.3.0-beta.1:** Linux X11 Beta, Linux Wayland Beta, Windows 11 Beta. Windows 10, macOS on Apple Silicon and
 macOS on Intel Experimental. *Supported* below says what the program can do on a system, not how well it was tested. What
-does not work is in the [README](../README.md#known-limitations).
+does not work is in the [known limitations](KNOWN_LIMITATIONS.md).
 
 ## 1. Verification Legend
 

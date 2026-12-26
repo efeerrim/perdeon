@@ -71,3 +71,23 @@ flowchart TD
 - **Display rollback:** Failed mirror or layout switches restore prior CRTCs + primary + virtual screen size (X11), prior CCD `DISPLAYCONFIG_PATH_INFO`/`MODE_INFO` (Windows), or prior `CGDisplayConfig` origins/mirror state (macOS), and re-arm the pointer jail and strict window guard.
 - **Persistent state snapshot (`state.json`):** Stores pre-mirror modes, positions, and primary output so even after `SIGKILL` or power loss, restarting Perdeon restores clean multi-monitor geometry.
 - **Config safety:** Every write acquires an advisory file lock (`fs4`), preserves comments via `toml_edit`, rotates the prior valid file to `config.toml.bak`, flushes via `sync_all()`, and atomically renames. Corrupt configs are quarantined to `config.toml.corrupt.<timestamp>` rather than silently discarded.
+
+## 6. Functions in Technical Terms
+
+- **Poster Curtain Mode:** Displays a high-resolution background image, solid color, and optional transparent logo on chosen secondary displays without stealing keyboard focus. Supports **Standard** (wallpaper curtain) and **Strict** (raised above normal windows with optional stray-window evacuation) modes, with non-blocking Lanczos3 composition so transitions never flash desktop windows.
+- **Dynamic Mirroring & Automation:** Automatically mirrors your primary display when configured applications start (e.g., remote desktop clients, media players, presentation tools), when an external session hook fires, or on deterministic priority/schedule rules, then restores full resolution and poster mode after a configurable grace period.
+- **Pointer Confinement:** Prevents accidental cursor travel onto poster displays while keeping multi-monitor work setups (3+ displays) free (`block_poster_outputs`, `primary_only`, or `disabled`). Uses one-way XFixes 5 barriers + touchscreen `EnterNotify` clamping on Linux X11, `ClipCursor` on Windows, and a permission-free guard that puts the pointer back on macOS, with an optional strict one that needs Accessibility (and honestly reports `unsupported` on Wayland).
+- **Safe Recovery:** Captures display layout snapshots before switching, rolls back on failure, preserves `state.json` for `SIGKILL`/crash recovery, handles sleep/wake/lock events, and protects `config.toml` with advisory locks, comment-preserving `toml_edit` writes, `.bak` rollback, and corrupt-file quarantine.
+- **Offline-First & AI-Friendly:** Works 100% locally with zero cloud accounts, zero telemetry, and zero AI dependency. Provides a unified Control API powering the native **GUI** (`eframe`/`egui`), first-class **`--json` CLI** with Draft 2020-12 JSON Schema, and an optional local **`stdio` MCP server** (`perdeon mcp`) for agents such as Hermes Agent, Claude, and Codex.
+
+## 7. Measured Footprint (Linux x86_64)
+
+Measured on Ubuntu 24.04.5 (`Xvfb` + `dbus-run-session`, release build with thin LTO + stripped symbols), before the window was redesigned and the tray icon became part of the default build:
+
+| Metric | Headless Binary (`--no-default-features`) | Default Binary (`gui`) |
+|---|---|---|
+| Binary size | `7.2 MB` | `14 MB` (`.deb`: `4.58 MB`) |
+| Shared libs (`ldd`) | `libc`, `libm`, `libgcc_s` only | `libc`, `libm`, `libgcc_s` only |
+| Daemon startup (`status --json` ready) | `79 ms` | `64 ms` |
+| Idle memory (`VmRSS`, 10s) | `8.66 MB -> 8.79 MB` | `10.15 MB -> 10.27 MB` |
+| Idle CPU (10s window) | `0.20%` (`2 ticks`) | `0.10%` (`1 tick`) |

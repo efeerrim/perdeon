@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Write the version and the checksums of a release into the Homebrew, WinGet and AUR recipes.
+"""Write the version and the checksums of a release into the Homebrew, WinGet and AUR recipes, and the version
+into the download links and file names of the README files and the installation guides.
 
     packaging/update-manifests.py VERSION SHA256SUMS.txt
 
@@ -70,6 +71,13 @@ def main() -> None:
         (r"^(\tsource = ).*", f"{download}/perdeon-{version}-source.tar.gz"),
         (r"^(\tsha256sums = ).*", source),
     )
+    # GitHub's "latest" address skips pre-releases, so the download links name the version. Old releases stay online,
+    # so a link never leads nowhere; verify-packaging.sh fails while one still names another version.
+    semver = r"\d+\.\d+\.\d+(?:-(?:alpha|beta|rc)\.\d+)?"
+    for name in ("README.md", "README.tr.md", "docs/INSTALLATION.md", "docs/INSTALLATION.tr.md"):
+        replace(name, (rf"([Pp]erdeon[-_]){semver}", version))
+    for name in ("README.md", "README.tr.md"):
+        replace(name, (rf"(/releases/(?:download|tag)/v){semver}", version))
 
 
 if __name__ == "__main__":

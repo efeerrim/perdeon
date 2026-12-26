@@ -85,6 +85,22 @@ for rel, needles in checks:
         assert n in text, f"Missing expected token `{n}` in {rel}"
     print(f"  [OK] {rel} metadata & license notices")
 
+# The README files link to the packages of this version, and to files that exist
+import re
+packages = {
+    f"perdeon_{ver}_amd64.deb", f"perdeon-{ver}-1.x86_64.rpm", f"perdeon-{ver}-linux-x86_64.tar.gz",
+    f"Perdeon-{ver}-windows-x64-setup.exe", f"Perdeon-{ver}-windows-x64-portable.zip", f"Perdeon-{ver}-macos-universal.dmg",
+}
+for rel in ("README.md", "README.tr.md"):
+    text = pathlib.Path(rel).read_text(encoding="utf-8")
+    links = re.findall(r'(?:\]\(|href="|src="|srcset=")([^)"]+)', text)
+    linked = {link.split("/releases/download/")[1] for link in links if "/releases/download/" in link}
+    assert linked == {f"v{ver}/{name}" for name in packages}, f"{rel}: wrong download links: {linked}"
+    for link in links:
+        if not link.startswith(("https://", "#")):
+            assert pathlib.Path(link.split("#")[0]).is_file(), f"{rel}: {link} does not exist"
+    print(f"  [OK] {rel} download links and files")
+
 # Validate macOS XML plists cleanly
 for pl in ["packaging/macos/Info.plist", "packaging/macos/io.perdeon.agent.plist"]:
     with open(pl, "rb") as f:

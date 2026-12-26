@@ -1,159 +1,220 @@
-# Perdeon — Your displays, your rules.
+<p align="center"><strong>English</strong> | <a href="README.tr.md">Türkçe</a></p>
 
-> Shows a poster of your choice on the screen that faces other people, and shares your own screen only when you want it to. For Linux, Windows and macOS. Works offline, without an account.
+<p align="center"><img src="packaging/macos/icon/perdeon.svg" width="128" height="128" alt="Perdeon logo: a screen next to a second screen behind a curtain"></p>
 
-[Türkçe Dokümantasyon (`docs/README.tr.md`)](docs/README.tr.md) · [Architecture](docs/ARCHITECTURE.md) · [Platform Matrix](docs/PLATFORM_MATRIX.md) · [Installation](docs/INSTALLATION.md) · [CLI Reference](docs/CLI_REFERENCE.md) · [MCP Guide](docs/MCP_GUIDE.md) · [Security & Privacy](docs/PRIVACY_AND_SECURITY.md)
+<h1 align="center">Perdeon</h1>
 
----
+<p align="center"><strong>Your displays, your rules.</strong></p>
 
-## Using Perdeon
+<p align="center">
+  <a href="https://github.com/efeerrim/perdeon/releases"><img src="https://img.shields.io/github/v/release/efeerrim/perdeon?include_prereleases&amp;label=version&amp;color=1D5FD6" alt="Newest version"></a>
+  <a href="#contributing-and-license"><img src="https://img.shields.io/badge/license-MIT%20or%20Apache--2.0-1D5FD6" alt="License: MIT or Apache-2.0"></a>
+  <a href="https://github.com/efeerrim/perdeon/actions/workflows/ci.yml"><img src="https://github.com/efeerrim/perdeon/actions/workflows/ci.yml/badge.svg?branch=main" alt="Result of the automatic tests"></a>
+  <a href="#platform-support"><img src="https://img.shields.io/badge/platforms-Linux%20%7C%20Windows%20%7C%20macOS-525866" alt="Platforms: Linux, Windows, macOS"></a>
+</p>
 
-You need two screens: the one you work on and the one other people look at (a patient, a customer, a class, visitors).
+<p align="center">
+Perdeon shows a poster of your choice on the screen that faces other people.<br>
+They see your own screen only when you want them to.
+</p>
 
-1. Install the package for your system ([Installation](docs/INSTALLATION.md)) and open **Perdeon** like any other program.
-2. The first start finds your screens and asks which one should show the poster. Choose a picture or a plain color.
-3. From then on the window has three choices:
-   - **Show the poster:** the other screen shows your poster while you work.
-   - **Share my screen:** the other screen shows the same as yours.
-   - **Automatic:** sharing starts when a program you picked opens, and the poster returns when it closes.
+<p align="center">
+  <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/Perdeon-0.3.0-beta.1-macos-universal.dmg"><img src="docs/images/download-macos.en.svg" width="256" height="64" alt="Download for macOS (DMG, Experimental)"></a>
+  <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/Perdeon-0.3.0-beta.1-windows-x64-setup.exe"><img src="docs/images/download-windows.en.svg" width="256" height="64" alt="Download for Windows (installer, Beta on Windows 11)"></a>
+  <a href="#linux"><img src="docs/images/download-linux.en.svg" width="256" height="64" alt="Download for Linux (DEB, RPM or TAR.GZ, Beta)"></a>
+</p>
 
-You can close the window. Perdeon keeps running and stays within reach in the notification area or the macOS menu bar.
-No step needs a terminal. The command line and the MCP server below are there for those who want them.
+<p align="center">
+  Linux: <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/perdeon_0.3.0-beta.1_amd64.deb">DEB</a> · <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/perdeon-0.3.0-beta.1-1.x86_64.rpm">RPM</a> · <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/perdeon-0.3.0-beta.1-linux-x86_64.tar.gz">TAR.GZ</a> &nbsp;|&nbsp;
+  Windows: <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/Perdeon-0.3.0-beta.1-windows-x64-portable.zip">portable ZIP</a> &nbsp;|&nbsp;
+  <a href="https://github.com/efeerrim/perdeon/releases/tag/v0.3.0-beta.1">All files and checksums</a>
+</p>
 
-## Beta Status
+<p align="center"><sub><strong>Beta:</strong> the main functions worked in our tests. <strong>Experimental:</strong> hardly tested, some things may not work. Windows 10 is Experimental too.</sub></p>
 
-The first public version is **0.3.0-beta.1**. *Beta* means that the main functions worked in the tests named below.
-*Experimental* means that little was tested and that things may not work.
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/home.en.dark.png">
+  <img src="docs/images/home.en.light.png" width="780" alt="The home page of Perdeon. It draws both screens, the second one with a welcome poster, above three choices: Show poster, Share my screen, Switch automatically.">
+</picture>
+</p>
 
-| System | Status | What was tested |
-|---|---|---|
-| Linux X11 | **Beta** | Virtual screens on Debian, Ubuntu, Fedora and Arch |
-| Linux Wayland | **Beta**, with fewer functions (below) | KDE Plasma 6 and GNOME in a virtual machine; other desktops in containers |
-| Windows 11 | **Beta** | Windows 11 24H2 in a virtual machine with two virtual screens |
-| Windows 10 | **Experimental** | Never run |
-| macOS, Apple Silicon | **Experimental** | One Mac with macOS 27.3; its second screen was a simulated one |
-| macOS, Intel | **Experimental** | Built and started on a build server with one screen, never used by a person |
+## Features
+
+- **Your poster on the other screen.** A picture or a plain color, with your logo where you want it.
+- **Share with one click.** The other screen shows the same as yours, until you bring the poster back.
+- **Switch automatically.** Sharing starts when a program you picked opens. The poster returns when you close it.
+- **The pointer stays with you.** It does not wander onto the poster ([not on Wayland](docs/KNOWN_LIMITATIONS.md#linux-wayland)).
+- **Your screens come back as they were.** Perdeon remembers their arrangement before it changes anything.
+- **English and Turkish, light and dark.** The window follows your system or your choice.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/setup.en.dark.png">
+        <img src="docs/images/setup.en.light.png" width="100%" alt="First page of the setup: Welcome to Perdeon, step 1 of 5, with the choice of the language.">
+      </picture>
+      <br><strong>First setup.</strong> Five short steps find your screens and set the poster.
+    </td>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/automatic.en.dark.png">
+        <img src="docs/images/automatic.en.light.png" width="100%" alt="The page Automatic switching with LibreOffice in the list of apps and the delay before the poster returns.">
+      </picture>
+      <br><strong>Automatic switching.</strong> Pick the apps, and whether Perdeon asks first.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/poster.en.dark.png">
+        <img src="docs/images/poster.en.light.png" width="100%" alt="The page Poster with a preview, the background picture, and the position and size of the logo.">
+      </picture>
+      <br><strong>Poster and logo.</strong> The preview shows what the other screen will show.
+    </td>
+    <td valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/advanced.en.dark.png">
+        <img src="docs/images/advanced.en.light.png" width="100%" alt="The page Automation rules in the advanced settings with the watched processes and ready-made choices.">
+      </picture>
+      <br><strong>Advanced settings.</strong> Rules, profiles and diagnostics, out of the way until you need them.
+    </td>
+  </tr>
+</table>
+
+## Where It Helps
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens-poster.en.dark.png">
+        <img src="docs/images/screens-poster.en.light.png" width="100%" alt="Two screens. The left one has private notes open, the right one shows a welcome poster.">
+      </picture>
+      <br>You read your notes. Your visitor sees the poster.
+    </td>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens-shared.en.dark.png">
+        <img src="docs/images/screens-shared.en.light.png" width="100%" alt="Two screens. Both show the same floor plan.">
+      </picture>
+      <br>You open the floor plan. Both of you see it.
+    </td>
+  </tr>
+</table>
+
+- **Consulting rooms and offices:** show a plan, a report or an offer when you get to it, and nothing before that.
+- **Receptions and waiting rooms:** a welcome screen, while the same computer does the work.
+- **Classrooms and meeting rooms:** a title page on the projector until the presentation opens.
+- **Shops and counters:** your offer on the customer screen, your till on yours.
+
+## Installation
+
+You need two screens. Download the file for your system, open it, then open **Perdeon** like any other program. It finds
+your screens and asks which one should show the poster.
+
+Microsoft and Apple have not signed these packages, so Windows and macOS warn once.
+[What the warning means](docs/INSTALLATION.md#before-the-first-start)
+
+### macOS
+
+[Download the DMG](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/Perdeon-0.3.0-beta.1-macos-universal.dmg)
+and drag Perdeon onto *Applications*. When macOS refuses to open it, choose *Open Anyway* in *System Settings*,
+*Privacy & Security*. For macOS 12 or later, Apple Silicon and Intel. **Experimental.** [Steps](docs/INSTALLATION.md#macos)
+
+### Windows
+
+[Download the installer](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/Perdeon-0.3.0-beta.1-windows-x64-setup.exe)
+and open it. At *Windows protected your PC* choose *More info*, then *Run anyway*. **Beta** on Windows 11, **Experimental**
+on Windows 10. [Steps](docs/INSTALLATION.md#windows)
+
+To use Perdeon without installing it, unpack the
+[portable ZIP](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/Perdeon-0.3.0-beta.1-windows-x64-portable.zip)
+and open `perdeonw.exe`.
+
+### Linux
+
+| Your system | File |
+|---|---|
+| Debian, Ubuntu, Linux Mint | [Download the DEB](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/perdeon_0.3.0-beta.1_amd64.deb) |
+| Fedora | [Download the RPM](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/perdeon-0.3.0-beta.1-1.x86_64.rpm) |
+| Any other | [Download the TAR.GZ](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/perdeon-0.3.0-beta.1-linux-x86_64.tar.gz), unpack it and open `perdeon` |
+
+Open the DEB or RPM file, and the software center of your system installs it. All of them are for 64-bit Intel and AMD
+computers. **Beta.** [Steps](docs/INSTALLATION.md#linux)
+
+### Package Managers
+
+<!-- package-managers -->
+The repositories for Homebrew, APT and DNF open together with this release. Their commands will be here as soon as they have
+worked from their public addresses. WinGet and the AUR are prepared, but not available. [State of each one](docs/PACKAGING.md#status)
+
+## Platform Support
+
+| System | Status | Poster | Sharing | Pointer kept off the poster | Tested with |
+|---|---|---|---|---|---|
+| Linux, X11 | **Beta** | Yes | Yes | Yes | Virtual screens on Debian, Ubuntu, Fedora and Arch |
+| Linux, Wayland | **Beta** | KDE, GNOME¹, Sway, Hyprland | KDE², GNOME, Hyprland | No | KDE Plasma 6 and GNOME in a virtual machine, others in containers |
+| Windows 11 | **Beta** | Yes | Yes | Yes | Windows 11 24H2 in a virtual machine with two virtual screens |
+| Windows 10 | **Experimental** | Yes | Yes | Yes | Never run |
+| macOS, Apple Silicon | **Experimental** | Yes | Yes³ | Yes, it is put back | One Mac with macOS 27.3 and a simulated second screen |
+| macOS, Intel | **Experimental** | Yes | Yes³ | Yes, it is put back | A build server with one screen, never used by a person |
+
+¹ With the included extension. ² Only if its `kscreen-doctor` can mirror: 6.8.4 can, 6.3.6 cannot. ³ Not tried on a Mac with two real screens.
 
 Virtual screens are not real monitors. No system has been through the complete test with two physical monitors yet.
 
-## Known Limitations
+### Known Limitations
 
-**All systems**
-- The packages are not signed by Microsoft or Apple. Windows and macOS warn before the first start;
-  [Installation](docs/INSTALLATION.md#before-the-first-start) says what to do.
-- Perdeon does not update itself.
+- Perdeon does not update itself. Install the new version over the old one, your settings stay.
 - Screen readers do not see the window yet. The keyboard works everywhere.
-- After a crash while the screen is shared, the screens can stay mirrored until Perdeon starts again.
+- After a crash while sharing, the screens can stay mirrored until Perdeon starts again.
+- On Windows, sharing needs all connected screens to take part.
+- On macOS, the service uses about 2 to 3% of one processor core all the time.
 
-**Linux Wayland**
-- The pointer cannot be kept off the poster screen. Wayland does not allow it.
-- GNOME shows the poster only with the included extension.
-- KDE Plasma shares the screen only in versions whose `kscreen-doctor` can mirror (6.8.4 can, 6.3.6 cannot).
-- Sway and similar desktops show the poster but cannot share the screen. Hyprland can do both.
-- Cinnamon on Wayland can do neither. Use its X11 session.
+[All limitations by system](docs/KNOWN_LIMITATIONS.md) · [Platform matrix in detail](docs/PLATFORM_MATRIX.md)
 
-**Windows**
-- Sharing works only with all connected screens at once. It is refused while one of them is switched off or is not a poster screen.
-- Windows does not start Perdeon again after a crash. `Windows + P`, then *Extend*, ends a mirror by hand.
-- If a TV is switched off before sharing ends, Windows can mirror again when the TV is back on.
+## Command Line, MCP and Agent Skill
 
-**macOS**
-- The pointer can show up on the poster for a moment before it is put back. A stricter guard is in the advanced
-  settings and needs a permission, which macOS forgets with every update of Perdeon.
-- With the poster screen arranged below yours, macOS moves the Dock there, behind the poster. Arrange it beside or above.
-- The service uses about 2 to 3% of one processor core all the time.
-- Sharing the screen has not been tried on a Mac with two real screens.
-
-Rarer cases are in the [changelog](CHANGELOG.md#known-limits) and the [backlog](docs/BACKLOG.md).
-
-## What Perdeon Does
-
-Perdeon turns secondary monitors, presentation TVs, reception screens, classroom projectors, or patient-facing displays into clean, rule-driven surfaces:
-
-- **Poster Curtain Mode:** Displays a high-resolution background image, solid color, and optional transparent logo on chosen secondary displays without stealing keyboard focus. Supports **Standard** (wallpaper curtain) and **Strict** (raised above normal windows with optional stray-window evacuation) modes, with non-blocking Lanczos3 composition so transitions never flash desktop windows.
-- **Dynamic Mirroring & Automation:** Automatically mirrors your primary display when configured applications start (e.g., remote desktop clients, media players, presentation tools), when an external session hook fires, or on deterministic priority/schedule rules — then restores full resolution and poster mode after a configurable grace period.
-- **Pointer Confinement:** Prevents accidental cursor travel onto poster displays while keeping multi-monitor work setups (3+ displays) free (`block_poster_outputs`, `primary_only`, or `disabled`). Uses one-way XFixes 5 barriers + touchscreen `EnterNotify` clamping on Linux X11, `ClipCursor` on Windows, and a permission-free guard that puts the pointer back on macOS, with an optional strict one that needs Accessibility (and honestly reports `unsupported` on Wayland).
-- **Safe Recovery:** Captures display layout snapshots before switching, rolls back on failure, preserves `state.json` for `SIGKILL`/crash recovery, handles sleep/wake/lock events, and protects `config.toml` with advisory locks, comment-preserving `toml_edit` writes, `.bak` rollback, and corrupt-file quarantine.
-- **Offline-First & AI-Friendly:** Works 100% locally with zero cloud accounts, zero telemetry, and zero AI dependency. Provides a unified Control API powering the native **GUI** (`eframe`/`egui`), first-class **`--json` CLI** with Draft 2020-12 JSON Schema, and an optional local **`stdio` MCP server** (`perdeon mcp`) for agents such as Hermes Agent, Claude, and Codex.
-
-## Platform Support Overview
-
-Perdeon queries runtime capabilities (`perdeon capabilities --json`) and never fakes parity via XWayland or silent no-ops. See [`docs/PLATFORM_MATRIX.md`](docs/PLATFORM_MATRIX.md) for the complete breakdown.
-
-| Platform | Display Discovery & Layout | Dynamic Mirroring | Poster Curtain | Pointer Confinement | Current Verification |
-|---|---|---|---|---|---|
-| **Linux X11** (Cinnamon, KDE X11, GNOME X11, XFCE, MATE, WMs) | Supported (`RandR 1.5`) | Supported | Supported (`Standard` / `Strict`) | Supported (`XFixes 5` one-way + `EnterNotify`) | Verified on virtual `Xvfb` + `dbus-run-session` & unit tests |
-| **Linux Wayland** (wlroots / Hyprland / Sway / KDE KWin / GNOME Mutter) | Supported (`wlr-output-mgmt` / IPC / Mutter D-Bus / KScreen / `wl_output`) | Hyprland / Mutter; Degraded on KWin (only if `kscreen-doctor --help` lists `.mirror.`); Unsupported on Sway/generic wlr | Supported on wlroots & KWin (`zwlr_layer_shell_v1`); Optional GNOME 45–51 extension; Unsupported on Cinnamon Wayland | **Unsupported** (reported honestly) | Run on virtual outputs of live compositors; physical monitors pending |
-| **Windows 10 (1607+, build 14393) & 11** | Supported (Win32 CCD + dynamic Per-Monitor V2/V1 DPI) | Supported (`SetDisplayConfig` + crash-safe rollback) | Supported (`WS_EX_NOACTIVATE` Win32 + `Shell_NotifyIconW` tray) | Supported (`ClipCursor`) | Windows 11 24H2 in a virtual machine with two virtual screens; Windows 10 not run; physical hardware pending |
-| **macOS 12+ (Apple Silicon & Intel)** | Supported (`CGGetOnlineDisplayList` + `CGDisplayRegisterReconfigurationCallback`) | Supported (Session-scoped CoreGraphics) | Supported (Main-thread `NSApplication` `NSPanel` + `NSStatusItem` menu bar) | Supported (puts the pointer back, no permission); optional strict guard (`CGEventTap`, needs Accessibility) | One Apple Silicon Mac with a simulated second screen; Intel only on a build server; two physical screens pending |
-
-## Measured Footprint (Linux x86_64)
-
-Measured on Ubuntu 24.04.5 (`Xvfb` + `dbus-run-session`, release build with thin LTO + stripped symbols), before the window was redesigned and the tray icon became part of the default build:
-
-| Metric | Headless Binary (`--no-default-features`) | Default Binary (`gui`) |
-|---|---|---|
-| Binary size | `7.2 MB` | `14 MB` (`.deb`: `4.58 MB`) |
-| Shared libs (`ldd`) | `libc`, `libm`, `libgcc_s` only | `libc`, `libm`, `libgcc_s` only |
-| Daemon startup (`status --json` ready) | `79 ms` | `64 ms` |
-| Idle memory (`VmRSS`, 10s) | `8.66 MB -> 8.79 MB` | `10.15 MB -> 10.27 MB` |
-| Idle CPU (10s window) | `0.20%` (`2 ticks`) | `0.10%` (`1 tick`) |
-
-## Quick Start for the Command Line
+Everything above works without a terminal. If you want to script Perdeon or let an AI agent run it, the same functions are
+there:
 
 ```bash
-# Build (Rust 1.80+)
-cargo build --release --locked
-
-# Inspect monitors & runtime platform capabilities
-./target/release/perdeon displays
-./target/release/perdeon capabilities
-
-# Open the window and start the background service
-./target/release/perdeon
-
-# Open only the window
-./target/release/perdeon settings
-
-# Configure via CLI without GUI
-./target/release/perdeon poster set --outputs HDMI-1 --background ~/Pictures/poster.png --dry-run
-./target/release/perdeon poster set --outputs HDMI-1 --background ~/Pictures/poster.png
-./target/release/perdeon trigger add remmina --grace-ms 3000
-
-# Install user-level autostart (never overwrites existing config.toml)
-./target/release/perdeon install-user
+# Which screens are connected?
+perdeon displays
+# Show what would change, without changing it
+perdeon poster set --outputs HDMI-1 --background poster.png --dry-run
+# Share now, or whenever Remmina is open
+perdeon mode mirror
+perdeon trigger add remmina
+# The present state for a script
+perdeon status --json
 ```
 
-## AI Agent Integration (Optional Local MCP)
-
-Add Perdeon as a local `stdio` MCP server (zero network ports, zero arbitrary shell tools — see [`docs/MCP_GUIDE.md`](docs/MCP_GUIDE.md)):
+The built-in MCP server runs on your computer over standard input and output. It opens no network port:
 
 ```json
-{
-  "mcpServers": {
-    "perdeon": {
-      "command": "perdeon",
-      "args": ["mcp"]
-    }
-  }
-}
+{ "mcpServers": { "perdeon": { "command": "perdeon", "args": ["mcp"] } } }
 ```
 
-## Documentation Index
+- [Command line reference](docs/CLI_REFERENCE.md): every command, the JSON format and the exit codes
+- [MCP guide](docs/MCP_GUIDE.md): setup for Claude, Codex and Hermes Agent, all tools, security rules
+- [Agent Skill](skills/perdeon/SKILL.md): teaches an agent to look first, preview a change, and touch only what was asked
 
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Workspace structure, `#![forbid(unsafe_code)]` FFI isolation, IPC & non-blocking artwork pipeline
-- [`docs/PLATFORM_MATRIX.md`](docs/PLATFORM_MATRIX.md) — Honest feature support and verification status across all platforms
-- [`docs/INSTALLATION.md`](docs/INSTALLATION.md) — Installing, updating and removing on every system without a terminal ([Türkçe](docs/INSTALLATION.tr.md))
-- [`docs/PACKAGING.md`](docs/PACKAGING.md): State of Homebrew, WinGet, APT, DNF and AUR, and how a release is made
-- [`docs/CLI_REFERENCE.md`](docs/CLI_REFERENCE.md) — Full CLI commands, `--json` envelope, exit codes, and scripting examples
-- [`docs/MCP_GUIDE.md`](docs/MCP_GUIDE.md) — Local stdio MCP server tools, security model, and Hermes/Claude/Codex setup
-- [`skills/perdeon/SKILL.md`](skills/perdeon/SKILL.md) — Reusable, personal-data-free Agent Skill for CLI and MCP automation
-- [`docs/CONFIG_MIGRATION.md`](docs/CONFIG_MIGRATION.md) — Config paths, legacy compatibility, dry-run migration, rollback, and personal data isolation
-- [`docs/PRIVACY_AND_SECURITY.md`](docs/PRIVACY_AND_SECURITY.md) — Threat model, Standard vs Strict curtain semantics, and OS boundaries
-- [`docs/COMPETITOR_ANALYSIS.md`](docs/COMPETITOR_ANALYSIS.md) — Grounded comparison with existing display management tools
-- [`docs/MANUAL_HARDWARE_TEST_MATRIX.md`](docs/MANUAL_HARDWARE_TEST_MATRIX.md) — Hardware QA checklist for Windows, macOS, Wayland, and physical Linux monitors
-- [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md) — Complete crate and embedded font license notices
+## Privacy
 
-## License
+Perdeon works on your computer alone. It has no account, no telemetry and no advertising, and it does not connect to the
+internet. Your posters and settings stay in your user folder. The poster keeps others from seeing your screen by accident;
+it is not a lock against someone who sits at your computer. [Privacy and security in detail](docs/PRIVACY_AND_SECURITY.md)
 
-Dual-licensed under either **MIT** ([`LICENSE-MIT`](LICENSE-MIT)) or **Apache License, Version 2.0** ([`LICENSE-APACHE`](LICENSE-APACHE)), at your option. See [`LICENSE`](LICENSE).
+## Contributing and License
+
+Reports from two real monitors help most at the moment. [Open an issue](https://github.com/efeerrim/perdeon/issues) with your
+system and what happened, or read [how to contribute](CONTRIBUTING.md). Report a security problem as
+[SECURITY.md](SECURITY.md) says.
+
+[Architecture](docs/ARCHITECTURE.md) · [Settings file and migration](docs/CONFIG_MIGRATION.md) · [Packages and releases](docs/PACKAGING.md) · [Changelog](CHANGELOG.md)
+
+Free under the [MIT License](LICENSE-MIT) or the [Apache License 2.0](LICENSE-APACHE), at your choice.
+[Licenses of the parts used](THIRD_PARTY_LICENSES.md)

@@ -6,7 +6,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 ## [0.3.0-beta.1] (not published yet)
 
 The first public version. Linux X11, Linux Wayland and Windows 11 are **Beta**. Windows 10 and macOS (Apple Silicon and
-Intel) are **Experimental**. The limitations of each system are in the [README](README.md#known-limitations), rarer ones
+Intel) are **Experimental**. The limitations of each system are in the [known limitations](docs/KNOWN_LIMITATIONS.md), rarer ones
 under *Known limits* below.
 
 ### Added

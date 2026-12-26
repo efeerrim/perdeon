@@ -73,10 +73,17 @@ if env_rx:
     extra_patterns.append(("env-denylist", re.compile(env_rx, re.IGNORECASE)))
 
 
+# Pictures of the README files, each one looked at before its checksum was added. They are in no package.
+README_IMAGES = {
+    line.split()[0] for line in (root / "docs/images/REVIEWED.sha256").read_text(encoding="utf-8").splitlines()
+}
+
+
 def check_image(path: Path) -> list[str]:
     data = path.read_bytes()
     findings = []
-    if hashlib.sha256(data).hexdigest() not in audit_bundle.ALLOWED_IMAGES:
+    digest = hashlib.sha256(data).hexdigest()
+    if digest not in audit_bundle.ALLOWED_IMAGES and digest not in README_IMAGES:
         findings.append("image-not-allowlisted")
     if any(metadata for _, _, metadata in audit_bundle.carve_images(data)):
         findings.append("image-metadata")
