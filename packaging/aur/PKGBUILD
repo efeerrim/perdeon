@@ -15,7 +15,7 @@ optdepends=(
     'kscreen: KDE Plasma Wayland layout control'
 )
 source=("$url/releases/download/v$_tag/$pkgname-$_tag-source.tar.gz")
-sha256sums=('0000000000000000000000000000000000000000000000000000000000000000')
+sha256sums=('012189bc37f54d78ed80d5868e5fa5fe0d1e129eb1ad2f3be8ee2fbdd1e71630')
 
 prepare() {
     cd "$pkgname-$_tag"
