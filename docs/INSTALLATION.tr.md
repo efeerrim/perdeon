@@ -6,12 +6,12 @@ Bu sayfadaki hiçbir adım terminal gerektirmez. Perdeon'u güncellediğinizde v
 
 | Sistem | Durum | [İndirme sayfasındaki](https://github.com/efeerrim/perdeon/releases) dosya |
 |---|---|---|
-| Windows 11 | Beta | `Perdeon-0.3.0-beta.1-windows-x64-setup.exe` |
+| Windows 11 | Beta | `Perdeon-0.3.0-beta.2-windows-x64-setup.exe` |
 | Windows 10 (1607 veya üstü) | Deneysel | aynı dosya |
-| macOS 12 veya üstü, Apple Silicon ve Intel | Deneysel | `Perdeon-0.3.0-beta.1-macos-universal.dmg` |
-| Debian, Ubuntu, Linux Mint | Beta | `perdeon_0.3.0-beta.1_amd64.deb` |
-| Fedora | Beta | `perdeon-0.3.0-beta.1-1.x86_64.rpm` |
-| Diğer Linux sistemleri (x86-64) | Beta | `perdeon-0.3.0-beta.1-linux-x86_64.tar.gz` |
+| macOS 12 veya üstü, Apple Silicon ve Intel | Deneysel | `Perdeon-0.3.0-beta.2-macos-universal.dmg` |
+| Debian, Ubuntu, Linux Mint | Beta | `perdeon_0.3.0-beta.2_amd64.deb` |
+| Fedora | Beta | `perdeon-0.3.0-beta.2-1.x86_64.rpm` |
+| Diğer Linux sistemleri (x86-64) | Beta | `perdeon-0.3.0-beta.2-linux-x86_64.tar.gz` |
 
 Henüz çalışmayanlar [bilinen sınırlamalarda](KNOWN_LIMITATIONS.tr.md) yazılı. Homebrew, APT, DNF ve AUR tarifinin
 komutları ile WinGet'in durumu [README](../README.tr.md#paket-yöneticisiyle-kurulum) sayfasında.
@@ -24,7 +24,7 @@ kullanın. Dosyanın değişmeden geldiğinden emin olmak isterseniz [sağlama t
 
 ## Windows
 
-1. `Perdeon-0.3.0-beta.1-windows-x64-setup.exe` dosyasını açın.
+1. `Perdeon-0.3.0-beta.2-windows-x64-setup.exe` dosyasını açın.
 2. *Windows kişisel bilgisayarınızı korudu* uyarısında **Ek bilgi**, sonra **Yine de çalıştır** seçin.
 3. Perdeon'un bilgisayarla birlikte açılıp açılmayacağını seçin, sonra **Kur** düğmesine tıklayın. Yönetici parolası gerekmez.
 4. Son sayfada Perdeon'u başlatma kutusunu işaretli bırakın. Perdeon açılır ve ekranlarınızı bulur.
@@ -33,11 +33,11 @@ Perdeon bundan sonra Başlat menüsündedir.
 
 - **Güncelleme:** Yeni sürümün kurulum dosyasını açın. Çalışan Perdeon'u kapatır, bütün ayarları korur.
 - **Kaldırma:** *Ayarlar*, *Uygulamalar*, *Yüklü uygulamalar*, Perdeon, *Kaldır*. Ayarlar ve posterler `%APPDATA%\Perdeon` klasöründe kalır. Onları da istemiyorsanız klasörü silin.
-- **Kurmadan kullanma:** `Perdeon-0.3.0-beta.1-windows-x64-portable.zip` dosyasını istediğiniz yere çıkarın ve `perdeonw.exe` dosyasını açın.
+- **Kurmadan kullanma:** `Perdeon-0.3.0-beta.2-windows-x64-portable.zip` dosyasını istediğiniz yere çıkarın ve `perdeonw.exe` dosyasını açın.
 
 ## macOS
 
-1. `Perdeon-0.3.0-beta.1-macos-universal.dmg` dosyasını açın ve **Perdeon**'u **Applications** (Uygulamalar) klasörüne sürükleyin.
+1. `Perdeon-0.3.0-beta.2-macos-universal.dmg` dosyasını açın ve **Perdeon**'u **Applications** (Uygulamalar) klasörüne sürükleyin.
 2. *Uygulamalar* klasöründen Perdeon'u açın. macOS ilk seferde izin vermez. İletiyi *Bitti* ile kapatın.
 3. *Sistem Ayarları*, *Gizlilik ve Güvenlik* sayfasını açın, *Güvenlik* bölümüne inin ve Perdeon'un yanındaki **Yine de Aç** düğmesine tıklayın.
 4. Perdeon açılır ve ekranlarınızı bulur.
@@ -70,8 +70,8 @@ Sonra Perdeon'u uygulama menüsünden açın. Ekranlarınızı bulur ve bilmesi 
 
 İndirme sayfasındaki `SHA256SUMS.txt` her dosyanın sağlama toplamını listeler.
 
-- Windows: `Get-FileHash .\Perdeon-0.3.0-beta.1-windows-x64-setup.exe`
-- macOS: `shasum -a 256 Perdeon-0.3.0-beta.1-macos-universal.dmg`
+- Windows: `Get-FileHash .\Perdeon-0.3.0-beta.2-windows-x64-setup.exe`
+- macOS: `shasum -a 256 Perdeon-0.3.0-beta.2-macos-universal.dmg`
 - Linux: `sha256sum -c SHA256SUMS.txt --ignore-missing`
 
 Perdeon güncelleme aramaz ve kendiliğinden bir şey kurmaz.

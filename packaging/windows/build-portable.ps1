@@ -1,7 +1,7 @@
 # Build a portable, self-contained Perdeon Windows x64 archive with SHA-256 verification.
-# Usage: pwsh -File packaging/windows/build-portable.ps1 [-Version 0.3.0-beta.1]
+# Usage: pwsh -File packaging/windows/build-portable.ps1 [-Version 0.3.0-beta.2]
 param(
-    [string]$Version = "0.3.0-beta.1"
+    [string]$Version = "0.3.0-beta.2"
 )
 
 $ErrorActionPreference = "Stop"
@@ -21,8 +21,6 @@ try {
     Copy-Item (Join-Path $BinDir "perdeonw.exe") (Join-Path $Stage "perdeonw.exe")
     Copy-Item "contrib\config.example.toml" (Join-Path $Stage "config.example.toml")
     Copy-Item "LICENSE" (Join-Path $Stage "LICENSE")
-    Copy-Item "LICENSE-MIT" (Join-Path $Stage "LICENSE-MIT")
-    Copy-Item "LICENSE-APACHE" (Join-Path $Stage "LICENSE-APACHE")
     Copy-Item "THIRD_PARTY_LICENSES.md" (Join-Path $Stage "THIRD_PARTY_LICENSES.md")
     if (Test-Path "README.md") { Copy-Item "README.md" (Join-Path $Stage "README.md") }
 

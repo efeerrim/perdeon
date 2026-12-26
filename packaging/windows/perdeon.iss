@@ -4,7 +4,7 @@
 ; Overrides: /DPackageLabel=0.3.0-rc.1 (output file name only), /DBinDir=<folder with the programs>
 
 #define MyAppName "Perdeon"
-#define MyAppVersion "0.3.0-beta.1"
+#define MyAppVersion "0.3.0-beta.2"
 #define MyAppPublisher "Perdeon Contributors"
 #define MyAppURL "https://github.com/efeerrim/perdeon"
 #define MyAppExeName "perdeon.exe"
@@ -65,8 +65,6 @@ Source: "{#BinDir}\perdeon.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#BinDir}\perdeonw.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\contrib\config.example.toml"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\..\LICENSE-MIT"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\..\LICENSE-APACHE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\THIRD_PARTY_LICENSES.md"; DestDir: "{app}"; Flags: ignoreversion
 
 ; Names of version 0.3.0-rc.1

@@ -78,7 +78,7 @@ jobs:
         run: |
           cargo build --release --locked --bin perdeon
           ./scripts/verify-packaging.sh target/release/perdeon
-      - name: Audit dependency licenses (SPDX OR/AND permissive OSS check across --all-features)
+      - name: Audit dependency licenses (compatible with GPL-3.0-or-later, --all-features)
         run: |
           python3 - <<'PY'
           import json, re, subprocess, sys
@@ -88,7 +88,7 @@ jobs:
               "BSD-2-Clause", "BSD-3-Clause", "ISC", "Zlib",
               "CC0-1.0", "BSL-1.0", "Unicode-3.0", "Unicode-DFS-2016",
               "0BSD", "Unlicense", "MPL-2.0", "CDLA-Permissive-2.0",
-              "OFL-1.1", "LicenseRef-UFL-1.0", "OpenSSL", "bzip2-1.0.6",
+              "OFL-1.1", "LicenseRef-UFL-1.0", "bzip2-1.0.6",
           }
 
           def split_top_level(expr: str, op_regex: str):
@@ -133,6 +133,8 @@ jobs:
           ))
           bad = []
           for p in meta["packages"]:
+              if p["id"] in meta["workspace_members"]:
+                  continue
               lic = (p.get("license") or "").strip()
               if not lic:
                   if p.get("license_file"):
@@ -143,7 +145,7 @@ jobs:
           if bad:
               print("Disallowed or unrecognized licenses:", bad)
               sys.exit(1)
-          print(f"Verified {len(meta['packages'])} workspace + transitive crate licenses (--all-features).")
+          print(f"Verified {len(meta['packages'])} package licenses, Perdeon itself aside (--all-features).")
           PY
 
   wayland-nested-smoke:

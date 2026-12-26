@@ -1,4 +1,4 @@
-# Backlog after 0.3.0-beta.1
+# Backlog after 0.3.0-beta.2
 
 Defects and rough edges that are known and were left for a later version. None of them loses settings, opens a
 security hole, crashes Perdeon or leaves the screens dark. What users should know is also listed under *Known limits* in

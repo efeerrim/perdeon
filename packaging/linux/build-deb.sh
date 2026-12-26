@@ -4,9 +4,9 @@
 set -euo pipefail
 umask 022
 
-VERSION="${1:-0.3.0-beta.1}"
+VERSION="${1:-0.3.0-beta.2}"
 ARCH="${2:-amd64}"
-# "~" sorts a pre-release before the final version: 0.3.0 upgrades 0.3.0~beta.1. The file name keeps
+# "~" sorts a pre-release before the final version: 0.3.0 upgrades 0.3.0~beta.2. The file name keeps
 # the "-", because GitHub replaces "~" in the names of downloads.
 DEB_VERSION="${VERSION/-/\~}"
 FILE_VERSION="${VERSION//\~/-}"
@@ -42,9 +42,7 @@ sed 's|@PERDEON_BIN@|/usr/bin/perdeon|g' contrib/perdeon.desktop > "$STAGE/usr/s
 install -m 0644 contrib/io.github.efeerrim.perdeon.metainfo.xml "$STAGE/usr/share/metainfo/"
 install -m 0644 contrib/ekran-modu-simgesi.png "$STAGE/usr/share/icons/hicolor/128x128/apps/perdeon.png"
 install -m 0644 contrib/config.example.toml "$STAGE/usr/share/doc/perdeon/config.example.toml"
-install -m 0644 LICENSE "$STAGE/usr/share/doc/perdeon/copyright"
-install -m 0644 LICENSE-MIT "$STAGE/usr/share/doc/perdeon/LICENSE-MIT"
-install -m 0644 LICENSE-APACHE "$STAGE/usr/share/doc/perdeon/LICENSE-APACHE"
+install -m 0644 packaging/linux/copyright "$STAGE/usr/share/doc/perdeon/copyright"
 install -m 0644 THIRD_PARTY_LICENSES.md "$STAGE/usr/share/doc/perdeon/THIRD_PARTY_LICENSES.md"
 
 # Detect actual highest GLIBC_* symbol version required by the linked binary so Depends matches reality.

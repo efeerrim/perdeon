@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/efeerrim/perdeon/releases"><img src="https://img.shields.io/github/v/release/efeerrim/perdeon?include_prereleases&amp;label=s%C3%BCr%C3%BCm&amp;color=1D5FD6" alt="En yeni sürüm"></a>
-  <a href="#katkı-ve-lisans"><img src="https://img.shields.io/badge/lisans-MIT%20veya%20Apache--2.0-1D5FD6" alt="Lisans: MIT veya Apache-2.0"></a>
+  <a href="#katkı-ve-lisans"><img src="https://img.shields.io/badge/lisans-GPL--3.0--or--later-1D5FD6" alt="Lisans: GPL-3.0-or-later"></a>
   <a href="https://github.com/efeerrim/perdeon/actions/workflows/ci.yml"><img src="https://github.com/efeerrim/perdeon/actions/workflows/ci.yml/badge.svg?branch=main" alt="Otomatik testlerin sonucu"></a>
   <a href="#platform-desteği"><img src="https://img.shields.io/badge/platformlar-Linux%20%7C%20Windows%20%7C%20macOS-525866" alt="Platformlar: Linux, Windows, macOS"></a>
 </p>
@@ -19,15 +19,15 @@ Kendi ekranınızı yalnızca siz istediğinizde görürler.
 </p>
 
 <p align="center">
-  <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/Perdeon-0.3.0-beta.1-macos-universal.dmg"><img src="docs/images/download-macos.tr.svg" width="256" height="64" alt="macOS için indir (DMG, Deneysel)"></a>
-  <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/Perdeon-0.3.0-beta.1-windows-x64-setup.exe"><img src="docs/images/download-windows.tr.svg" width="256" height="64" alt="Windows için indir (kurulum programı, Windows 11'de Beta)"></a>
+  <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-macos-universal.dmg"><img src="docs/images/download-macos.tr.svg" width="256" height="64" alt="macOS için indir (DMG, Deneysel)"></a>
+  <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-windows-x64-setup.exe"><img src="docs/images/download-windows.tr.svg" width="256" height="64" alt="Windows için indir (kurulum programı, Windows 11'de Beta)"></a>
   <a href="#linux"><img src="docs/images/download-linux.tr.svg" width="256" height="64" alt="Linux için indir (DEB, RPM veya TAR.GZ, Beta)"></a>
 </p>
 
 <p align="center">
-  Linux: <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/perdeon_0.3.0-beta.1_amd64.deb">DEB</a> · <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/perdeon-0.3.0-beta.1-1.x86_64.rpm">RPM</a> · <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/perdeon-0.3.0-beta.1-linux-x86_64.tar.gz">TAR.GZ</a> &nbsp;|&nbsp;
-  Windows: <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/Perdeon-0.3.0-beta.1-windows-x64-portable.zip">taşınabilir ZIP</a> &nbsp;|&nbsp;
-  <a href="https://github.com/efeerrim/perdeon/releases/tag/v0.3.0-beta.1">Bütün dosyalar ve sağlama toplamları</a>
+  Linux: <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/perdeon_0.3.0-beta.2_amd64.deb">DEB</a> · <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/perdeon-0.3.0-beta.2-1.x86_64.rpm">RPM</a> · <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/perdeon-0.3.0-beta.2-linux-x86_64.tar.gz">TAR.GZ</a> &nbsp;|&nbsp;
+  Windows: <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-windows-x64-portable.zip">taşınabilir ZIP</a> &nbsp;|&nbsp;
+  <a href="https://github.com/efeerrim/perdeon/releases/tag/v0.3.0-beta.2">Bütün dosyalar ve sağlama toplamları</a>
 </p>
 
 <p align="center">Terminali mi seviyorsunuz? <a href="#paket-yöneticisiyle-kurulum">Homebrew, APT, DNF, AUR ve WinGet</a></p>
@@ -121,27 +121,27 @@ Paketlerde Microsoft veya Apple imzası yok, bu yüzden Windows ve macOS bir kez
 
 ### macOS
 
-[DMG dosyasını indirin](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/Perdeon-0.3.0-beta.1-macos-universal.dmg)
+[DMG dosyasını indirin](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-macos-universal.dmg)
 ve Perdeon'u *Uygulamalar* klasörüne sürükleyin. macOS açmayı reddederse *Sistem Ayarları*, *Gizlilik ve Güvenlik*
 bölümünde *Yine de Aç*'ı seçin. macOS 12 ve sonrası, Apple Silicon ve Intel. **Deneysel.** [Adımlar](docs/INSTALLATION.tr.md#macos)
 
 ### Windows
 
-[Kurulum programını indirin](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/Perdeon-0.3.0-beta.1-windows-x64-setup.exe)
+[Kurulum programını indirin](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-windows-x64-setup.exe)
 ve açın. *Windows kişisel bilgisayarınızı korudu* yazısında *Ek bilgi*, ardından *Yine de çalıştır*'ı seçin. Windows 11'de
 **Beta**, Windows 10'da **Deneysel**. [Adımlar](docs/INSTALLATION.tr.md#windows)
 
 Kurmadan kullanmak için
-[taşınabilir ZIP dosyasını](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/Perdeon-0.3.0-beta.1-windows-x64-portable.zip)
+[taşınabilir ZIP dosyasını](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-windows-x64-portable.zip)
 bir klasöre çıkarıp `perdeonw.exe` dosyasını açın.
 
 ### Linux
 
 | Sisteminiz | Dosya |
 |---|---|
-| Debian, Ubuntu, Linux Mint | [DEB dosyasını indirin](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/perdeon_0.3.0-beta.1_amd64.deb) |
-| Fedora | [RPM dosyasını indirin](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/perdeon-0.3.0-beta.1-1.x86_64.rpm) |
-| Diğerleri | [TAR.GZ dosyasını indirin](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/perdeon-0.3.0-beta.1-linux-x86_64.tar.gz), klasöre çıkarıp `perdeon`'u açın |
+| Debian, Ubuntu, Linux Mint | [DEB dosyasını indirin](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/perdeon_0.3.0-beta.2_amd64.deb) |
+| Fedora | [RPM dosyasını indirin](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/perdeon-0.3.0-beta.2-1.x86_64.rpm) |
+| Diğerleri | [TAR.GZ dosyasını indirin](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/perdeon-0.3.0-beta.2-linux-x86_64.tar.gz), klasöre çıkarıp `perdeon`'u açın |
 
 DEB veya RPM dosyasını açtığınızda sisteminizin yazılım merkezi kurar. Hepsi 64 bit Intel ve AMD bilgisayarlar içindir.
 **Beta.** [Adımlar](docs/INSTALLATION.tr.md#linux)
@@ -157,7 +157,7 @@ güncellemeleriyle getirir.
 | Debian, Ubuntu, Linux Mint | [APT](#debian-ubuntu-linux-mint-apt) | **Kullanılabilir** |
 | Fedora | [DNF](#fedora-dnf) | **Kullanılabilir** |
 | Arch, CachyOS, EndeavourOS | [Pacman ve AUR](#arch-cachyos-endeavouros-pacman-ve-aur) | Bu depodaki tarif: **kullanılabilir**. `yay` ve `paru`: **henüz değil** |
-| Windows | [WinGet](#windows-winget) | **Henüz değil**, [kurulum programını](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/Perdeon-0.3.0-beta.1-windows-x64-setup.exe) kullanın |
+| Windows | [WinGet](#windows-winget) | **Henüz değil**, [kurulum programını](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-windows-x64-setup.exe) kullanın |
 
 26 Aralık 2026'da herkese açık adreslerinden kuruldu: macOS 27.3'te Homebrew, Debian 13 ve Ubuntu 22.04'te APT, Fedora 44'te DNF.
 
@@ -204,7 +204,7 @@ makepkg -si
 ```
 
 Yayımdan önce Arch Linux'ta derlenip kuruldu, CachyOS ve EndeavourOS'ta denenmedi. Derlemek istemezseniz
-[TAR.GZ dosyasını](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/perdeon-0.3.0-beta.1-linux-x86_64.tar.gz) indirin.
+[TAR.GZ dosyasını](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/perdeon-0.3.0-beta.2-linux-x86_64.tar.gz) indirin.
 
 **Henüz kullanılamıyor:** AUR şu anda yeni hesap kabul etmediği için Perdeon orada değil. Eklendiğinde şu komutlardan biri yetecek:
 
@@ -216,7 +216,7 @@ paru -S perdeon
 ### Windows: WinGet
 
 **Henüz kullanılamıyor:** paket tanımı hazır ama Microsoft'un her paketi incelediği koleksiyona henüz gönderilmedi. O zamana
-kadar [kurulum programını](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/Perdeon-0.3.0-beta.1-windows-x64-setup.exe) kullanın. Kabul edildiğinde şu komut yetecek:
+kadar [kurulum programını](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-windows-x64-setup.exe) kullanın. Kabul edildiğinde şu komut yetecek:
 
 ```powershell
 winget install --id Perdeon.Perdeon --exact
@@ -288,5 +288,6 @@ sorunlarını [SECURITY.md](SECURITY.md) dosyasında yazdığı gibi bildirin.
 
 [Mimari](docs/ARCHITECTURE.md) · [Ayar dosyası ve taşıma](docs/CONFIG_MIGRATION.md) · [Paketler ve sürümler](docs/PACKAGING.md) · [Değişiklik günlüğü](CHANGELOG.md)
 
-[MIT Lisansı](LICENSE-MIT) veya [Apache Lisansı 2.0](LICENSE-APACHE) ile özgürce kullanılır, seçim sizin.
+Copyright (C) 2026 Efe Erim. Perdeon, [GNU Genel Kamu Lisansı](LICENSE) (GPL) sürüm 3 veya sonrası ile sunulan özgür bir
+yazılımdır ve hiçbir garanti vermez. 0.3.0-beta.1 sürümü MIT veya Apache-2.0 ile yayımlandı ve o lisanslarla kalır.
 [Kullanılan parçaların lisansları](THIRD_PARTY_LICENSES.md)

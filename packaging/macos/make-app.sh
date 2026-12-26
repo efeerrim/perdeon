@@ -8,7 +8,7 @@ set -euo pipefail
 
 BINARY="${1:?usage: make-app.sh BINARY OUTPUT_DIR [VERSION]}"
 OUTPUT_DIR="${2:?usage: make-app.sh BINARY OUTPUT_DIR [VERSION]}"
-VERSION="${3:-0.3.0-beta.1}"
+VERSION="${3:-0.3.0-beta.2}"
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 APP_DIR="$OUTPUT_DIR/Perdeon.app"
 PLIST="$APP_DIR/Contents/Info.plist"
@@ -20,7 +20,7 @@ install -m 0644 "$REPO_ROOT/packaging/macos/Info.plist" "$PLIST"
 # Bundle versions are plain numbers, so a pre-release suffix such as -beta.1 is dropped here.
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString ${VERSION%%-*}" "$PLIST"
 /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${VERSION%%-*}" "$PLIST"
-for resource in packaging/macos/Perdeon.icns contrib/config.example.toml LICENSE LICENSE-MIT LICENSE-APACHE THIRD_PARTY_LICENSES.md; do
+for resource in packaging/macos/Perdeon.icns contrib/config.example.toml LICENSE THIRD_PARTY_LICENSES.md; do
     install -m 0644 "$REPO_ROOT/$resource" "$APP_DIR/Contents/Resources/"
 done
 

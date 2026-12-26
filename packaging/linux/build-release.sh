@@ -4,7 +4,7 @@
 # Normally started by build-glibc-compat.sh, which provides that environment.
 set -euo pipefail
 
-VERSION="${1:-0.3.0-beta.1}"
+VERSION="${1:-0.3.0-beta.2}"
 ARCH="${2:-amd64}"
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 TARGET_DIR="${CARGO_TARGET_DIR:-$REPO_ROOT/target}"
@@ -24,7 +24,7 @@ pack_tarball() {
     local name="perdeon-${VERSION}-linux-x86_64$1"
     mkdir "$STAGE/$name"
     install -m 0755 "$BIN_PATH" "$STAGE/$name/perdeon"
-    install -m 0644 LICENSE LICENSE-MIT LICENSE-APACHE THIRD_PARTY_LICENSES.md README.md \
+    install -m 0644 LICENSE THIRD_PARTY_LICENSES.md README.md \
         contrib/config.example.toml "$STAGE/$name/"
     perdeon_tar_gz "$DIST_DIR/$name.tar.gz" "$STAGE" "$name"
     (cd "$DIST_DIR" && sha256sum "$name.tar.gz" > "$name.tar.gz.sha256")

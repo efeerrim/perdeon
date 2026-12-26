@@ -4,11 +4,11 @@ resolver = "2"
 
 [package]
 name = "perdeon"
-version = "0.3.0-beta.1"
+version = "0.3.0-beta.2"
 edition = "2021"
 rust-version = "1.80"
 description = "Perdeon — Your displays, your rules. Cross-platform secondary display curtain, dynamic mirroring, pointer confinement, and automation daemon"
-license = "MIT OR Apache-2.0"
+license = "GPL-3.0-or-later"
 repository = "https://github.com/efeerrim/perdeon"
 keywords = ["multi-monitor", "display", "poster", "mirror", "automation"]
 categories = ["command-line-utilities", "os"]

@@ -1,4 +1,4 @@
-# 0.3.0-beta.1 sürümünün bilinen sınırlamaları
+# 0.3.0-beta.2 sürümünün bilinen sınırlamaları
 
 [English](KNOWN_LIMITATIONS.md) · Her sistemin neler yapabildiği [platform matrisinde](PLATFORM_MATRIX.md) yazıyor.
 

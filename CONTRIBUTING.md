@@ -37,8 +37,8 @@ cargo test --test x11_integration -- --ignored --nocapture
 - [ ] Regression tests added for bug fixes or new behavior.
 - [ ] User-facing docs updated accurately (no unimplemented features advertised as done).
 - [ ] `./scripts/privacy-scan.sh` passes with 0 findings.
-- [ ] Changes are scoped, focused, and dual-licensed under `MIT OR Apache-2.0`.
+- [ ] Changes are scoped, focused, and licensed under `GPL-3.0-or-later`.
 
 ## Licensing
 
-By submitting a contribution to Perdeon, you agree that your contribution is dual-licensed under `MIT OR Apache-2.0` (see [`LICENSE`](LICENSE), [`LICENSE-MIT`](LICENSE-MIT), and [`LICENSE-APACHE`](LICENSE-APACHE)).
+By submitting a contribution to Perdeon, you agree that your contribution is licensed under `GPL-3.0-or-later` (see [`LICENSE`](LICENSE)). You keep the copyright of what you wrote.

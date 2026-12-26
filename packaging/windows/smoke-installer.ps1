@@ -52,7 +52,7 @@ function Assert-UserFiles([string]$When) {
 }
 
 Invoke-Setup $Setup
-foreach ($Name in "perdeon.exe", "perdeonw.exe", "config.example.toml", "LICENSE", "LICENSE-MIT", "LICENSE-APACHE", "THIRD_PARTY_LICENSES.md") {
+foreach ($Name in "perdeon.exe", "perdeonw.exe", "config.example.toml", "LICENSE", "THIRD_PARTY_LICENSES.md") {
     Assert (Test-Path (Join-Path $AppDir $Name)) "$Name installed"
 }
 & (Join-Path $AppDir "perdeon.exe") --version | Out-Host

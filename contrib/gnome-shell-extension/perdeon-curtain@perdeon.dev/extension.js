@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Perdeon Curtain Bridge — Optional GNOME Shell 45+ Extension
 //
 // Exposes a narrow, user-session-only D-Bus interface (`tr.perdeon.GnomeCurtain`)

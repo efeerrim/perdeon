@@ -6,12 +6,12 @@ No step on this page needs a terminal. Your settings and posters stay where they
 
 | System | Status | File on the [releases page](https://github.com/efeerrim/perdeon/releases) |
 |---|---|---|
-| Windows 11 | Beta | `Perdeon-0.3.0-beta.1-windows-x64-setup.exe` |
+| Windows 11 | Beta | `Perdeon-0.3.0-beta.2-windows-x64-setup.exe` |
 | Windows 10 (1607 or later) | Experimental | the same |
-| macOS 12 or later, Apple Silicon and Intel | Experimental | `Perdeon-0.3.0-beta.1-macos-universal.dmg` |
-| Debian, Ubuntu, Linux Mint | Beta | `perdeon_0.3.0-beta.1_amd64.deb` |
-| Fedora | Beta | `perdeon-0.3.0-beta.1-1.x86_64.rpm` |
-| Other Linux systems (x86-64) | Beta | `perdeon-0.3.0-beta.1-linux-x86_64.tar.gz` |
+| macOS 12 or later, Apple Silicon and Intel | Experimental | `Perdeon-0.3.0-beta.2-macos-universal.dmg` |
+| Debian, Ubuntu, Linux Mint | Beta | `perdeon_0.3.0-beta.2_amd64.deb` |
+| Fedora | Beta | `perdeon-0.3.0-beta.2-1.x86_64.rpm` |
+| Other Linux systems (x86-64) | Beta | `perdeon-0.3.0-beta.2-linux-x86_64.tar.gz` |
 
 What does not work yet is in the [known limitations](KNOWN_LIMITATIONS.md). The commands for Homebrew, APT,
 DNF and the AUR recipe, and the state of WinGet, are in the [README](../README.md#install-with-a-package-manager).
@@ -24,7 +24,7 @@ releases page above. If you want to be sure that the file arrived unchanged, [co
 
 ## Windows
 
-1. Open `Perdeon-0.3.0-beta.1-windows-x64-setup.exe`.
+1. Open `Perdeon-0.3.0-beta.2-windows-x64-setup.exe`.
 2. At *Windows protected your PC* choose **More info**, then **Run anyway**.
 3. Choose whether Perdeon starts with the computer, then **Install**. No administrator password is needed.
 4. Leave **Launch Perdeon** checked on the last page. Perdeon opens and finds your screens.
@@ -33,11 +33,11 @@ Perdeon is in the Start menu afterwards.
 
 - **Update:** open the installer of the new version. It ends the running Perdeon and keeps all settings.
 - **Remove:** *Settings*, *Apps*, *Installed apps*, Perdeon, *Uninstall*. Settings and posters stay in `%APPDATA%\Perdeon`; delete that folder if you want them gone too.
-- **Without installing:** unpack `Perdeon-0.3.0-beta.1-windows-x64-portable.zip` anywhere and open `perdeonw.exe`.
+- **Without installing:** unpack `Perdeon-0.3.0-beta.2-windows-x64-portable.zip` anywhere and open `perdeonw.exe`.
 
 ## macOS
 
-1. Open `Perdeon-0.3.0-beta.1-macos-universal.dmg` and drag **Perdeon** onto **Applications**.
+1. Open `Perdeon-0.3.0-beta.2-macos-universal.dmg` and drag **Perdeon** onto **Applications**.
 2. Open Perdeon from *Applications*. macOS refuses the first time. Close the message with *Done*.
 3. Open *System Settings*, *Privacy & Security*, scroll down to *Security* and choose **Open Anyway** next to Perdeon.
 4. Perdeon opens and finds your screens.
@@ -70,8 +70,8 @@ Then open Perdeon from the application menu. It finds your screens and asks what
 
 `SHA256SUMS.txt` on the releases page lists the checksum of every file.
 
-- Windows: `Get-FileHash .\Perdeon-0.3.0-beta.1-windows-x64-setup.exe`
-- macOS: `shasum -a 256 Perdeon-0.3.0-beta.1-macos-universal.dmg`
+- Windows: `Get-FileHash .\Perdeon-0.3.0-beta.2-windows-x64-setup.exe`
+- macOS: `shasum -a 256 Perdeon-0.3.0-beta.2-macos-universal.dmg`
 - Linux: `sha256sum -c SHA256SUMS.txt --ignore-missing`
 
 Perdeon does not look for updates and does not install any by itself.
@@ -81,8 +81,8 @@ Perdeon does not look for updates and does not install any by itself.
 The window does all of this too.
 
 ```bash
-sudo apt install ./perdeon_0.3.0-beta.1_amd64.deb       # Debian, Ubuntu, Linux Mint
-sudo dnf install ./perdeon-0.3.0-beta.1-1.x86_64.rpm    # Fedora
+sudo apt install ./perdeon_0.3.0-beta.2_amd64.deb       # Debian, Ubuntu, Linux Mint
+sudo dnf install ./perdeon-0.3.0-beta.2-1.x86_64.rpm    # Fedora
 systemctl --user enable --now perdeon.service           # start now and with the session
 ```
 
@@ -97,13 +97,13 @@ Rust 1.80 or later. The results are in `dist/`.
 
 | Package | Command | Runs on |
 |---|---|---|
-| `.deb` and `.tar.gz` for GLIBC 2.31 and later | `packaging/linux/build-glibc-compat.sh 0.3.0-beta.1` | Linux with Docker or Podman |
-| Source archive | `packaging/linux/build-source.sh 0.3.0-beta.1` | any system with git |
+| `.deb` and `.tar.gz` for GLIBC 2.31 and later | `packaging/linux/build-glibc-compat.sh 0.3.0-beta.2` | Linux with Docker or Podman |
+| Source archive | `packaging/linux/build-source.sh 0.3.0-beta.2` | any system with git |
 | `.rpm` | `packaging/repo/run.sh packaging/linux/build-rpm.sh VERSION BINARY SOURCE_TARBALL` | Linux with Docker or Podman |
-| AppImage | `packaging/linux/build-appimage.sh 0.3.0-beta.1 x86_64` | Linux |
-| Windows portable archive | `pwsh -File packaging\windows\build-portable.ps1 -Version 0.3.0-beta.1` | Windows |
+| AppImage | `packaging/linux/build-appimage.sh 0.3.0-beta.2 x86_64` | Linux |
+| Windows portable archive | `pwsh -File packaging\windows\build-portable.ps1 -Version 0.3.0-beta.2` | Windows |
 | Windows installer | `iscc packaging\windows\perdeon.iss`, after the portable archive | Windows with Inno Setup 6.3 or later |
-| macOS disk image | `packaging/macos/build-app-dmg.sh 0.3.0-beta.1` | macOS with both Rust targets |
+| macOS disk image | `packaging/macos/build-app-dmg.sh 0.3.0-beta.2` | macOS with both Rust targets |
 
 `cargo build --release --locked` builds the program alone; `--no-default-features` leaves out the window and the tray icon.
 With `CODESIGN_IDENTITY` and `NOTARY_PROFILE` set, the macOS script signs and notarizes.

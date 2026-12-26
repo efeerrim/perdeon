@@ -1,9 +1,9 @@
 ---
 name: perdeon
 description: "Manage multi-display curtains, mirroring, and automation."
-version: 0.3.0-beta.1
+version: 0.3.0-beta.2
 author: Perdeon Contributors
-license: MIT OR Apache-2.0
+license: GPL-3.0-or-later
 platforms: [linux, macos, windows]
 metadata:
   hermes:

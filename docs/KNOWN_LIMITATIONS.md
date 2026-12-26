@@ -1,4 +1,4 @@
-# Known Limitations of 0.3.0-beta.1
+# Known Limitations of 0.3.0-beta.2
 
 [Türkçe](KNOWN_LIMITATIONS.tr.md) · What each system can do is in the [platform matrix](PLATFORM_MATRIX.md).
 

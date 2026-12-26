@@ -7,7 +7,7 @@
 #   NOTARY_PROFILE="perdeon-notary"                   (optional; requires xcrun notarytool profile)
 set -euo pipefail
 
-VERSION="${1:-0.3.0-beta.1}"
+VERSION="${1:-0.3.0-beta.2}"
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 TARGET_DIR="${CARGO_TARGET_DIR:-$REPO_ROOT/target}"
 DIST_DIR="$REPO_ROOT/dist/macos"

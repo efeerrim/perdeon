@@ -2,7 +2,7 @@
 <component type="desktop-application">
   <id>io.github.efeerrim.perdeon</id>
   <metadata_license>CC0-1.0</metadata_license>
-  <project_license>MIT OR Apache-2.0</project_license>
+  <project_license>GPL-3.0-or-later</project_license>
   <name>Perdeon</name>
   <summary>Show a poster on your second screen</summary>
   <summary xml:lang="tr">İkinci ekranınızda poster gösterin</summary>
@@ -27,6 +27,7 @@
   </provides>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.3.0~beta.2" type="development" date="2026-12-26"/>
     <release version="0.3.0~beta.1" type="development" date="2026-12-26"/>
   </releases>
 </component>

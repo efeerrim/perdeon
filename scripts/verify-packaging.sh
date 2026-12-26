@@ -46,28 +46,27 @@ checks = [
     ("packaging/linux/perdeon.spec", [
         f"Version:        {rpm_ver}",
         f"%global tag {ver}",
-        "License:        MIT OR Apache-2.0",
-        "%license LICENSE LICENSE-MIT LICENSE-APACHE THIRD_PARTY_LICENSES.md",
+        "License:        GPL-3.0-or-later",
+        "%license LICENSE THIRD_PARTY_LICENSES.md",
         "%prep", "%build", "%install", "%files",
     ]),
     ("packaging/aur/PKGBUILD", [
         f"pkgver={arch_ver}\n",
         f"_tag={ver}\n",
-        "LICENSE-MIT",
-        "LICENSE-APACHE",
+        "LICENSE",
         "THIRD_PARTY_LICENSES.md",
     ]),
     ("packaging/windows/perdeon.iss", [
         f'#define MyAppVersion "{ver}"',
         "perdeon.exe",
         "perdeonw.exe",
-        "LICENSE-APACHE",
+        "LICENSE",
         "THIRD_PARTY_LICENSES.md",
     ]),
     ("packaging/windows/build-portable.ps1", [
         "perdeon.exe",
         "perdeonw.exe",
-        "LICENSE-APACHE",
+        "LICENSE",
         "THIRD_PARTY_LICENSES.md",
     ]),
     ("packaging/aur/.SRCINFO", [f"pkgver = {arch_ver}\n", f"/v{ver}/perdeon-{ver}-source.tar.gz\n"]),
@@ -158,7 +157,7 @@ if [[ -x "$BIN_PATH" ]] && command -v dpkg-deb >/dev/null 2>&1; then
     ./packaging/linux/build-deb.sh "$CARGO_VER" amd64 "$BIN_PATH"
     dpkg-deb --info "$PERDEON_DIST_DIR/perdeon_${CARGO_VER}_amd64.deb" >/dev/null
     CONTENTS="$(dpkg-deb --contents "$PERDEON_DIST_DIR/perdeon_${CARGO_VER}_amd64.deb")"
-    for required in usr/bin/perdeon usr/lib/systemd/user/perdeon.service LICENSE-MIT LICENSE-APACHE THIRD_PARTY_LICENSES.md; do
+    for required in usr/bin/perdeon usr/lib/systemd/user/perdeon.service doc/perdeon/copyright THIRD_PARTY_LICENSES.md; do
         grep -q "$required" <<<"$CONTENTS" || { echo "Missing $required in .deb!" >&2; exit 1; }
     done
     (cd "$PERDEON_DIST_DIR" && sha256sum -c "perdeon_${CARGO_VER}_amd64.deb.sha256")
@@ -167,7 +166,7 @@ if [[ -x "$BIN_PATH" ]] && command -v dpkg-deb >/dev/null 2>&1; then
     ./packaging/linux/build-appimage.sh "$CARGO_VER" x86_64 "$BIN_PATH"
     test -x "$PERDEON_DIST_DIR/Perdeon.AppDir/AppRun"
     test -x "$PERDEON_DIST_DIR/Perdeon.AppDir/usr/bin/perdeon"
-    test -f "$PERDEON_DIST_DIR/Perdeon.AppDir/usr/share/doc/perdeon/LICENSE-APACHE"
+    test -f "$PERDEON_DIST_DIR/Perdeon.AppDir/usr/share/doc/perdeon/LICENSE"
     test -f "$PERDEON_DIST_DIR/Perdeon.AppDir/usr/share/doc/perdeon/THIRD_PARTY_LICENSES.md"
     echo "  [OK] AppImage AppDir staging verified"
 fi

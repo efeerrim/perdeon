@@ -1089,7 +1089,7 @@ fn skill_md_frontmatter_and_qa_harnesses_satisfy_release_contract() {
     let end_fm = skill[4..].find("\n---\n").expect("closing frontmatter ---");
     let fm = &skill[4..4 + end_fm];
     assert!(fm.contains("name: perdeon"));
-    assert!(fm.contains("license: MIT OR Apache-2.0"));
+    assert!(fm.contains("license: GPL-3.0-or-later"));
     assert!(fm.contains("platforms: [linux, macos, windows]"));
     assert!(skill.contains("perdeon --json config get"));
     assert!(skill.contains("preview_config_changes"));

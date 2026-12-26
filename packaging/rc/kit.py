@@ -34,7 +34,7 @@ REPO_ROOT = HERE.parent.parent
 
 # The label exists only on kits and manifests; Cargo.toml has the version of the release.
 RC_SUFFIX = "rc.1"
-LICENSES = ["LICENSE", "LICENSE-MIT", "LICENSE-APACHE", "THIRD_PARTY_LICENSES.md"]
+LICENSES = ["LICENSE", "THIRD_PARTY_LICENSES.md"]
 REPORTS_DIR = "raporlar"
 
 # file stem -> (perdeon-qa subcommand, title, notice shown before it starts)

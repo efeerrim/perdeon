@@ -4,7 +4,7 @@
 # glibc container (such as ubuntu:20.04 or manylinux_2_28).
 set -euo pipefail
 
-VERSION="${1:-0.3.0-beta.1}"
+VERSION="${1:-0.3.0-beta.2}"
 ARCH="${2:-x86_64}"
 BIN_PATH="${3:-target/release/perdeon}"
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -33,7 +33,7 @@ sed 's|@PERDEON_BIN@|perdeon|g' contrib/perdeon.desktop > "$APPDIR/perdeon.deskt
 cp "$APPDIR/perdeon.desktop" "$APPDIR/usr/share/applications/perdeon.desktop"
 install -m 0644 contrib/ekran-modu-simgesi.png "$APPDIR/perdeon.png"
 install -m 0644 contrib/ekran-modu-simgesi.png "$APPDIR/usr/share/icons/hicolor/128x128/apps/perdeon.png"
-install -m 0644 LICENSE LICENSE-MIT LICENSE-APACHE THIRD_PARTY_LICENSES.md "$APPDIR/usr/share/doc/perdeon/"
+install -m 0644 LICENSE THIRD_PARTY_LICENSES.md "$APPDIR/usr/share/doc/perdeon/"
 
 cat > "$APPDIR/AppRun" <<'EOF'
 #!/usr/bin/env bash

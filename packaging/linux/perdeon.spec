@@ -3,14 +3,14 @@
 %bcond_with prebuilt
 
 # rpm writes a pre-release with "~", the tag and the tarball with "-".
-%global tag 0.3.0-beta.1
+%global tag 0.3.0-beta.2
 
 Name:           perdeon
-Version:        0.3.0~beta.1
+Version:        0.3.0~beta.2
 Release:        1%{!?with_prebuilt:%{?dist}}
 Summary:        Show a poster on your second screen
 
-License:        MIT OR Apache-2.0
+License:        GPL-3.0-or-later
 URL:            https://github.com/efeerrim/perdeon
 Source0:        %{url}/releases/download/v%{tag}/%{name}-%{tag}-source.tar.gz
 %if %{with prebuilt}
@@ -63,7 +63,7 @@ install -Dm644 perdeon.desktop.out %{buildroot}%{_datadir}/applications/perdeon.
 %systemd_user_preun perdeon.service
 
 %files
-%license LICENSE LICENSE-MIT LICENSE-APACHE THIRD_PARTY_LICENSES.md
+%license LICENSE THIRD_PARTY_LICENSES.md
 %{_bindir}/perdeon
 %{_userunitdir}/perdeon.service
 %{_datadir}/applications/perdeon.desktop
@@ -72,5 +72,8 @@ install -Dm644 perdeon.desktop.out %{buildroot}%{_datadir}/applications/perdeon.
 %{_docdir}/%{name}/config.example.toml
 
 %changelog
+* Sat Dec 26 2026 Perdeon Contributors <noreply@github.com> - 0.3.0~beta.2-1
+- Perdeon is now under GPL-3.0-or-later. No change in what it does.
+
 * Sat Dec 26 2026 Perdeon Contributors <noreply@github.com> - 0.3.0~beta.1-1
 - Universal cross-platform core, native Wayland/Windows/macOS backends, CLI JSON & local MCP server.

@@ -3,6 +3,13 @@
 All notable changes to **Perdeon** are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.3.0-beta.2] (2026-12-26)
+
+### Changed
+- Perdeon is now under **GPL-3.0-or-later** instead of MIT or Apache-2.0. Version 0.3.0-beta.1 keeps the licenses it was
+  published with. Nothing changed in what Perdeon does.
+- `THIRD_PARTY_LICENSES.md` now holds the copyright notices and the license texts of the libraries inside the program.
+
 ## [0.3.0-beta.1] (2026-12-26)
 
 The first public version. Linux X11, Linux Wayland and Windows 11 are **Beta**. Windows 10 and macOS (Apple Silicon and

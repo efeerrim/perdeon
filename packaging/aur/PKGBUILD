@@ -1,13 +1,13 @@
 # Maintainer: Perdeon Contributors <noreply@github.com>
 pkgname=perdeon
-# pacman allows no "-" in a version; 0.3.0beta.1 sorts before 0.3.0.
-pkgver=0.3.0beta.1
-_tag=0.3.0-beta.1
+# pacman allows no "-" in a version; 0.3.0beta.2 sorts before 0.3.0.
+pkgver=0.3.0beta.2
+_tag=0.3.0-beta.2
 pkgrel=1
 pkgdesc="Show a poster on your second screen and share your own screen only when you want to"
 arch=('x86_64')
 url="https://github.com/efeerrim/perdeon"
-license=('MIT OR Apache-2.0')
+license=('GPL-3.0-or-later')
 depends=('gcc-libs' 'glibc' 'libglvnd' 'libx11' 'libxcursor' 'libxi' 'libxkbcommon-x11' 'wayland')
 makedepends=('rust>=1:1.80')
 optdepends=(
@@ -15,7 +15,7 @@ optdepends=(
     'kscreen: KDE Plasma Wayland layout control'
 )
 source=("$url/releases/download/v$_tag/$pkgname-$_tag-source.tar.gz")
-sha256sums=('25d187a8bd4426247fe38648fb3b988563037dc4e18c03bf62ca7ee7df590806')
+sha256sums=('0000000000000000000000000000000000000000000000000000000000000000')
 
 prepare() {
     cd "$pkgname-$_tag"
@@ -44,7 +44,5 @@ package() {
     install -Dm644 contrib/ekran-modu-simgesi.png "$pkgdir/usr/share/icons/hicolor/128x128/apps/perdeon.png"
     install -Dm644 contrib/config.example.toml "$pkgdir/usr/share/doc/$pkgname/config.example.toml"
     install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
-    install -Dm644 LICENSE-MIT "$pkgdir/usr/share/licenses/$pkgname/LICENSE-MIT"
-    install -Dm644 LICENSE-APACHE "$pkgdir/usr/share/licenses/$pkgname/LICENSE-APACHE"
     install -Dm644 THIRD_PARTY_LICENSES.md "$pkgdir/usr/share/licenses/$pkgname/THIRD_PARTY_LICENSES.md"
 }
