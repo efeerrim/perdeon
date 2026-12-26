@@ -13,7 +13,7 @@ The commands to copy are in the [README](../README.md#install-with-a-package-man
 | APT | **Works.** [Repository script](../packaging/repo/build-repo.sh); installed from the public address on Debian 13 and Ubuntu 22.04 | |
 | DNF | **Works.** The same script; installed from the public address on Fedora 44 | |
 | AUR | [PKGBUILD](../packaging/aur/PKGBUILD) works with `makepkg -si`, built and installed on Arch Linux. Not in the AUR | An AUR account; new registrations were closed in December 2026 |
-| WinGet | [Manifests](../packaging/winget) match the schema, never tried on Windows. Not submitted | A pull request to `microsoft/winget-pkgs` and its review |
+| WinGet | [Manifests](../packaging/winget) pass `winget validate`; installed and removed with WinGet 1.30 on Windows Server 2025. Not submitted | A pull request to `microsoft/winget-pkgs` and its review |
 | Flatpak | Not offered, reasons below | |
 
 The short forms `brew install --cask perdeon` without a tap, and `apt` or `dnf` without adding a repository, need Homebrew,
@@ -61,7 +61,9 @@ There is no portal for changing the screen layout. If one appears, this is worth
 4. Publish the release with the same files. A file that changes afterwards breaks every checksum from step 2.
 5. Build the package site with `packaging/repo/build-repo.sh` and commit it to the `packages` branch, which GitHub Pages serves.
 6. Copy `packaging/winget/*.yaml` to `manifests/p/Perdeon/Perdeon/VERSION/` in a fork of `microsoft/winget-pkgs`, check with
-   `winget validate` on Windows and open a pull request.
+   `winget validate` on Windows and open a pull request. An old WinGet warns about the schema line. With a local manifest Windows asks
+   about the unsigned installer, and a silent installation waits for that answer without showing it; packages from WinGet's own
+   source are marked as trusted.
 7. Copy `packaging/aur/PKGBUILD` and `.SRCINFO` to the AUR repository `perdeon` and push.
 
 With an Apple certificate, take the two lines about the first start out of `packaging/macos/dmg/background.svg`.
