@@ -1,0 +1,7 @@
+[perdeon]
+name=Perdeon
+baseurl=https://efeerrim.github.io/perdeon/rpm
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=https://efeerrim.github.io/perdeon/perdeon.asc
