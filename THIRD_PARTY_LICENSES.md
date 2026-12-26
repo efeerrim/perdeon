@@ -699,11 +699,11 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ## 3. Copyright Notices of the Crates
 
-Taken from the license files of the packages on crates.io.
+Taken from the license files of the packages on crates.io. Email addresses are left out.
 
 ```text
 adler2 2.0.1
-    Copyright (C) Jonas Schievink <jonasschievink@gmail.com>
+    Copyright (C) Jonas Schievink
 ahash 0.8.17
     Copyright (c) 2018 Tom Kaitchuck
 aho-corasick 1.1.5, byteorder-lite 0.1.0, memchr 2.8.4, termcolor 1.4.1
@@ -767,7 +767,7 @@ deranged 0.5.9
 dlib 0.5.3
     Copyright (c) 2015 Victor Berger
 document-features 0.2.12
-    Copyright (c) 2020 Olivier Goffart <ogoffart@sixtyfps.io>
+    Copyright (c) 2020 Olivier Goffart
 downcast-rs 1.2.1
     Copyright (c) 2020 Ashish Myles and contributors
 dpi 0.1.2
@@ -917,7 +917,7 @@ simd-adler32 0.3.10
 slab 0.4.12
     Copyright (c) 2019 Carl Lerche
 slotmap 1.1.1
-    Copyright (c) 2021 Orson Peters <orsonpeters@gmail.com>
+    Copyright (c) 2021 Orson Peters
 smallvec 1.16.7
     Copyright (c) 2018 The Servo Project Developers
 smithay-clipboard 0.7.3
@@ -928,7 +928,7 @@ static_assertions 1.1.0
     Copyright (c) 2017 Nikolai Vazquez
 strsim 0.11.1
     Copyright (c) 2015 Danny Guo
-    Copyright (c) 2016 Titus Wormer <tituswormer@gmail.com>
+    Copyright (c) 2016 Titus Wormer
     Copyright (c) 2018 Akash Kurdekar
 synstructure 0.14.0
     Copyright 2016 Nika Layzell
