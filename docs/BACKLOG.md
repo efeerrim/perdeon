@@ -34,6 +34,8 @@ security hole, crashes Perdeon or leaves the screens dark. What users should kno
 
 ## The window
 
+- **English window, advanced settings:** *External session timeout* shows its value as "0 dk" instead of "0 min". The unit is
+  written in Turkish for both languages (`src/gui/advanced.rs`, `.suffix(" dk")`). For the next version.
 - Screen readers do not see the window yet. Every control already has a name and a state; the toolkit's `accesskit` feature is off, because it needs a test with real screen readers on each system. The keyboard works everywhere.
 
 ## Windows

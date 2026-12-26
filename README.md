@@ -217,8 +217,8 @@ paru -S perdeon
 
 ### Windows: WinGet
 
-**Not available yet:** the package description is ready, but it has not been submitted to Microsoft's collection, where each
-package is reviewed. Until then, use the [installer](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-windows-x64-setup.exe). Once it is accepted, this will do:
+**Not available yet:** Perdeon was [submitted to Microsoft's collection](https://github.com/microsoft/winget-pkgs/pull/517962) and
+waits for the review. Until then, use the [installer](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-windows-x64-setup.exe). Once it is accepted, this will do:
 
 ```powershell
 winget install --id Perdeon.Perdeon --exact

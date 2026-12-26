@@ -13,7 +13,7 @@ The commands to copy are in the [README](../README.md#install-with-a-package-man
 | APT | **Works.** [Repository script](../packaging/repo/build-repo.sh); installed from the public address on Debian 13 and Ubuntu 22.04 | |
 | DNF | **Works.** The same script; installed from the public address on Fedora 44 | |
 | AUR | [PKGBUILD](../packaging/aur/PKGBUILD) works with `makepkg -si`, built and installed on Arch Linux. Not in the AUR | An AUR account; new registrations were closed in December 2026 |
-| WinGet | [Manifests](../packaging/winget) pass `winget validate`; installed and removed with WinGet 1.30 on Windows Server 2025. Not submitted | A pull request to `microsoft/winget-pkgs` and its review |
+| WinGet | [Manifests](../packaging/winget) pass `winget validate`; installed and removed with WinGet 1.30 on Windows Server 2025. [Submitted](https://github.com/microsoft/winget-pkgs/pull/517962) | The contributor agreement, which the owner accepts, and the review |
 | Flatpak | Not offered, reasons below | |
 
 The short forms `brew install --cask perdeon` without a tap, and `apt` or `dnf` without adding a repository, need Homebrew,

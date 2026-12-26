@@ -215,8 +215,8 @@ paru -S perdeon
 
 ### Windows: WinGet
 
-**Henüz kullanılamıyor:** paket tanımı hazır ama Microsoft'un her paketi incelediği koleksiyona henüz gönderilmedi. O zamana
-kadar [kurulum programını](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-windows-x64-setup.exe) kullanın. Kabul edildiğinde şu komut yetecek:
+**Henüz kullanılamıyor:** Perdeon [Microsoft'un koleksiyonuna gönderildi](https://github.com/microsoft/winget-pkgs/pull/517962) ve
+inceleme bekliyor. O zamana kadar [kurulum programını](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-windows-x64-setup.exe) kullanın. Kabul edildiğinde şu komut yetecek:
 
 ```powershell
 winget install --id Perdeon.Perdeon --exact
