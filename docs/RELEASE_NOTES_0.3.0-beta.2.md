@@ -11,9 +11,8 @@ system.
 ## What changed
 
 Perdeon is now under the GNU General Public License, version 3 or later (`GPL-3.0-or-later`), instead of MIT or Apache-2.0.
-What the program does is the same as in 0.3.0-beta.1, so there is no need to update for a function. The libraries inside keep
-their own licenses, and their notices and license texts are now complete in `THIRD_PARTY_LICENSES.md`. Version 0.3.0-beta.1
-stays online under the licenses it was published with.
+The features are unchanged. The libraries inside keep their own licenses, and their notices and license texts are now
+complete in `THIRD_PARTY_LICENSES.md`. Earlier copies of Perdeon keep their original licenses.
 
 ## Which download
 
@@ -92,9 +91,9 @@ Perdeon, karşınızdakilere bakan ekranda seçtiğiniz posteri gösterir ve ken
 ### Ne değişti
 
 Perdeon artık MIT veya Apache-2.0 yerine GNU Genel Kamu Lisansı sürüm 3 veya sonrası (`GPL-3.0-or-later`) ile sunuluyor.
-Programın yaptıkları 0.3.0-beta.1 ile aynı, yani bir işlev için güncellemeniz gerekmez. İçindeki kütüphaneler kendi
+Programın işlevleri değişmedi. İçindeki kütüphaneler kendi
 lisanslarıyla kalıyor. Bunların bildirimleri ve lisans metinleri artık `THIRD_PARTY_LICENSES.md` dosyasında eksiksiz.
-0.3.0-beta.1 sürümü, yayımlandığı lisanslarla erişilebilir kalıyor.
+Perdeon’un önceki kopyaları yayımlandıkları lisansları koruyor.
 
 ### Hangi dosya
 
