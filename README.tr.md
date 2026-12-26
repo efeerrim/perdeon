@@ -5,6 +5,7 @@
 <h1 align="center">Perdeon</h1>
 
 <p align="center"><strong>Ekranların, senin kuralların.</strong><br><sub>Your displays, your rules.</sub></p>
+<p align="center"><a href="https://perdeon.efeer.im/">perdeon.efeer.im</a></p>
 
 <p align="center">
   <a href="https://github.com/efeerrim/perdeon/releases"><img src="https://img.shields.io/github/v/release/efeerrim/perdeon?include_prereleases&amp;label=s%C3%BCr%C3%BCm&amp;color=1D5FD6" alt="En yeni sürüm"></a>
