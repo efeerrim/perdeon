@@ -1,15 +1,15 @@
 Package: perdeon
-Version: 0.3.0~beta.1
+Version: 0.3.0~beta.2
 Architecture: amd64
 Maintainer: Perdeon Contributors <noreply@github.com>
-Installed-Size: 15340
+Installed-Size: 15336
 Depends: libc6 (>= 2.30), libgcc-s1
 Recommends: libegl1, libgl1, libwayland-client0, libwayland-egl1, libx11-6, libx11-xcb1, libxcursor1, libxi6, libxkbcommon0, libxkbcommon-x11-0
-Filename: ./perdeon_0.3.0-beta.1_amd64.deb
-Size: 4750176
-MD5sum: db0942ff66a17d37225cc6dac0142ae8
-SHA1: aa53cbf78ba4d9c51f1095f76154cccfb8a8357c
-SHA256: 13c89ec1db883c7041a12e31aba01216ed6781a655eb5de380d512b7d750d6ce
+Filename: ./perdeon_0.3.0-beta.2_amd64.deb
+Size: 4757096
+MD5sum: 04861c5e74bc1be560c0499fb13be5f6
+SHA1: a0db3aba29f11f4c2af56c12d3cd0e9dfb136af7
+SHA256: 0649f5678b6dc07d26196b491c3d002969e74ae7fef45e1c9a27b180166a43bc
 Section: utils
 Priority: optional
 Homepage: https://github.com/efeerrim/perdeon

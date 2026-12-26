@@ -1,7 +1,7 @@
 Origin: Perdeon
 Label: Perdeon
 Architectures: amd64
-Date: Sat, 26 Dec 2026 09:38:00 +0000
+Date: Sat, 26 Dec 2026 10:37:16 +0000
 SHA256:
- b35d901e746c75c93a5fdf63d9be73fd41cc0e326f2a37042ba0d346aafe5cd6 886 Packages
- 527133190d79d7a6c461702c06d37bb9fb9d57e285f096337ed3e50c9bb20b37 574 Packages.gz
+ 7f3eb7f9c5bc9e8e92eca1568767995307440b8c7bd3e85193f8357b0b364635 886 Packages
+ 5aec0759f908f8ee9b38954a2b099f386d280f831001f625b6ae69d7f6ecef2e 572 Packages.gz
