@@ -1,0 +1,6 @@
+# Current compositor releases. File capabilities are dropped because the container lacks CAP_SYS_NICE.
+FROM archlinux:latest
+RUN pacman -Syu --noconfirm --needed sway wlr-randr labwc mutter kwin libkscreen hyprland \
+      python procps-ng util-linux dbus mesa ttf-dejavu libcap xorg-xwayland xorg-xrandr \
+ && for b in sway labwc kwin_wayland mutter Hyprland; do setcap -r "$(readlink -f "$(command -v $b)")" 2>/dev/null || true; done \
+ && useradd -m tester

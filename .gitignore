@@ -1,0 +1,32 @@
+# Rust build & packaging artifacts
+/target
+/target-*
+/dist
+**/*.rs.bk
+*.swp
+*.swo
+.DS_Store
+
+# Previews and generated media
+perdeon-preview*.png
+
+# Local user configs, backups, and secrets
+*.local.toml
+*.corrupt.*
+*.before-rollback.*
+.privacy-denylist.local
+config.toml
+state.json
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.mobileprovision
+
+# Local developer & agent tooling (never commit)
+.claude/
+CLAUDE.md
+AGENTS.md
+graphify-out/
+.planning/

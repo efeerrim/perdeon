@@ -1,0 +1,152 @@
+; Perdeon — User-Scope Windows 10 (1607+, build 14393) / Windows 11 Installer
+; Build with Inno Setup 6.3+ after packaging\windows\build-portable.ps1 (`iscc packaging\windows\perdeon.iss`)
+; Runs without administrator privileges; never removes %APPDATA%\Perdeon user configs or artwork.
+; Overrides: /DPackageLabel=0.3.0-rc.1 (output file name only), /DBinDir=<folder with the programs>
+
+#define MyAppName "Perdeon"
+#define MyAppVersion "0.3.0-beta.1"
+#define MyAppPublisher "Perdeon Contributors"
+#define MyAppURL "https://github.com/efeerrim/perdeon"
+#define MyAppExeName "perdeon.exe"
+#define MyAppGuiExeName "perdeonw.exe"
+#ifndef PackageLabel
+  #define PackageLabel MyAppVersion
+#endif
+#ifndef BinDir
+  #define BinDir "..\..\target\x86_64-pc-windows-msvc\release"
+#endif
+
+[Setup]
+AppId={{8F9F4A5D-2C8B-47F2-9A6A-3D4E1D27C9E1}
+AppName={#MyAppName}
+AppVersion={#MyAppVersion}
+AppPublisher={#MyAppPublisher}
+AppPublisherURL={#MyAppURL}
+DefaultDirName={localappdata}\Programs\Perdeon
+DefaultGroupName={#MyAppName}
+PrivilegesRequired=lowest
+; No question about "all users": Perdeon never needs an administrator.
+PrivilegesRequiredOverridesAllowed=commandline
+MinVersion=10.0.14393
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+OutputDir=..\..\dist\windows
+OutputBaseFilename=Perdeon-{#PackageLabel}-windows-x64-setup
+Compression=lzma2
+SolidCompression=yes
+WizardStyle=modern
+SetupIconFile=perdeon.ico
+; One page of choices, then the installation. The language follows Windows.
+ShowLanguageDialog=auto
+DisableDirPage=yes
+DisableProgramGroupPage=yes
+DisableReadyPage=yes
+UninstallDisplayIcon={app}\{#MyAppExeName}
+
+[Languages]
+Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "turkish"; MessagesFile: "compiler:Languages\Turkish.isl"
+
+; The page of choices ends with "Install", not with "Next".
+[Messages]
+english.SelectTasksLabel2=Choose what you want, then click Install.
+turkish.SelectTasksLabel2=İstediklerinizi seçin, sonra Kur düğmesine tıklayın.
+
+[CustomMessages]
+english.StartAtLogin=Start Perdeon with the computer
+turkish.StartAtLogin=Bilgisayar açılınca Perdeon da açılsın
+
+[Tasks]
+Name: "autostart"; Description: "{cm:StartAtLogin}"; Flags: checkedonce
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+
+[Files]
+Source: "{#BinDir}\perdeon.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#BinDir}\perdeonw.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\..\contrib\config.example.toml"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\..\LICENSE-MIT"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\..\LICENSE-APACHE"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\..\THIRD_PARTY_LICENSES.md"; DestDir: "{app}"; Flags: ignoreversion
+
+; Names of version 0.3.0-rc.1
+[InstallDelete]
+Type: files; Name: "{group}\Perdeon Settings.lnk"
+Type: files; Name: "{group}\Uninstall Perdeon.lnk"
+Type: files; Name: "{autodesktop}\Perdeon Settings.lnk"
+
+[Icons]
+Name: "{group}\Perdeon"; Filename: "{app}\{#MyAppGuiExeName}"
+Name: "{group}\{cm:UninstallProgram,Perdeon}"; Filename: "{uninstallexe}"
+Name: "{autodesktop}\Perdeon"; Filename: "{app}\{#MyAppGuiExeName}"; Tasks: desktopicon
+
+[Registry]
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "Perdeon"; ValueData: """{app}\{#MyAppGuiExeName}"" daemon"; Flags: uninsdeletevalue; Tasks: autostart
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "Perdeon"; Flags: deletevalue; Tasks: not autostart; Check: Asked
+
+[Run]
+Filename: "{app}\{#MyAppGuiExeName}"; Description: "{cm:LaunchProgram,Perdeon}"; Flags: nowait postinstall skipifsilent
+
+[UninstallRun]
+Filename: "{app}\{#MyAppExeName}"; Parameters: "quit"; Flags: runhidden; RunOnceId: "StopPerdeonDaemon"
+
+; Kept apart from the function name: together they look like a mail address to `privacy-scan.sh`.
+#define User32 "user32.dll"
+
+[Code]
+function FindWindow(ClassName, WindowName: String): HWND; external 'FindWindowW@{#User32} stdcall';
+
+{ An open window keeps perdeonw.exe in use. It saves every change by itself, so closing it is safe.
+  The class name keeps folders that are called Perdeon open. }
+procedure ClosePerdeonWindow;
+var
+  Window: HWND;
+  Tries: Integer;
+begin
+  for Tries := 1 to 50 do begin
+    Window := FindWindow('Window Class', 'Perdeon');
+    if Window = 0 then
+      Break;
+    if Tries = 1 then
+      PostMessage(Window, 16 { WM_CLOSE }, 0, 0);
+    Sleep(100);
+  end;
+end;
+
+{ An update replaces the programs, so the old ones end first. "Launch Perdeon" starts the new one. }
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  Code: Integer;
+begin
+  Result := '';
+  ClosePerdeonWindow;
+  if FileExists(ExpandConstant('{app}\{#MyAppExeName}')) then
+    Exec(ExpandConstant('{app}\{#MyAppExeName}'), 'quit', '', SW_HIDE, ewWaitUntilTerminated, Code);
+end;
+
+{ A silent update asks nothing, so it changes nothing about the start with the computer. }
+function Asked: Boolean;
+begin
+  Result := not WizardSilent;
+end;
+
+{ The page with the choices is the last one before the installation. In an update it shows whether
+  Perdeon starts with the computer now, which people also change in the settings of Perdeon. }
+procedure CurPageChanged(CurPageID: Integer);
+begin
+  if CurPageID <> wpSelectTasks then
+    Exit;
+  WizardForm.NextButton.Caption := SetupMessage(msgButtonInstall);
+  if not FileExists(ExpandConstant('{app}\{#MyAppExeName}')) then
+    Exit;
+  if RegValueExists(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', 'Perdeon') then
+    WizardSelectTasks('autostart')
+  else
+    WizardSelectTasks('!autostart');
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+begin
+  if CurUninstallStep = usUninstall then
+    ClosePerdeonWindow;
+end;

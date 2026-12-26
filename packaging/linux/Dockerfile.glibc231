@@ -1,0 +1,39 @@
+# Reproducible older-GLIBC (2.31) Linux release build image for Perdeon.
+# Binaries built here run across Debian 11/12/13, Ubuntu 20.04/22.04/24.04,
+# Linux Mint 20.x/21.x/22.x, Fedora, openSUSE, and Arch Linux.
+FROM debian:bullseye-slim
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    RUSTUP_HOME=/usr/local/rustup \
+    CARGO_HOME=/usr/local/cargo \
+    PATH=/usr/local/cargo/bin:$PATH
+
+# Debian 11 left long-term support in August 2026: its package pools now live on archive.debian.org,
+# while the regular mirrors still list security packages they no longer serve (HTTP 404). Archived
+# release files are past their Valid-Until date; signatures are still verified.
+RUN printf '%s\n' \
+    'deb [check-valid-until=no] http://archive.debian.org/debian bullseye main' \
+    'deb [check-valid-until=no] http://archive.debian.org/debian bullseye-updates main' \
+    'deb [check-valid-until=no] http://archive.debian.org/debian-security bullseye-security main' \
+    > /etc/apt/sources.list
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    binutils \
+    build-essential \
+    ca-certificates \
+    curl \
+    dpkg-dev \
+    pkg-config \
+    python3 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Rust stable toolchain (MSRV >= 1.80)
+RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+    | sh -s -- -y --profile minimal --default-toolchain stable \
+    && rustc --version && cargo --version
+
+# Mount point for the Cargo home volume. World-writable (sticky) so that a build running as an
+# ordinary user can fill it; a new named volume inherits these permissions.
+RUN install -d -m 1777 /cargo-home
+
+WORKDIR /src

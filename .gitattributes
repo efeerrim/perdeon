@@ -1,0 +1,4 @@
+# These files carry the checksums of the release files, so they cannot be part of the source archive.
+/Casks              export-ignore
+/packaging/aur      export-ignore
+/packaging/winget   export-ignore

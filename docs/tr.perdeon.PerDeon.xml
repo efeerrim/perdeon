@@ -1,0 +1,27 @@
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN"
+  "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<node name="/tr/perdeon/PerDeon">
+  <interface name="tr.perdeon.PerDeon">
+    <method name="SetMode">
+      <arg name="mode" type="s" direction="in"/>
+    </method>
+    <method name="GetStatus">
+      <arg name="status_json" type="s" direction="out"/>
+    </method>
+    <method name="Toggle">
+      <arg name="mode" type="s" direction="out"/>
+    </method>
+    <method name="SessionStarted"/>
+    <method name="SessionEnded"/>
+    <method name="Reload"/>
+    <method name="Quit"/>
+
+    <property name="Mode" type="s" access="read"/>
+    <property name="Auto" type="b" access="read"/>
+    <property name="Version" type="s" access="read"/>
+
+    <signal name="ModeChanged">
+      <arg name="mode" type="s"/>
+    </signal>
+  </interface>
+</node>

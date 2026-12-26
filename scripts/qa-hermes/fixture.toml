@@ -1,0 +1,43 @@
+# Synthetic Perdeon configuration for the Hermes end-to-end run.
+# Comments, spacing and key order are deliberate: a rollback must restore every byte.
+schema_version = 1
+
+[general]
+primary = "auto"            # let Perdeon pick the primary output
+poster_outputs = "auto"
+pointer_jail = true
+pointer_policy = "primary_only"   # not the default
+poll_ms = 750
+
+[poster]
+background = "@BACKGROUND@"
+logo_width = "18%"
+logo_position = "bottom-right"
+fit = "fit"
+background_color = "#1A2B3C" # brand color, keep this note
+
+[mirror]
+max_refresh = 48.0
+grace_ms = @GRACE_MS@    # chosen by hand
+
+[triggers]
+processes = ["example-viewer", "example-player"]
+policy = "confirm"
+poll_ms = 900
+session_timeout_min = 45
+
+# Disabled on purpose; the note above a rule belongs to the user too.
+[[triggers.rules]]
+name = "example-rule"
+enabled = false
+when = { type = "process", name = "example-never-running" }
+action = { type = "mirror" }
+
+[ui]
+notify = false
+language = "en"
+
+# A named profile that no test step is allowed to touch.
+[profiles.lobby]
+description = "Lobby screen"
+background_color = "#334455"

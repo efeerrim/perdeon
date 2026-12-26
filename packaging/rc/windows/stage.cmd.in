@@ -1,0 +1,26 @@
+@echo off
+setlocal
+chcp 65001 >nul
+title Perdeon @LABEL@ - @TITLE@
+pushd "%~dp0" || exit /b 1
+
+echo.
+echo   Perdeon @LABEL@ - @TITLE@
+echo   @NOTICE@
+
+if exist "bin\perdeon-qa.exe" if exist "bin\perdeon.exe" goto run
+echo.
+echo   Test dosyaları bulunamadı.
+echo   ZIP dosyasına sağ tıklayıp "Tümünü ayıkla" deyin, sonra ayıklanan klasörden açın.
+set "RESULT=1"
+goto end
+
+:run
+"bin\perdeon-qa.exe" @COMMAND@ --perdeon "bin\perdeon.exe" @RESCUE_ARGS@--lang tr %*
+set "RESULT=%ERRORLEVEL%"
+
+:end
+popd
+echo.
+if not defined PERDEON_KIT_NO_PAUSE pause
+exit /b %RESULT%

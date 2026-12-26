@@ -1,0 +1,35 @@
+PERDEON @LABEL@ - WINDOWS TEST PAKETİ
+Windows 10 ve 11, 64 bit. Kurulum yapmaz, yönetici izni istemez.
+
+
+BAŞLAMADAN
+  1. ZIP dosyasına sağ tıklayın, "Tümünü ayıkla" deyin. ZIP'in içinden çalıştırmayın.
+  2. İkinci ekranı takın, ekran ayarlarında "Genişlet" seçili olsun.
+  3. Açık belgelerinizi kaydedin. Çalışan bir Perdeon varsa kapatın.
+  4. Mavi "Windows kişisel bilgisayarınızı korudu" penceresi çıkarsa:
+     "Ek bilgi" > "Yine de çalıştır". Paket imzalı olmadığı için sorar.
+
+
+SIRAYLA ÇİFT TIKLAYIN
+  1-SALT-OKUNUR-TEST       Hiçbir şeyi DEĞİŞTİRMEZ, yalnızca okur. Yaklaşık 1 dakika.
+  2-EKRAN-DUZENI-TESTI     Ekranları kısa süre DEĞİŞTİRİR, sonra geri alır. Yaklaşık 2 dakika.
+  3-IMLEC-TESTI            Ekranı DEĞİŞTİRİR, imleci 10 saniye tek ekranda tutar. Yaklaşık 1 dakika.
+
+  2 ve 3 başlamadan önce onayınızı ister. İstediğiniz yerde durabilirsiniz.
+  2 ve 3 sırasında ekranların birkaç saniye kararması normaldir.
+
+
+EKRAN BOZUK KALIRSA
+  1. 20 saniye bekleyin. Güvenlik bekçisi düzeni kendiliğinden geri alır.
+  2. 0-KURTARMA dosyasını çift tıklayın. Test bitmiş ya da bilgisayar yeniden açılmış olsa da çalışır.
+  3. Ekran görünmüyorsa: Windows tuşu + P, bir saniye bekleyin, P ile "Genişlet"e gelip Enter.
+     Olmazsa Windows + Ctrl + Shift + B ekran kartını yeniler.
+
+
+RAPOR
+  Her test, raporlar klasörüne bir dosya yazar. Bize bu klasörü gönderin.
+  Raporda adınız, dosyalarınız ve ekran görüntünüz yoktur. İnternete hiçbir şey gönderilmez.
+
+BİTİNCE
+  Klasörü silmeniz yeterli. Ekran düzeni yedekleri de silinsin isterseniz:
+  %LOCALAPPDATA%\PerdeonTest klasörünü silin.

@@ -1,0 +1,31 @@
+#!/bin/sh
+# Stands in for xrandr, hyprctl, kscreen-doctor and gdbus (linked under those names): logs every
+# call, answers queries from $FAKE_DIR/<tool>.now and lets a change switch that to <tool>.after.
+tool=${0##*/}
+{
+    printf '%s' "$tool"
+    for argument; do printf ' [%s]' "$argument"; done
+    printf '\n'
+} >>"$FAKE_DIR/log"
+
+case "$tool $*" in
+    "xrandr --query --verbose" | "hyprctl -j monitors all" | "kscreen-doctor -j" | *GetCurrentState*)
+        cat "$FAKE_DIR/$tool.now"
+        exit
+        ;;
+    "xrandr ") exit 0 ;;
+    *NameHasOwner*)
+        if [ -f "$FAKE_DIR/gdbus.now" ]; then echo '(true,)'; else echo '(false,)'; fi
+        exit
+        ;;
+esac
+if [ -f "$FAKE_DIR/$tool.refuse" ] && grep -q -e "$(cat "$FAKE_DIR/$tool.refuse")" <<ARGUMENTS
+$*
+ARGUMENTS
+then
+    echo "unknown request"
+    exit 0
+fi
+[ "$tool" = hyprctl ] && echo ok
+if [ -f "$FAKE_DIR/$tool.after" ]; then cp "$FAKE_DIR/$tool.after" "$FAKE_DIR/$tool.now"; fi
+exit 0

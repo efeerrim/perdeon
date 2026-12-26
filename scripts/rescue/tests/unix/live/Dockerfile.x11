@@ -1,0 +1,14 @@
+# Xorg with xf86-video-dummy, the only software driver that exposes several RandR outputs.
+# The stock driver refuses rotation, reflection and transforms although the server implements them
+# generically; two calls and a flag switch that on so the full restore path runs against real Xorg.
+FROM ubuntu:24.04
+RUN sed -i 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/ubuntu.sources \
+ && apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      xserver-xorg-core xserver-xorg-dev x11-xserver-utils mawk procps python3 util-linux \
+      build-essential autoconf automake libtool pkg-config xutils-dev dpkg-dev \
+ && mkdir /driver && cd /driver && apt-get source xserver-xorg-video-dummy && cd xserver-xorg-video-dummy-*/ \
+ && sed -i '/xf86CrtcScreenInit(pScreen)/,/xf86SetDesiredModes/s/^    if (!xf86SetDesiredModes(pScrn)) {/    xf86RandR12SetRotations(pScreen, 0x3f);\n    xf86RandR12SetTransformSupport(pScreen, TRUE);\n&/' src/dummy_driver.c \
+ && sed -i '/paOutputs\[i\]->possible_crtcs = 1 << i;/i\        dPtr->paCrtcs[i]->driverIsPerformingTransform = XF86DriverTransformOutput;' src/dummy_driver.c \
+ && grep -q xf86RandR12SetRotations src/dummy_driver.c && grep -q driverIsPerformingTransform src/dummy_driver.c \
+ && autoreconf -fi && ./configure --prefix=/usr && make && install src/.libs/dummy_drv.so /usr/lib/xorg/modules/drivers/

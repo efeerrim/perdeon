@@ -1,0 +1,122 @@
+[
+ {
+  "id": 0,
+  "name": "eDP-1",
+  "description": "",
+  "make": "",
+  "model": "",
+  "serial": "",
+  "width": 2880,
+  "height": 1800,
+  "refreshRate": 90.001,
+  "x": 0,
+  "y": 0,
+  "activeWorkspace": {
+   "id": 1,
+   "name": "1"
+  },
+  "specialWorkspace": {
+   "id": 0,
+   "name": ""
+  },
+  "reserved": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "scale": 1.5,
+  "transform": 0,
+  "focused": true,
+  "dpmsStatus": true,
+  "vrr": false,
+  "activelyTearing": false,
+  "disabled": false,
+  "currentFormat": "XRGB2101010",
+  "mirrorOf": "none",
+  "availableModes": [
+   "2880x1800@90.00Hz",
+   "2880x1800@60.00Hz"
+  ]
+ },
+ {
+  "id": 1,
+  "name": "DP-3",
+  "description": "",
+  "make": "",
+  "model": "",
+  "serial": "",
+  "width": 2560,
+  "height": 1440,
+  "refreshRate": 143.972,
+  "x": 1920,
+  "y": -200,
+  "activeWorkspace": {
+   "id": 1,
+   "name": "1"
+  },
+  "specialWorkspace": {
+   "id": 0,
+   "name": ""
+  },
+  "reserved": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "scale": 1.0,
+  "transform": 1,
+  "focused": false,
+  "dpmsStatus": true,
+  "vrr": false,
+  "activelyTearing": false,
+  "disabled": false,
+  "currentFormat": "XRGB8888",
+  "mirrorOf": "none",
+  "availableModes": [
+   "2560x1440@59.95Hz",
+   "2560x1440@143.97Hz",
+   "1920x1080@60.00Hz"
+  ]
+ },
+ {
+  "id": 2,
+  "name": "HDMI-A-1",
+  "description": "",
+  "make": "",
+  "model": "",
+  "serial": "",
+  "width": 1920,
+  "height": 1080,
+  "refreshRate": 60.0,
+  "x": 1920,
+  "y": -200,
+  "activeWorkspace": {
+   "id": 1,
+   "name": "1"
+  },
+  "specialWorkspace": {
+   "id": 0,
+   "name": ""
+  },
+  "reserved": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "scale": 1.0,
+  "transform": 0,
+  "focused": false,
+  "dpmsStatus": true,
+  "vrr": false,
+  "activelyTearing": false,
+  "disabled": false,
+  "currentFormat": "XRGB8888",
+  "mirrorOf": "1",
+  "availableModes": [
+   "1920x1080@60.00Hz"
+  ]
+ }
+]

@@ -1,0 +1,76 @@
+Screen 0: minimum 320 x 200, current 3360 x 2560, maximum 16384 x 16384
+eDP-1 connected primary 1920x1200+1440+1360 (0x48) normal (normal left inverted right x axis y axis) 301mm x 188mm
+	Identifier: 0x42
+	Timestamp:  35127
+	Subpixel:   unknown
+	Gamma:      1.0:1.0:1.0
+	Brightness: 1.0
+	Clones:    
+	CRTC:       0
+	CRTCs:      0 1 2 3
+	Transform:  1.000000 0.000000 0.000000
+	            0.000000 1.000000 0.000000
+	            0.000000 0.000000 1.000000
+	           filter: 
+	EDID: 
+		00ffffffffffff00000000000000000000
+		00000000000000000000000000000000
+  1920x1200 (0x48) 154.000MHz +HSync -VSync *current +preferred
+        h: width  1920 start 1968 end 2000 total 2080 skew    0 clock  67.50KHz
+        v: height 1200 start 1203 end 1208 total 1231           clock  59.95Hz
+  1920x1080 (0x4a) 138.500MHz +HSync -VSync
+        h: width  1920 start 1968 end 2000 total 2080 skew    0 clock  67.50KHz
+        v: height 1080 start 1083 end 1088 total 1111           clock  59.93Hz
+  1280x800 (0x4b) 83.500MHz +HSync -VSync
+        h: width  1280 start 1328 end 1360 total 1440 skew    0 clock  67.50KHz
+        v: height  800 start 803 end 808 total 831           clock  59.81Hz
+DP-2 connected 1440x2560+0+0 (0x52) left (normal left inverted right x axis y axis) 597mm x 336mm
+	Identifier: 0x43
+	Timestamp:  35127
+	Subpixel:   unknown
+	Gamma:      1.0:1.0:1.0
+	Brightness: 1.0
+	Clones:    
+	CRTC:       0
+	CRTCs:      0 1 2 3
+	Transform:  1.000000 0.000000 0.000000
+	            0.000000 1.000000 0.000000
+	            0.000000 0.000000 1.000000
+	           filter: 
+	EDID: 
+		00ffffffffffff00000000000000000000
+		00000000000000000000000000000000
+  2560x1440 (0x50) 241.500MHz +HSync -VSync +preferred
+        h: width  2560 start 2608 end 2640 total 2720 skew    0 clock  67.50KHz
+        v: height 1440 start 1443 end 1448 total 1471           clock  59.95Hz
+  2560x1440 (0x52) 497.750MHz +HSync -VSync *current
+        h: width  2560 start 2608 end 2640 total 2720 skew    0 clock  67.50KHz
+        v: height 1440 start 1443 end 1448 total 1471           clock  119.99Hz
+  2560x1440 (0x54) 645.000MHz +HSync -VSync
+        h: width  2560 start 2608 end 2640 total 2720 skew    0 clock  67.50KHz
+        v: height 1440 start 1443 end 1448 total 1471           clock  144.00Hz
+  1920x1080 (0x4c) 148.500MHz +HSync -VSync
+        h: width  1920 start 1968 end 2000 total 2080 skew    0 clock  67.50KHz
+        v: height 1080 start 1083 end 1088 total 1111           clock  60.00Hz
+HDMI-1 connected (normal left inverted right x axis y axis)
+	Identifier: 0x44
+	Timestamp:  35127
+	Subpixel:   unknown
+	Gamma:      1.0:1.0:1.0
+	Brightness: 1.0
+	Clones:    
+	CRTCs:      0 1 2 3
+	EDID: 
+		00ffffffffffff00000000000000000000
+		00000000000000000000000000000000
+  1920x1080 (0x60) 148.500MHz +HSync -VSync +preferred
+        h: width  1920 start 1968 end 2000 total 2080 skew    0 clock  67.50KHz
+        v: height 1080 start 1083 end 1088 total 1111           clock  60.00Hz
+DP-1 disconnected (normal left inverted right x axis y axis)
+	Identifier: 0x45
+	Timestamp:  35127
+	Subpixel:   unknown
+	Gamma:      1.0:1.0:1.0
+	Brightness: 1.0
+	Clones:    
+	CRTCs:      0 1 2 3

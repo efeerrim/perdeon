@@ -1,0 +1,8 @@
+# The versions testers on a long-term release have: Sway 1.9, GNOME 46, Plasma 5.27.
+FROM ubuntu:24.04
+RUN apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      sway mutter kwin-wayland libkf5screen-bin wlr-randr labwc \
+      python3 procps util-linux dbus dbus-bin dbus-daemon libglib2.0-bin libcap2-bin libgl1-mesa-dri qtwayland5 fonts-dejavu-core xwayland x11-xserver-utils \
+ && for b in sway labwc kwin_wayland mutter; do setcap -r "$(readlink -f "$(command -v $b)")" 2>/dev/null || true; done \
+ && useradd -m tester

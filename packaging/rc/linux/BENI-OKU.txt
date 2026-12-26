@@ -1,0 +1,38 @@
+PERDEON @LABEL@ - LINUX TEST PAKETİ
+64 bit, GLIBC 2.31 ve üzeri (Debian 11, Ubuntu 20.04, Mint 20, Fedora ve sonrası).
+X11 ve Wayland için aynı pakettir, oturum türünü kendisi anlar. Kurulum yapmaz, root istemez.
+
+
+BAŞLAMADAN
+  1. Arşivi bir klasöre açın.
+  2. İkinci ekranı takın, ekran ayarlarında yansıtma kapalı olsun.
+  3. Açık belgelerinizi kaydedin. Çalışan bir Perdeon varsa kapatın.
+  4. Klasörde sağ tıklayıp "Terminalde Aç" deyin. Dosyalar terminalden şöyle açılır:
+         ./1-SALT-OKUNUR-TEST.sh
+     Bazı masaüstlerinde dosyaya sağ tıklayıp "Program Olarak Çalıştır" demek de yeter.
+
+
+SIRAYLA ÇALIŞTIRIN
+  1-SALT-OKUNUR-TEST.sh       Hiçbir şeyi DEĞİŞTİRMEZ, yalnızca okur. Yaklaşık 1 dakika.
+  2-EKRAN-DUZENI-TESTI.sh     Ekranları kısa süre DEĞİŞTİRİR, sonra geri alır. Yaklaşık 2 dakika.
+  3-IMLEC-TESTI.sh            Ekranı DEĞİŞTİRİR, imleci 10 saniye tek ekranda tutar. Yaklaşık 1 dakika.
+
+  2 ve 3 başlamadan önce onayınızı ister. İstediğiniz yerde durabilirsiniz.
+  2 ve 3 sırasında ekranların birkaç saniye kararması normaldir.
+  Oturumunuzda bağımsız bir kurtarma aracı yoksa 2 ve 3 hiç başlamaz ve bunu söyler.
+
+
+EKRAN BOZUK KALIRSA
+  1. 20 saniye bekleyin. Güvenlik bekçisi düzeni kendiliğinden geri alır.
+  2. 0-KURTARMA.sh dosyasını çalıştırın. Test bitmiş ya da bilgisayar yeniden açılmış olsa da çalışır.
+  3. Ekran görünmüyorsa Ctrl + Alt + F3 ile metin ekranına geçip oturum açın, klasöre gidin ve
+     ./0-KURTARMA.sh yazın. Masaüstüne dönmek için Ctrl + Alt + F1 ya da F2.
+
+
+RAPOR
+  Her test, raporlar klasörüne bir dosya yazar. Bize bu klasörü gönderin.
+  Raporda adınız, dosyalarınız ve ekran görüntünüz yoktur. İnternete hiçbir şey gönderilmez.
+
+BİTİNCE
+  Klasörü silmeniz yeterli. Ekran düzeni yedekleri de silinsin isterseniz:
+  ~/.local/state/perdeon-test klasörünü silin.

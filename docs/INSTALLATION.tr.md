@@ -1,0 +1,79 @@
+# Perdeon Kurulumu
+
+[English](INSTALLATION.md)
+
+Bu sayfadaki hiçbir adım terminal gerektirmez. Perdeon'u güncellediğinizde veya kaldırdığınızda ayarlarınız ve posterleriniz yerinde kalır.
+
+| Sistem | Durum | [İndirme sayfasındaki](https://github.com/efeerrim/perdeon/releases) dosya |
+|---|---|---|
+| Windows 11 | Beta | `Perdeon-0.3.0-beta.1-windows-x64-setup.exe` |
+| Windows 10 (1607 veya üstü) | Deneysel | aynı dosya |
+| macOS 12 veya üstü, Apple Silicon ve Intel | Deneysel | `Perdeon-0.3.0-beta.1-macos-universal.dmg` |
+| Debian, Ubuntu, Linux Mint | Beta | `perdeon_0.3.0-beta.1_amd64.deb` |
+| Fedora | Beta | `perdeon-0.3.0-beta.1-1.x86_64.rpm` |
+| Diğer Linux sistemleri (x86-64) | Beta | `perdeon-0.3.0-beta.1-linux-x86_64.tar.gz` |
+
+Henüz çalışmayanlar [Türkçe tanıtım sayfasında](README.tr.md) yazılı. Homebrew, WinGet, APT, DNF ve AUR ile kurulum hazırlandı
+ama **henüz kullanılamıyor**. Her birinin durumu [Packaging](PACKAGING.md) sayfasında (İngilizce).
+
+## İlk Açılıştan Önce
+
+Bu paketleri Microsoft ve Apple imzalamadı, çünkü sertifikalar ücretli. Bu yüzden Windows ve macOS bir kez uyarır.
+Uyarı, yapımcının onlar için tanınmadığını söyler. Bir sorun bulduklarını söylemez. Yalnızca yukarıdaki indirme sayfasını
+kullanın. Dosyanın değişmeden geldiğinden emin olmak isterseniz [sağlama toplamını karşılaştırın](#indirilen-dosyayı-doğrulamak).
+
+## Windows
+
+1. `Perdeon-0.3.0-beta.1-windows-x64-setup.exe` dosyasını açın.
+2. *Windows kişisel bilgisayarınızı korudu* uyarısında **Ek bilgi**, sonra **Yine de çalıştır** seçin.
+3. Perdeon'un bilgisayarla birlikte açılıp açılmayacağını seçin, sonra **Kur** düğmesine tıklayın. Yönetici parolası gerekmez.
+4. Son sayfada Perdeon'u başlatma kutusunu işaretli bırakın. Perdeon açılır ve ekranlarınızı bulur.
+
+Perdeon bundan sonra Başlat menüsündedir.
+
+- **Güncelleme:** Yeni sürümün kurulum dosyasını açın. Çalışan Perdeon'u kapatır, bütün ayarları korur.
+- **Kaldırma:** *Ayarlar*, *Uygulamalar*, *Yüklü uygulamalar*, Perdeon, *Kaldır*. Ayarlar ve posterler `%APPDATA%\Perdeon` klasöründe kalır. Onları da istemiyorsanız klasörü silin.
+- **Kurmadan kullanma:** `Perdeon-0.3.0-beta.1-windows-x64-portable.zip` dosyasını istediğiniz yere çıkarın ve `perdeonw.exe` dosyasını açın.
+
+## macOS
+
+1. `Perdeon-0.3.0-beta.1-macos-universal.dmg` dosyasını açın ve **Perdeon**'u **Applications** (Uygulamalar) klasörüne sürükleyin.
+2. *Uygulamalar* klasöründen Perdeon'u açın. macOS ilk seferde izin vermez. İletiyi *Bitti* ile kapatın.
+3. *Sistem Ayarları*, *Gizlilik ve Güvenlik* sayfasını açın, *Güvenlik* bölümüne inin ve Perdeon'un yanındaki **Yine de Aç** düğmesine tıklayın.
+4. Perdeon açılır ve ekranlarınızı bulur.
+
+Perdeon başlangıçta hiçbir izin istemez. İzin gerektiren bir işlevi açtığınızda pencere bunu söyler:
+
+- Gelişmiş ayarlardaki **sıkı imleç koruması** *Erişilebilirlik* izni ister. macOS 27.3 bu sayfaya *System & App Protection Override* adını veriyor. Standart koruma izin istemez.
+- Apple imzası olmadığı sürece izinler Perdeon'un tek bir sürümüne aittir. Güncellemeden sonra yeniden verin.
+
+*Sistem Ayarları*, *Ekranlar* bölümünde poster ekranını kendi ekranınızın yanına veya üstüne yerleştirin. macOS Dock'u en alttaki ekranda tutar. Poster ekranı altta kalırsa Dock da posterin arkasında kalır.
+
+- **Güncelleme:** Pencereyi kapatın, menü çubuğu simgesinden *Perdeon'dan çık*'ı seçin. Yeni sürümü *Applications* klasörüne sürükleyin ve *Değiştir*'i seçin.
+- **Kaldırma:** Ayarlardan *Bilgisayar açılınca Perdeon da açılsın* seçeneğini kapatın, *Perdeon'dan çık*'ı seçin, sonra Perdeon'u *Uygulamalar* klasöründen Çöp Sepeti'ne taşıyın. Ayarlar ve posterler `~/Library/Application Support/Perdeon` klasöründe kalır.
+
+## Linux
+
+**Debian, Ubuntu, Linux Mint:** `.deb` dosyasını açın. Sisteminizin yazılım merkezi veya paket yükleyicisi kurar.
+**Fedora:** `.rpm` dosyasını aynı şekilde açın. rpm kullanan diğer sistemler denenmedi.
+
+Sonra Perdeon'u uygulama menüsünden açın. Ekranlarınızı bulur ve bilmesi gerekenleri sorar.
+
+- **Wayland üzerinde GNOME**, posteri yalnızca küçük bir eklentiyle gösterir. Eklenti Perdeon'un içindedir, pencere açmayı önerir. Ardından bir kez oturumu kapatıp açın.
+- **Wayland üzerinde KDE Plasma**, ekranı Plasma'nın parçası olan `kscreen-doctor` ile paylaşır.
+- **Güncelleme:** Yeni sürümün paketini açın.
+- **Kaldırma:** Yazılım merkezinden Perdeon'u kaldırın. Ayarlar ve posterler `~/.config/perdeon` ve `~/.local/share/perdeon` klasörlerinde kalır.
+
+**Diğer sistemler:** `.tar.gz` dosyasını çıkarın ve `perdeon` dosyasını açın. *Bilgisayar açılınca Perdeon da açılsın* seçeneğini açtığınızda Perdeon uygulama menüsüne de eklenir. `headless` arşivinde pencere yoktur, sunucular ve betikler içindir.
+
+## İndirilen Dosyayı Doğrulamak
+
+İndirme sayfasındaki `SHA256SUMS.txt` her dosyanın sağlama toplamını listeler.
+
+- Windows: `Get-FileHash .\Perdeon-0.3.0-beta.1-windows-x64-setup.exe`
+- macOS: `shasum -a 256 Perdeon-0.3.0-beta.1-macos-universal.dmg`
+- Linux: `sha256sum -c SHA256SUMS.txt --ignore-missing`
+
+Perdeon güncelleme aramaz ve kendiliğinden bir şey kurmaz.
+
+Terminalden kurulum ve paketleri kendiniz derleme bölümleri [İngilizce rehberde](INSTALLATION.md#from-a-terminal).

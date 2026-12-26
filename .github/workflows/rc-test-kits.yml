@@ -1,0 +1,225 @@
+name: RC Test Kits
+
+# Builds the release-candidate test kits, audits them for private content, and then tests the
+# finished archives themselves on real operating systems. Nothing is published: the archives go to a
+# draft release, which has no tag and is visible only to people who can push to the repository.
+# Workflow artifacts are not used, because their storage quota is shared by the whole account.
+on:
+  push:
+    branches: ["rc/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rc-test-kits-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  DRAFT: rc-test-kits
+
+jobs:
+  preflight:
+    name: Packaging, privacy & audit self-test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Repository privacy scan
+        run: ./scripts/privacy-scan.sh
+      - name: Packaging metadata, script syntax & bundle audit self-test
+        run: ./scripts/verify-packaging.sh
+
+  draft:
+    name: Empty draft release for the finished kits
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Replace the previous draft
+        run: |
+          if state="$(gh release view "$DRAFT" --json isDraft --jq .isDraft 2>/dev/null)"; then
+            [[ "$state" == true ]] || { echo "::error::$DRAFT is published; refusing to replace it"; exit 1; }
+            gh release delete "$DRAFT" --yes
+          fi
+          gh release create "$DRAFT" --draft --prerelease --target "$GITHUB_SHA" \
+            --title "Perdeon test kits (draft, not for distribution)" \
+            --notes "Built from $GITHUB_SHA. For hardware tests only; see docs/TEST_REHBERI.tr.md."
+
+  linux-x86_64:
+    name: Linux x86_64 kit (Debian 11, GLIBC 2.31)
+    needs: draft
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Build the kit and .deb in the Debian 11 container
+        run: |
+          packaging/linux/run-in-glibc231.sh packaging/rc/build-kit-unix.sh linux-x86_64
+          # "~" sorts before the final release, so 0.3.0 will upgrade 0.3.0~rc.1.
+          DEB_VERSION="$(python3 packaging/rc/kit.py label | tr - '~')"
+          packaging/linux/run-in-glibc231.sh packaging/linux/build-deb.sh "$DEB_VERSION" amd64 \
+            /target/x86_64-unknown-linux-gnu/release/perdeon
+      - name: Audit the finished packages
+        run: python3 scripts/audit-bundle.py dist/rc dist/linux
+      - name: Smoke-test the packages on Debian 11, Ubuntu 22.04, Ubuntu 24.04 & Fedora
+        run: packaging/linux/smoke-distros.sh --kit dist/rc/*.tar.gz --deb dist/linux/*.deb --reports reports
+      - name: Print the reports (they contain no personal data)
+        if: always()
+        shell: bash
+        run: tail -n +1 reports/*.json || true
+      - name: Add to the draft release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$DRAFT" --clobber dist/rc/*.tar.gz dist/rc/*.sha256 dist/linux/*.deb dist/linux/*.sha256
+
+  windows-x64:
+    name: Windows x64 kit & installer
+    needs: draft
+    runs-on: windows-2022
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    outputs:
+      kit: ${{ steps.kit.outputs.kit }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - uses: Swatinem/rust-cache@e9d7b9f1e587218970671bac74e5511ed9506e6a # v2
+      - name: Build the kit
+        shell: pwsh
+        run: ./packaging/rc/build-kit-windows.ps1
+      - name: Audit the finished kit
+        shell: pwsh
+        run: python scripts/audit-bundle.py dist/rc
+      - name: Add to the draft release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$DRAFT" --clobber dist/rc/*.zip dist/rc/*.sha256
+      - name: Release the kit to the Windows test machines
+        id: kit
+        shell: pwsh
+        run: '"kit=ready" >> $env:GITHUB_OUTPUT'
+      - name: Build the installer from the same binaries
+        shell: pwsh
+        run: |
+          $Iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
+          if (-not $Iscc) { $Iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          & $Iscc /Qp "/DPackageLabel=$(python packaging/rc/kit.py label)" packaging\windows\perdeon.iss
+          if ($LASTEXITCODE -ne 0) { throw "iscc failed with exit code $LASTEXITCODE" }
+      - name: Smoke-test the installer
+        shell: pwsh
+        run: ./packaging/windows/smoke-installer.ps1 -Setup (Get-Item dist/windows/*-setup.exe).FullName
+      - name: Add the installer to the draft release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist/windows
+          for setup in *-setup.exe; do sha256sum --text "$setup" > "$setup.sha256"; done
+          gh release upload "$DRAFT" --clobber ./*-setup.exe ./*-setup.exe.sha256
+
+  windows-smoke:
+    name: Windows kit on ${{ matrix.os }}
+    needs: windows-x64
+    # An installer problem must not hide how the kit behaves.
+    if: ${{ !cancelled() && needs.windows-x64.outputs.kit == 'ready' }}
+    # windows-11-arm is a real Windows 11 client; the x64 kit runs there under emulation.
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    permissions:
+      contents: write # drafts are invisible to a read-only token
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025, windows-11-arm]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Fetch the kit from the draft release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$DRAFT" --pattern '*-windows-x64.zip*' --dir kit
+          cd kit && sha256sum -c ./*.sha256
+      - name: Smoke-test the kit, rescue tool included
+        shell: pwsh
+        run: ./packaging/rc/smoke-kit.ps1 -Archive (Get-Item kit/*.zip).FullName -ReportDir reports
+      - name: Print the reports (they contain no personal data)
+        if: always()
+        shell: bash
+        run: tail -n +1 reports/*.json || true
+
+  macos:
+    name: ${{ matrix.platform }} kit (${{ matrix.os }})
+    needs: draft
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos-arm64
+            os: macos-15
+          - platform: macos-x86_64
+            os: macos-15-intel
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          targets: aarch64-apple-darwin, x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@e9d7b9f1e587218970671bac74e5511ed9506e6a # v2
+      - name: Build the kit (checks architecture, minimum macOS & signature)
+        run: packaging/rc/build-kit-unix.sh ${{ matrix.platform }}
+      - name: Audit the finished kit
+        run: python3 scripts/audit-bundle.py dist/rc
+      - name: Build & audit the universal .dmg
+        if: matrix.platform == 'macos-arm64'
+        run: |
+          packaging/macos/build-app-dmg.sh "$(python3 packaging/rc/kit.py label)"
+          python3 scripts/audit-bundle.py dist/macos
+      - name: Rescue tool changes and restores the display mode
+        # 3: this machine's display has only one usable mode, so there was nothing to change.
+        run: |
+          code=0
+          scripts/rescue/tests/unix/live/macos.sh || code=$?
+          if [ "$code" -eq 3 ]; then
+            echo "::warning::rescue tool: the mode change was not executed on this machine"
+          else
+            exit "$code"
+          fi
+      - name: Smoke-test the kit
+        run: packaging/rc/smoke-kit.sh dist/rc/*.zip reports
+      - name: Print the reports (they contain no personal data)
+        if: always()
+        shell: bash
+        run: tail -n +1 reports/*.json || true
+      - name: Add to the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          shopt -s nullglob
+          gh release upload "$DRAFT" --clobber dist/rc/*.zip dist/rc/*.sha256 dist/macos/*.dmg dist/macos/*.sha256

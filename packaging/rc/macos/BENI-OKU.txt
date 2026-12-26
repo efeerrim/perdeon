@@ -1,0 +1,40 @@
+PERDEON @LABEL@ - MAC TEST PAKETİ (@ARCH@)
+macOS @MIN_MACOS@ ve üzeri. Kurulum yapmaz.
+
+
+BAŞLAMADAN
+  1. ZIP dosyasını çift tıklayın ve oluşan klasörü açın.
+  2. İkinci ekranı takın. Sistem Ayarları > Ekranlar bölümünde yansıtma kapalı olsun.
+  3. Açık belgelerinizi kaydedin. Çalışan bir Perdeon varsa kapatın.
+  4. Paket Apple tarafından onaylı değildir, bu yüzden macOS ilk açılışta engeller.
+     Bir kez izin vermek için Terminal'i açın, şunu yazın (sonunda bir boşluk var):
+         xattr -dr com.apple.quarantine 
+     Bu klasörü Terminal penceresine sürükleyin ve Enter'a basın. İzin yalnızca bu klasör içindir.
+     Terminal kullanmadan: dosyayı çift tıklayın, uyarıyı kapatın, Sistem Ayarları >
+     Gizlilik ve Güvenlik > "Yine de Aç" deyin.
+
+
+SIRAYLA ÇİFT TIKLAYIN
+  1-SALT-OKUNUR-TEST       Hiçbir şeyi DEĞİŞTİRMEZ, yalnızca okur. Yaklaşık 1 dakika.
+  2-EKRAN-DUZENI-TESTI     Ekranları kısa süre DEĞİŞTİRİR, sonra geri alır. Yaklaşık 2 dakika.
+  3-IMLEC-TESTI            Ekranı DEĞİŞTİRİR, imleci 10 saniye tek ekranda tutar. Yaklaşık 1 dakika.
+
+  2 ve 3 başlamadan önce onayınızı ister. İstediğiniz yerde durabilirsiniz.
+  2 ve 3 sırasında ekranların birkaç saniye kararması normaldir.
+
+  3 için izin gerekmez. İmlecin poster ekranında bir an görünüp geri gelmesi normaldir.
+
+
+EKRAN BOZUK KALIRSA
+  1. 20 saniye bekleyin. Güvenlik bekçisi düzeni kendiliğinden geri alır.
+  2. 0-KURTARMA dosyasını çift tıklayın. Test bitmiş ya da Mac yeniden açılmış olsa da çalışır.
+  3. Ekran görünmüyorsa ikinci ekranın kablosunu çıkarın. Olmazsa oturumu kapatıp açın.
+
+
+RAPOR
+  Her test, raporlar klasörüne bir dosya yazar. Bize bu klasörü gönderin.
+  Raporda adınız, dosyalarınız ve ekran görüntünüz yoktur. İnternete hiçbir şey gönderilmez.
+
+BİTİNCE
+  Klasörü silmeniz yeterli. Ekran düzeni yedekleri de silinsin isterseniz:
+  ~/Library/Application Support/PerdeonTest klasörünü silin.

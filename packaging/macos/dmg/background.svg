@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" viewBox="0 0 640 420">
+  <!-- Finder writes the names under the icons in black or in white, depending on the appearance of
+       macOS. On this blue-grey both reach a contrast of 4.5:1. -->
+  <rect width="640" height="420" fill="#687697"/>
+  <!-- The arrow says what to do: drag from left to right. -->
+  <path d="M268 160H362M340 138L362 160L340 182" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <g font-family="Noto Sans" fill="#fff" text-anchor="middle">
+    <text x="320" y="292" font-size="17" font-weight="600">Drag Perdeon onto Applications</text>
+    <text x="320" y="315" font-size="14">Perdeon’u Applications (Uygulamalar) klasörüne sürükleyin</text>
+    <text x="320" y="356" font-size="13">First start: System Settings, Privacy &amp; Security, Open Anyway</text>
+    <text x="320" y="377" font-size="13">İlk açılış: Sistem Ayarları, Gizlilik ve Güvenlik, Yine de Aç</text>
+  </g>
+</svg>

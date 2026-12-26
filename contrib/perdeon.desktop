@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Perdeon
+GenericName=Second Screen Poster
+GenericName[tr]=İkinci Ekran Posteri
+Comment=Show a poster on your second screen and share your own screen when you want to
+Comment[tr]=İkinci ekranda poster gösterin, kendi ekranınızı istediğinizde paylaşın
+Exec=@PERDEON_BIN@
+Icon=perdeon
+Terminal=false
+Categories=Utility;
+Keywords=display;monitor;poster;mirror;share;screen;perdeon;ekran;perde;paylaş;yansıt;
+StartupWMClass=perdeon

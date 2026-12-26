@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="22" height="16" viewBox="0 0 22 16">
+  <!-- The Perdeon mark for the menu bar: the other screen shows the same as yours.
+       One color, because macOS takes only the shape and colors it to fit the menu bar. -->
+  <rect x=".75" y="3.75" width="7.5" height="6.5" rx="1.25" fill="none" stroke="#000" stroke-width="1.5"/>
+  <rect x="2.5" y="12" width="4" height="1.5" rx=".75"/>
+  <rect x="10" y="1" width="1.5" height="13" rx=".75"/>
+  <rect x="13.75" y="2.75" width="7.5" height="7.5" rx="1.25" fill="none" stroke="#000" stroke-width="1.5"/>
+  <rect x="15.25" y="12" width="4.5" height="1.5" rx=".75"/>
+</svg>

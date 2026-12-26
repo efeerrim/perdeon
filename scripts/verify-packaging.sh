@@ -1,0 +1,159 @@
+#!/usr/bin/env bash
+# Verify packaging scripts, manifests, version alignment, license inclusion, test-kit assembly, the
+# bundle audit, and Linux .deb/AppDir staging. Builds nothing with cargo and leaves dist/ untouched.
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$REPO_ROOT"
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+
+CARGO_VER="$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml","rb"))["package"]["version"])')"
+echo "Checking packaging alignment against Cargo.toml version ${CARGO_VER}..."
+
+# 1. Script syntax checks: shell everywhere, PowerShell where pwsh exists (it does on CI runners)
+for sh_file in \
+    packaging/lib/*.sh packaging/linux/*.sh packaging/aur/PKGBUILD packaging/repo/*.sh packaging/macos/*.sh \
+    packaging/rc/*.sh packaging/rc/linux/*.sh packaging/rc/linux/*.sh.in \
+    packaging/rc/macos/*.command packaging/rc/macos/*.command.in \
+    scripts/privacy-scan.sh; do
+    bash -n "$sh_file"
+    echo "  [OK] bash -n $sh_file"
+done
+if command -v pwsh >/dev/null 2>&1; then
+    for ps_file in packaging/lib/*.ps1 packaging/rc/*.ps1 packaging/windows/*.ps1; do
+        # shellcheck disable=SC2016 # PowerShell variables, not shell ones
+        PS_FILE="$ps_file" pwsh -NoProfile -NonInteractive -Command '
+            $errors = $null
+            $path = (Resolve-Path $env:PS_FILE).Path
+            [void][Management.Automation.Language.Parser]::ParseFile($path, [ref]$null, [ref]$errors)
+            $errors | ForEach-Object { Write-Host $_.ToString() }
+            exit [int]($errors.Count -gt 0)'
+        echo "  [OK] PowerShell syntax $ps_file"
+    done
+else
+    echo "  [SKIP] PowerShell syntax (pwsh is not installed)"
+fi
+
+# 2. Spec, PKGBUILD, Inno Setup, Info.plist, and Homebrew version & license notice checks
+python3 - "$CARGO_VER" <<'PY'
+import pathlib, re, sys, plistlib
+
+ver = sys.argv[1]
+rpm_ver = ver.replace("-", "~", 1)
+arch_ver = ver.replace("-", "", 1)
+checks = [
+    ("packaging/linux/perdeon.spec", [
+        f"Version:        {rpm_ver}",
+        f"%global tag {ver}",
+        "License:        MIT OR Apache-2.0",
+        "%license LICENSE LICENSE-MIT LICENSE-APACHE THIRD_PARTY_LICENSES.md",
+        "%prep", "%build", "%install", "%files",
+    ]),
+    ("packaging/aur/PKGBUILD", [
+        f"pkgver={arch_ver}\n",
+        f"_tag={ver}\n",
+        "LICENSE-MIT",
+        "LICENSE-APACHE",
+        "THIRD_PARTY_LICENSES.md",
+    ]),
+    ("packaging/windows/perdeon.iss", [
+        f'#define MyAppVersion "{ver}"',
+        "perdeon.exe",
+        "perdeonw.exe",
+        "LICENSE-APACHE",
+        "THIRD_PARTY_LICENSES.md",
+    ]),
+    ("packaging/windows/build-portable.ps1", [
+        "perdeon.exe",
+        "perdeonw.exe",
+        "LICENSE-APACHE",
+        "THIRD_PARTY_LICENSES.md",
+    ]),
+    ("packaging/aur/.SRCINFO", [f"pkgver = {arch_ver}\n", f"/v{ver}/perdeon-{ver}-source.tar.gz\n"]),
+    ("Casks/perdeon.rb", [f'version "{ver}"']),
+    ("packaging/winget/Perdeon.Perdeon.yaml", [f"PackageVersion: {ver}\n"]),
+    ("packaging/winget/Perdeon.Perdeon.installer.yaml", [f"PackageVersion: {ver}\n", f"/v{ver}/Perdeon-{ver}-windows-x64-setup.exe\n"]),
+    ("packaging/winget/Perdeon.Perdeon.locale.en-US.yaml", [f"PackageVersion: {ver}\n"]),
+    ("packaging/winget/Perdeon.Perdeon.locale.tr-TR.yaml", [f"PackageVersion: {ver}\n"]),
+    ("contrib/io.github.efeerrim.perdeon.metainfo.xml", [f'version="{rpm_ver}"']),
+]
+
+for rel, needles in checks:
+    text = pathlib.Path(rel).read_text(encoding="utf-8")
+    for n in needles:
+        assert n in text, f"Missing expected token `{n}` in {rel}"
+    print(f"  [OK] {rel} metadata & license notices")
+
+# Validate macOS XML plists cleanly
+for pl in ["packaging/macos/Info.plist", "packaging/macos/io.perdeon.agent.plist"]:
+    with open(pl, "rb") as f:
+        data = plistlib.load(f)
+    assert isinstance(data, dict) and data, f"Empty/invalid plist: {pl}"
+    print(f"  [OK] {pl} valid XML plist")
+
+# The app icon that Info.plist names, up to 1024 pixels
+info = plistlib.loads(pathlib.Path("packaging/macos/Info.plist").read_bytes())
+icon = pathlib.Path("packaging/macos", info["CFBundleIconFile"] + ".icns")
+data = icon.read_bytes()
+assert data[:4] == b"icns" and b"ic10" in data, f"{icon} is not a complete icon"
+assert icon.name in pathlib.Path("packaging/macos/make-app.sh").read_text(), "make-app.sh leaves the icon out"
+print(f"  [OK] {icon} app icon")
+
+# Validate optional GNOME Shell extension metadata
+import json
+ext_meta = json.loads(
+    pathlib.Path("contrib/gnome-shell-extension/perdeon-curtain@perdeon.dev/metadata.json").read_text()
+)
+assert ext_meta["uuid"] == "perdeon-curtain@perdeon.dev"
+assert "45" in ext_meta["shell-version"]
+print("  [OK] GNOME Shell extension metadata.json")
+
+# packaging/update-manifests.py writes the checksums of the finished packages. All zeros or SKIP mean
+# that this step is still missing.
+for rel in ("packaging/aur/PKGBUILD", "Casks/perdeon.rb", "packaging/winget/Perdeon.Perdeon.installer.yaml"):
+    text = pathlib.Path(rel).read_text(encoding="utf-8")
+    found = re.findall(r"\b[0-9a-fA-F]{64}\b", text)
+    assert len(found) == 1 and set(found[0]) != {"0"}, f"{rel} has no checksum of a finished package"
+    print(f"  [OK] {rel} names one finished package")
+PY
+
+# 3. Bundle audit self-test, then every test kit assembled around stub programs. This proves the
+# launchers, manifest, line endings and archive hygiene; real binaries are checked by the kit builds.
+python3 scripts/audit-bundle.py --self-test
+STUBS="$WORK/stubs"
+mkdir -p "$STUBS/Perdeon.app/Contents/MacOS"
+for program in perdeon perdeon-qa perdeon.exe perdeonw.exe perdeon-qa.exe Perdeon.app/Contents/MacOS/perdeon; do
+    printf '#!/bin/sh\nexit 0\n' > "$STUBS/$program"
+    chmod +x "$STUBS/$program"
+done
+cp packaging/macos/Info.plist "$STUBS/Perdeon.app/Contents/Info.plist"
+for platform in windows-x64 macos-arm64 macos-x86_64 linux-x86_64; do
+    python3 packaging/rc/kit.py assemble --platform "$platform" --target stub --bin-dir "$STUBS" \
+        --app "$STUBS/Perdeon.app" --out "$WORK/kits" >/dev/null
+    echo "  [OK] $platform test kit assembly"
+done
+python3 scripts/audit-bundle.py "$WORK/kits"
+
+# 4. Verify real .deb build and AppDir staging when release binary exists
+BIN_PATH="${1:-target/release/perdeon}"
+if [[ -x "$BIN_PATH" ]] && command -v dpkg-deb >/dev/null 2>&1; then
+    export PERDEON_DIST_DIR="$WORK/dist"
+    ./packaging/linux/build-deb.sh "$CARGO_VER" amd64 "$BIN_PATH"
+    dpkg-deb --info "$PERDEON_DIST_DIR/perdeon_${CARGO_VER}_amd64.deb" >/dev/null
+    CONTENTS="$(dpkg-deb --contents "$PERDEON_DIST_DIR/perdeon_${CARGO_VER}_amd64.deb")"
+    for required in usr/bin/perdeon usr/lib/systemd/user/perdeon.service LICENSE-MIT LICENSE-APACHE THIRD_PARTY_LICENSES.md; do
+        grep -q "$required" <<<"$CONTENTS" || { echo "Missing $required in .deb!" >&2; exit 1; }
+    done
+    (cd "$PERDEON_DIST_DIR" && sha256sum -c "perdeon_${CARGO_VER}_amd64.deb.sha256")
+    echo "  [OK] .deb build, contents, and SHA-256 verified"
+
+    ./packaging/linux/build-appimage.sh "$CARGO_VER" x86_64 "$BIN_PATH"
+    test -x "$PERDEON_DIST_DIR/Perdeon.AppDir/AppRun"
+    test -x "$PERDEON_DIST_DIR/Perdeon.AppDir/usr/bin/perdeon"
+    test -f "$PERDEON_DIST_DIR/Perdeon.AppDir/usr/share/doc/perdeon/LICENSE-APACHE"
+    test -f "$PERDEON_DIST_DIR/Perdeon.AppDir/usr/share/doc/perdeon/THIRD_PARTY_LICENSES.md"
+    echo "  [OK] AppImage AppDir staging verified"
+fi
+
+echo "All packaging checks PASSED."

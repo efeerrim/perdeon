@@ -1,0 +1,263 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  # Keeps file:line in panics while shrinking artifacts, link time and the shared cache quota.
+  CARGO_PROFILE_DEV_DEBUG: line-tables-only
+  RUST_BACKTRACE: 1
+
+permissions:
+  contents: read
+
+# Only the newest commit of a branch is worth paying for. A push and its pull request share one group,
+# so the same commit is not built twice. Runs on main always finish.
+concurrency:
+  group: ci-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: ${{ github.ref_name != 'main' }}
+
+# One shell everywhere: PowerShell would only report the exit code of the last command in a step.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  privacy-and-secrets:
+    name: Privacy & Secret Scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - name: Run repository privacy boundary scan
+        run: ./scripts/privacy-scan.sh
+      - name: Check for hardcoded secrets (gitleaks)
+        uses: gitleaks/gitleaks-action@dcedce43c6f43de0b836d1fe38946645c9c638dc # v2
+        continue-on-error: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # The findings are in the log. An account-wide full artifact quota must not fail the scan.
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: false
+
+  linux-quality-and-tests:
+    name: Linux Format, Clippy, Unit, IPC, CLI, MCP, Wayland & Xvfb Tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@e9d7b9f1e587218970671bac74e5511ed9506e6a # v2
+      - name: Install Xvfb, D-Bus, and packaging tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb dbus xdotool dpkg-dev
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+      - name: Clippy (default gui)
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Clippy (headless --no-default-features)
+        run: cargo clippy --workspace --all-targets --locked --no-default-features -- -D warnings
+      - name: Clippy (--features wayland,tray,notify)
+        run: cargo clippy --workspace --all-targets --locked --features wayland,tray,notify -- -D warnings
+      - name: Run unit, CLI JSON, MCP, Wayland wire-protocol, GNOME D-Bus, migration & IPC tests
+        run: dbus-run-session -- cargo test --workspace --locked
+      - name: Run virtual X11 + D-Bus integration tests
+        run: |
+          cargo test --locked --test x11_integration -- --ignored --nocapture
+          cargo test --locked --test rc_cli_tests -- --ignored --nocapture
+      - name: Verify Debian, AppDir, RPM spec, PKGBUILD & cross-platform packaging metadata
+        run: |
+          cargo build --release --locked --bin perdeon
+          ./scripts/verify-packaging.sh target/release/perdeon
+      - name: Audit dependency licenses (SPDX OR/AND permissive OSS check across --all-features)
+        run: |
+          python3 - <<'PY'
+          import json, re, subprocess, sys
+
+          ALLOWED = {
+              "MIT", "Apache-2.0", "Apache-2.0 WITH LLVM-exception",
+              "BSD-2-Clause", "BSD-3-Clause", "ISC", "Zlib",
+              "CC0-1.0", "BSL-1.0", "Unicode-3.0", "Unicode-DFS-2016",
+              "0BSD", "Unlicense", "MPL-2.0", "CDLA-Permissive-2.0",
+              "OFL-1.1", "LicenseRef-UFL-1.0", "OpenSSL", "bzip2-1.0.6",
+          }
+
+          def split_top_level(expr: str, op_regex: str):
+              parts, cur, depth = [], [], 0
+              for tok in re.split(op_regex, expr):
+                  if re.fullmatch(op_regex, tok) and depth == 0:
+                      parts.append("".join(cur).strip())
+                      cur = []
+                  else:
+                      depth += tok.count("(") - tok.count(")")
+                      cur.append(tok)
+              if cur:
+                  parts.append("".join(cur).strip())
+              return parts
+
+          def spdx_ok(expr: str) -> bool:
+              s = expr.strip()
+              while s.startswith("(") and s.endswith(")"):
+                  depth, bal = 0, True
+                  for i, ch in enumerate(s):
+                      if ch == "(":
+                          depth += 1
+                      elif ch == ")":
+                          depth -= 1
+                      if depth == 0 and i < len(s) - 1:
+                          bal = False
+                          break
+                  if bal:
+                      s = s[1:-1].strip()
+                  else:
+                      break
+              or_parts = split_top_level(s, r"(\s+OR\s+|\s*/\s*)")
+              if len(or_parts) > 1:
+                  return any(spdx_ok(p) for p in or_parts)
+              and_parts = split_top_level(s, r"(\s+AND\s+)")
+              if len(and_parts) > 1:
+                  return all(spdx_ok(p) for p in and_parts)
+              return s in ALLOWED
+
+          meta = json.loads(subprocess.check_output(
+              ["cargo", "metadata", "--format-version", "1", "--all-features", "--locked"]
+          ))
+          bad = []
+          for p in meta["packages"]:
+              lic = (p.get("license") or "").strip()
+              if not lic:
+                  if p.get("license_file"):
+                      continue
+                  bad.append((p["name"], "MISSING"))
+              elif not spdx_ok(lic):
+                  bad.append((p["name"], lic))
+          if bad:
+              print("Disallowed or unrecognized licenses:", bad)
+              sys.exit(1)
+          print(f"Verified {len(meta['packages'])} workspace + transitive crate licenses (--all-features).")
+          PY
+
+  wayland-nested-smoke:
+    name: Wayland Headless Nested Compositor Smoke (Weston)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - uses: Swatinem/rust-cache@e9d7b9f1e587218970671bac74e5511ed9506e6a # v2
+      - name: Install headless Weston compositor
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends weston
+      - name: Build perdeon & probe live headless Wayland compositor
+        run: |
+          cargo build --locked --bin perdeon
+          RUNTIME_DIR="$(mktemp -d)"
+          chmod 0700 "$RUNTIME_DIR"
+          XDG_RUNTIME_DIR="$RUNTIME_DIR" weston --backend=headless --socket=wayland-perdeon-ci --width=1920 --height=1080 >/tmp/weston.log 2>&1 &
+          WESTON_PID=$!
+          trap 'kill "$WESTON_PID" 2>/dev/null || true; rm -rf "$RUNTIME_DIR"' EXIT
+          for _ in $(seq 1 30); do
+            [[ -S "$RUNTIME_DIR/wayland-perdeon-ci" ]] && break
+            sleep 0.2
+          done
+          [[ -S "$RUNTIME_DIR/wayland-perdeon-ci" ]] || { echo "Weston did not start:"; cat /tmp/weston.log; exit 1; }
+          env -u DISPLAY XDG_RUNTIME_DIR="$RUNTIME_DIR" WAYLAND_DISPLAY=wayland-perdeon-ci \
+            ./target/debug/perdeon --json capabilities | python3 -c "import sys,json; d=json.load(sys.stdin); assert d['ok'] and d['data']['display_server'].startswith('wayland'); print('Nested Weston capabilities:', d['data']['display_server'])"
+          env -u DISPLAY XDG_RUNTIME_DIR="$RUNTIME_DIR" WAYLAND_DISPLAY=wayland-perdeon-ci \
+            ./target/debug/perdeon --json displays | python3 -c "import sys,json; d=json.load(sys.stdin); assert d['ok'] and len(d['data']['outputs']) >= 1; print('Nested Weston outputs:', len(d['data']['outputs']))"
+
+  windows-build:
+    name: Windows (${{ matrix.os }}) MSVC Build & Native Tests
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2022
+          - os: windows-2025
+            clippy: true
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@e9d7b9f1e587218970671bac74e5511ed9506e6a # v2
+        with:
+          key: ${{ matrix.os }}
+          cache-on-failure: true
+      - name: Run unit, CLI JSON, MCP, Named Pipe IPC, config & native Win32 query tests
+        run: cargo test --workspace --locked --no-fail-fast
+      - name: Round-trip login autostart through the real registry (disposable runner account)
+        run: cargo test --locked --test config_tests -- --ignored
+      - name: Quit the real daemon right after its start, several times
+        if: ${{ !cancelled() }}
+        run: cargo test --locked --test native_daemon_tests -- --ignored --nocapture
+      - name: Link release binaries with MSVC and run them
+        run: |
+          cargo build --release --locked --workspace --bins
+          ./target/release/perdeon.exe --version
+          ./target/release/perdeon.exe --json capabilities
+          ./target/release/perdeon.exe --json displays
+      # Last, so that a platform-only lint never hides whether the native tests passed.
+      - name: Clippy (headless & GUI)
+        if: ${{ !cancelled() && matrix.clippy }}
+        run: |
+          cargo clippy --workspace --all-targets --locked --no-default-features -- -D warnings
+          cargo clippy --workspace --all-targets --locked -- -D warnings
+
+  macos-build:
+    name: macOS (${{ matrix.arch }}) Native Build & Tests
+    # macOS minutes cost about ten times as much as Linux ones, so spend them only on commits that
+    # already pass there.
+    needs: linux-quality-and-tests
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            arch: arm64
+            clippy: true
+          # Lints do not depend on the CPU, so the Intel runner only builds and tests.
+          - os: macos-15-intel
+            arch: x86_64
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@e9d7b9f1e587218970671bac74e5511ed9506e6a # v2
+        with:
+          key: ${{ matrix.os }}
+          cache-on-failure: true
+      - name: Run unit, CLI JSON, MCP, socket IPC, LaunchAgent & native CoreGraphics query tests
+        run: cargo test --workspace --locked --no-fail-fast
+      - name: Quit the real daemon right after its start, several times
+        if: ${{ !cancelled() }}
+        run: cargo test --locked --test native_daemon_tests -- --ignored --nocapture
+      - name: Link release binaries with the Apple linker and run them
+        run: |
+          cargo build --release --locked --workspace --bins
+          file target/release/perdeon
+          lipo target/release/perdeon -verify_arch ${{ matrix.arch }}
+          ./target/release/perdeon --version
+          ./target/release/perdeon --json capabilities
+          ./target/release/perdeon --json displays
+      # Last, so that a platform-only lint never hides whether the native tests passed.
+      - name: Clippy (headless & GUI)
+        if: ${{ !cancelled() && matrix.clippy }}
+        run: |
+          cargo clippy --workspace --all-targets --locked --no-default-features -- -D warnings
+          cargo clippy --workspace --all-targets --locked -- -D warnings

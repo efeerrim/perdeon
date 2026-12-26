@@ -1,0 +1,26 @@
+#!/bin/bash
+# Perdeon @LABEL@ - @TITLE@
+cd "$(dirname "$0")" || exit 1
+
+printf '\n  Perdeon %s - %s\n  %s\n' '@LABEL@' '@TITLE@' '@NOTICE@'
+
+perdeon=Perdeon.app/Contents/MacOS/perdeon
+if [ -x bin/perdeon-qa ] && [ -x "$perdeon" ]; then
+    # Opening this file was approved by hand. macOS would ask again for each program inside the kit,
+    # so the download mark is removed from this folder, and only from this folder.
+    if xattr -p com.apple.quarantine bin/perdeon-qa >/dev/null 2>&1; then
+        echo '  İndirme işareti bu test klasöründen kaldırılıyor.'
+        xattr -dr com.apple.quarantine .
+    fi
+    bin/perdeon-qa @COMMAND@ --perdeon "$perdeon" @RESCUE_ARGS@--lang tr "$@"
+    result=$?
+else
+    echo '  Test dosyaları bulunamadı. ZIP dosyasını çift tıklayarak açın ve oluşan klasörü kullanın.'
+    result=1
+fi
+
+if [ -z "${PERDEON_KIT_NO_PAUSE:-}" ]; then
+    printf '\n  Pencereyi kapatmak için Enter tuşuna basın. '
+    read -r _
+fi
+exit $result

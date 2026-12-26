@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- The Perdeon mark: your screen, the divider and the curtained screen with the poster.
+       Redrawn from contrib/ekran-modu-simgesi.png on the macOS icon grid (824 of 1024). -->
+  <defs>
+    <linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#202632"/><stop offset="1" stop-color="#181b25"/></linearGradient>
+    <linearGradient id="e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient>
+    <linearGradient id="b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2d7cf5"/><stop offset="1" stop-color="#5eb6f5"/></linearGradient>
+    <linearGradient id="c" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0.0000" stop-color="#293251"/>
+      <stop offset="0.0238" stop-color="#2e395a"/>
+      <stop offset="0.0476" stop-color="#323e61"/>
+      <stop offset="0.0714" stop-color="#344064"/>
+      <stop offset="0.0952" stop-color="#333f62"/>
+      <stop offset="0.1190" stop-color="#303b5c"/>
+      <stop offset="0.1429" stop-color="#2b3454"/>
+      <stop offset="0.1667" stop-color="#252e4b"/>
+      <stop offset="0.1905" stop-color="#212943"/>
+      <stop offset="0.2143" stop-color="#1f2640"/>
+      <stop offset="0.2381" stop-color="#202741"/>
+      <stop offset="0.2619" stop-color="#232b47"/>
+      <stop offset="0.2857" stop-color="#283150"/>
+      <stop offset="0.3095" stop-color="#2e3859"/>
+      <stop offset="0.3333" stop-color="#323d60"/>
+      <stop offset="0.3571" stop-color="#344064"/>
+      <stop offset="0.3810" stop-color="#333f63"/>
+      <stop offset="0.4048" stop-color="#303b5d"/>
+      <stop offset="0.4286" stop-color="#2b3555"/>
+      <stop offset="0.4524" stop-color="#262e4b"/>
+      <stop offset="0.4762" stop-color="#212944"/>
+      <stop offset="0.5000" stop-color="#1f2640"/>
+      <stop offset="0.5238" stop-color="#202741"/>
+      <stop offset="0.5476" stop-color="#232b47"/>
+      <stop offset="0.5714" stop-color="#28314f"/>
+      <stop offset="0.5952" stop-color="#2d3758"/>
+      <stop offset="0.6190" stop-color="#323d60"/>
+      <stop offset="0.6429" stop-color="#344064"/>
+      <stop offset="0.6667" stop-color="#333f63"/>
+      <stop offset="0.6905" stop-color="#303c5e"/>
+      <stop offset="0.7143" stop-color="#2c3655"/>
+      <stop offset="0.7381" stop-color="#262f4c"/>
+      <stop offset="0.7619" stop-color="#222945"/>
+      <stop offset="0.7857" stop-color="#1f2640"/>
+      <stop offset="0.8095" stop-color="#202741"/>
+      <stop offset="0.8333" stop-color="#222a46"/>
+      <stop offset="0.8571" stop-color="#27304e"/>
+      <stop offset="0.8810" stop-color="#2d3757"/>
+      <stop offset="0.9048" stop-color="#313d5f"/>
+      <stop offset="0.9286" stop-color="#344064"/>
+      <stop offset="0.9524" stop-color="#343f63"/>
+      <stop offset="0.9762" stop-color="#313c5e"/>
+      <stop offset="1.0000" stop-color="#2c3656"/>
+    </linearGradient>
+    <filter id="s" x="-10%" y="-10%" width="120%" height="125%"><feGaussianBlur stdDeviation="10"/></filter>
+    <clipPath id="k"><path d="M383.41 100.00L640.59 100.00C722.19 100.00 763.00 100.00 806.92 113.89C854.88 131.34 892.66 169.12 910.11 217.08C924.00 261.00 924.00 301.81 924.00 383.41L924.00 640.59C924.00 722.19 924.00 763.00 910.11 806.92C892.66 854.88 854.88 892.66 806.92 910.11C763.00 924.00 722.19 924.00 640.59 924.00L383.41 924.00C301.81 924.00 261.00 924.00 217.08 910.11C169.12 892.66 131.34 854.88 113.89 806.92C100.00 763.00 100.00 722.19 100.00 640.59L100.00 383.41C100.00 301.81 100.00 261.00 113.89 217.08C131.34 169.12 169.12 131.34 217.08 113.89C261.00 100.00 301.81 100.00 383.41 100.00Z"/></clipPath>
+  </defs>
+  <path d="M383.41 100.00L640.59 100.00C722.19 100.00 763.00 100.00 806.92 113.89C854.88 131.34 892.66 169.12 910.11 217.08C924.00 261.00 924.00 301.81 924.00 383.41L924.00 640.59C924.00 722.19 924.00 763.00 910.11 806.92C892.66 854.88 854.88 892.66 806.92 910.11C763.00 924.00 722.19 924.00 640.59 924.00L383.41 924.00C301.81 924.00 261.00 924.00 217.08 910.11C169.12 892.66 131.34 854.88 113.89 806.92C100.00 763.00 100.00 722.19 100.00 640.59L100.00 383.41C100.00 301.81 100.00 261.00 113.89 217.08C131.34 169.12 169.12 131.34 217.08 113.89C261.00 100.00 301.81 100.00 383.41 100.00Z" fill="#000" fill-opacity=".3" transform="translate(0 10)" filter="url(#s)"/>
+  <path d="M383.41 100.00L640.59 100.00C722.19 100.00 763.00 100.00 806.92 113.89C854.88 131.34 892.66 169.12 910.11 217.08C924.00 261.00 924.00 301.81 924.00 383.41L924.00 640.59C924.00 722.19 924.00 763.00 910.11 806.92C892.66 854.88 854.88 892.66 806.92 910.11C763.00 924.00 722.19 924.00 640.59 924.00L383.41 924.00C301.81 924.00 261.00 924.00 217.08 910.11C169.12 892.66 131.34 854.88 113.89 806.92C100.00 763.00 100.00 722.19 100.00 640.59L100.00 383.41C100.00 301.81 100.00 261.00 113.89 217.08C131.34 169.12 169.12 131.34 217.08 113.89C261.00 100.00 301.81 100.00 383.41 100.00Z" fill="url(#t)"/>
+  <path d="M383.41 100.00L640.59 100.00C722.19 100.00 763.00 100.00 806.92 113.89C854.88 131.34 892.66 169.12 910.11 217.08C924.00 261.00 924.00 301.81 924.00 383.41L924.00 640.59C924.00 722.19 924.00 763.00 910.11 806.92C892.66 854.88 854.88 892.66 806.92 910.11C763.00 924.00 722.19 924.00 640.59 924.00L383.41 924.00C301.81 924.00 261.00 924.00 217.08 910.11C169.12 892.66 131.34 854.88 113.89 806.92C100.00 763.00 100.00 722.19 100.00 640.59L100.00 383.41C100.00 301.81 100.00 261.00 113.89 217.08C131.34 169.12 169.12 131.34 217.08 113.89C261.00 100.00 301.81 100.00 383.41 100.00Z" fill="none" stroke="url(#e)" stroke-width="12" clip-path="url(#k)"/>
+  <g transform="translate(100 100) scale(7.35714) translate(-8 -8)">
+    <rect x="18.5" y="47" width="37" height="30.5" rx="3.2" fill="url(#b)" stroke="#d9e2ef" stroke-width="3"/>
+    <rect x="29.2" y="81" width="15.6" height="3.8" rx="1.4" fill="#a4b2c5"/>
+    <rect x="60.6" y="40" width="2.8" height="42" rx=".9" fill="#edbd59"/>
+    <rect x="68.5" y="41" width="41" height="38.5" rx="4" fill="url(#c)" stroke="#8694ac" stroke-width="3"/>
+    <circle cx="89" cy="60" r="4.6" fill="#f1c05b"/>
+    <rect x="80.2" y="83.2" width="17.6" height="3.6" rx="1.4" fill="#7e8ca4"/>
+  </g>
+</svg>

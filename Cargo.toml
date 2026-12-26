@@ -1,0 +1,85 @@
+[workspace]
+members = [".", "crates/perdeon-native", "crates/perdeon-qa"]
+resolver = "2"
+
+[package]
+name = "perdeon"
+version = "0.3.0-beta.1"
+edition = "2021"
+rust-version = "1.80"
+description = "Perdeon — Your displays, your rules. Cross-platform secondary display curtain, dynamic mirroring, pointer confinement, and automation daemon"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/efeerrim/perdeon"
+keywords = ["multi-monitor", "display", "poster", "mirror", "automation"]
+categories = ["command-line-utilities", "os"]
+default-run = "perdeon"
+
+[[bin]]
+name = "perdeon"
+path = "src/main.rs"
+
+[[bin]]
+name = "perdeonw"
+path = "src/bin/perdeonw.rs"
+
+[features]
+default = ["gui", "tray"]
+gui = ["dep:eframe", "dep:rfd", "dep:wgpu"]
+tray = ["dep:ksni"]
+notify = ["dep:notify-rust"]
+wayland = []
+
+[dependencies]
+anyhow = "1.0"
+clap = { version = "4.5", features = ["derive", "wrap_help"] }
+fs4 = "0.12"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+perdeon-native = { path = "crates/perdeon-native" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+tokio = { version = "1.40", features = ["rt", "rt-multi-thread", "macros", "time", "sync", "signal", "net", "io-util", "io-std"] }
+toml = "0.8"
+toml_edit = "0.22"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+eframe = { version = "0.30", optional = true, default-features = false, features = ["glow", "x11", "wayland", "default_fonts"] }
+futures-util = "0.3"
+ksni = { version = "0.3", optional = true }
+notify-rust = { version = "4.11", optional = true }
+rfd = { version = "0.15", optional = true, default-features = false, features = ["xdg-portal", "tokio"] }
+wayland-client = "0.31"
+wayland-protocols-wlr = { version = "0.3", features = ["client"] }
+x11rb = { version = "0.13", features = ["randr", "xfixes"] }
+zbus = { version = "5.3", default-features = false, features = ["tokio", "blocking-api"] }
+
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+rfd = { version = "0.15", optional = true }
+
+# Windows draws with DirectX 12, which always works: Windows brings a software renderer for it.
+# OpenGL needs the driver of a graphics card, so a window that depends on it cannot open everywhere.
+[target.'cfg(target_os = "windows")'.dependencies]
+eframe = { version = "0.30", optional = true, default-features = false, features = ["wgpu", "default_fonts"] }
+wgpu = { version = "23", optional = true, default-features = false, features = ["dx12", "wgsl"] }
+
+[target.'cfg(not(any(target_os = "linux", target_os = "windows")))'.dependencies]
+eframe = { version = "0.30", optional = true, default-features = false, features = ["glow", "default_fonts"] }
+
+# The icon inside the Windows programs. Later versions need a newer Rust than this project.
+[build-dependencies]
+winresource = "=0.1.23"
+
+[dev-dependencies]
+tempfile = "3.13"
+
+# For `tests/windows_backend_tests.rs`, with the features `perdeon-native` asks for.
+[target.'cfg(target_os = "windows")'.dev-dependencies]
+windows = "0.58"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+panic = "abort"

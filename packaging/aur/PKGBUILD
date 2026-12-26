@@ -1,0 +1,50 @@
+# Maintainer: Perdeon Contributors <noreply@github.com>
+pkgname=perdeon
+# pacman allows no "-" in a version; 0.3.0beta.1 sorts before 0.3.0.
+pkgver=0.3.0beta.1
+_tag=0.3.0-beta.1
+pkgrel=1
+pkgdesc="Show a poster on your second screen and share your own screen only when you want to"
+arch=('x86_64')
+url="https://github.com/efeerrim/perdeon"
+license=('MIT OR Apache-2.0')
+depends=('gcc-libs' 'glibc' 'libglvnd' 'libx11' 'libxcursor' 'libxi' 'libxkbcommon-x11' 'wayland')
+makedepends=('rust>=1:1.80')
+optdepends=(
+    'dbus: D-Bus compatibility interface and systemd-logind sleep watcher'
+    'kscreen: KDE Plasma Wayland layout control'
+)
+source=("$url/releases/download/v$_tag/$pkgname-$_tag-source.tar.gz")
+sha256sums=('25d187a8bd4426247fe38648fb3b988563037dc4e18c03bf62ca7ee7df590806')
+
+prepare() {
+    cd "$pkgname-$_tag"
+    cargo fetch --locked --target "$CARCH-unknown-linux-gnu"
+}
+
+build() {
+    cd "$pkgname-$_tag"
+    cargo build --release --frozen --bin perdeon
+}
+
+check() {
+    cd "$pkgname-$_tag"
+    # The full test suite runs before every release. This shows that the build for this system starts.
+    target/release/perdeon --version
+}
+
+package() {
+    cd "$pkgname-$_tag"
+    install -Dm755 "target/release/perdeon" "$pkgdir/usr/bin/perdeon"
+    sed 's|@PERDEON_BIN@|/usr/bin/perdeon|g' contrib/perdeon.service | \
+        install -Dm644 /dev/stdin "$pkgdir/usr/lib/systemd/user/perdeon.service"
+    sed 's|@PERDEON_BIN@|/usr/bin/perdeon|g' contrib/perdeon.desktop | \
+        install -Dm644 /dev/stdin "$pkgdir/usr/share/applications/perdeon.desktop"
+    install -Dm644 contrib/io.github.efeerrim.perdeon.metainfo.xml -t "$pkgdir/usr/share/metainfo/"
+    install -Dm644 contrib/ekran-modu-simgesi.png "$pkgdir/usr/share/icons/hicolor/128x128/apps/perdeon.png"
+    install -Dm644 contrib/config.example.toml "$pkgdir/usr/share/doc/$pkgname/config.example.toml"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -Dm644 LICENSE-MIT "$pkgdir/usr/share/licenses/$pkgname/LICENSE-MIT"
+    install -Dm644 LICENSE-APACHE "$pkgdir/usr/share/licenses/$pkgname/LICENSE-APACHE"
+    install -Dm644 THIRD_PARTY_LICENSES.md "$pkgdir/usr/share/licenses/$pkgname/THIRD_PARTY_LICENSES.md"
+}

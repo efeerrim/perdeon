@@ -1,0 +1,106 @@
+# Perdeon — Example configuration / Örnek yapılandırma
+# Default paths:
+#   Linux:   ~/.config/perdeon/config.toml ($XDG_CONFIG_HOME/perdeon/config.toml)
+#   Windows: %APPDATA%\Perdeon\config.toml
+#   macOS:   ~/Library/Application Support/Perdeon/config.toml
+
+schema_version = 1
+
+[general]
+# Primary display identifier (e.g. "eDP-1") or "auto" (OS primary / first connected)
+primary = "auto"
+
+# Secondary displays showing the poster: "auto" (all connected non-primary)
+# or an explicit list: ["HDMI-2", "DP-1"]
+poster_outputs = "auto"
+
+# Confine pointer while in poster mode (backward-compatible toggle)
+pointer_jail = true
+
+# Pointer confinement policy:
+#   "block_poster_outputs" -> allow all non-poster displays (recommended for 3+ monitor desks)
+#   "primary_only"         -> confine pointer strictly to the primary display
+#   "disabled"             -> no pointer confinement
+pointer_policy = "block_poster_outputs"
+
+# Keep secondary display in poster mode across suspend/resume
+poster_on_sleep = true
+
+# Subscribe to display hotplug/mode events directly (polling fallback if unavailable)
+listen_randr = true
+
+# General polling cadence (ms, minimum 50)
+poll_ms = 500
+
+[poster]
+# Background image (JPEG or PNG; leave empty "" to use solid background_color)
+background = ""
+
+# Optional transparent PNG logo overlaid on the poster
+# logo = "~/Pictures/logo.png"
+
+# Logo width: percentage of monitor width ("24%") or fixed pixels ("800px")
+logo_width = "24%"
+
+# Logo position: center | top-left | top-center | top-right | center-left | center-right | bottom-left | bottom-center | bottom-right
+logo_position = "center"
+
+# Background scaling: zoom (cover) | fit (contain) | stretch | center (1:1)
+fit = "zoom"
+
+# Fill color for empty background or fit/center letterbox (#RRGGBB)
+background_color = "#101014"
+
+# Curtain protection semantics:
+#   "standard" -> decorative curtain above desktop/icons, below normal windows
+#   "strict"   -> keep poster above normal windows and evacuate stray windows to primary
+protection_mode = "standard"
+
+# X11 window layer: ewmh-below | strict-above | desktop | override
+window_mode = "ewmh-below"
+
+[mirror]
+# Resolution policy when returning from mirror to poster:
+#   "snapshot"      -> restore layout captured before mirroring (recommended)
+#   "max"           -> largest resolution with refresh <= max_refresh
+#   "3840x2160@30"  -> fixed resolution[@Hz]
+# "max" and a fixed resolution set only the mode; positions and rotation stay as you arranged them.
+restore_mode = "snapshot"
+
+# Refresh rate cap (Hz) for restore_mode = "max"
+max_refresh = 30
+
+# Placement when no snapshot exists: right_of_primary | left_of_primary | above_primary | below_primary
+placement = "right_of_primary"
+
+# Delay (ms) before returning to poster mode after trigger processes exit
+grace_ms = 2000
+
+[triggers]
+# Process names that automatically switch to mirror mode while running
+processes = ["xfreerdp3", "xfreerdp", "remmina", "wlfreerdp", "vncviewer", "rustdesk"]
+
+# Automation policy: "auto" | "confirm" | "disabled"
+policy = "auto"
+
+# Only match processes owned by the current OS user (recommended on multi-user systems)
+match_current_user_only = true
+
+# Process check interval (ms, minimum 50)
+poll_ms = 500
+
+# Auto-return timeout (minutes) after external SessionStarted if SessionEnded is missed (0 = disabled)
+session_timeout_min = 0
+
+[ui]
+# Optional system tray icon (requires `--features tray` build on Linux)
+tray = false
+
+# Desktop notifications on mode changes
+notify = false
+
+# Settings GUI language: auto | tr | en
+language = "auto"
+
+# Settings GUI theme: auto | light | dark
+theme = "auto"

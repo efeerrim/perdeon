@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Perdeon @LABEL@ - @TITLE@
+cd "$(dirname "$0")" || exit 1
+
+# A file manager may start this file without a window; the test needs one for its questions.
+if [ ! -t 0 ] && [ -z "${PERDEON_KIT_NO_PAUSE:-}" ] && [ -z "${PERDEON_KIT_IN_TERMINAL:-}" ]; then
+    export PERDEON_KIT_IN_TERMINAL=1
+    for terminal in x-terminal-emulator gnome-terminal konsole xfce4-terminal ptyxis kgx xterm; do
+        command -v "$terminal" >/dev/null 2>&1 || continue
+        case $terminal in
+            gnome-terminal | ptyxis | kgx) exec "$terminal" -- "./$(basename "$0")" "$@" ;;
+            *) exec "$terminal" -e "./$(basename "$0")" "$@" ;;
+        esac
+    done
+fi
+
+printf '\n  Perdeon %s - %s\n  %s\n' '@LABEL@' '@TITLE@' '@NOTICE@'
+
+if [ -x bin/perdeon-qa ] && [ -x bin/perdeon ]; then
+    bin/perdeon-qa @COMMAND@ --perdeon bin/perdeon @RESCUE_ARGS@--lang tr "$@"
+    result=$?
+else
+    echo '  Test dosyaları bulunamadı. Arşivi bir klasöre tam olarak açıp oradan yeniden deneyin.'
+    result=1
+fi
+
+if [ -z "${PERDEON_KIT_NO_PAUSE:-}" ]; then
+    printf '\n  Pencereyi kapatmak için Enter tuşuna basın. '
+    read -r _
+fi
+exit $result

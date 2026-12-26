@@ -1,0 +1,22 @@
+pkgbase = perdeon
+	pkgdesc = Show a poster on your second screen and share your own screen only when you want to
+	pkgver = 0.3.0beta.1
+	pkgrel = 1
+	url = https://github.com/efeerrim/perdeon
+	arch = x86_64
+	license = MIT OR Apache-2.0
+	makedepends = rust>=1:1.80
+	depends = gcc-libs
+	depends = glibc
+	depends = libglvnd
+	depends = libx11
+	depends = libxcursor
+	depends = libxi
+	depends = libxkbcommon-x11
+	depends = wayland
+	optdepends = dbus: D-Bus compatibility interface and systemd-logind sleep watcher
+	optdepends = kscreen: KDE Plasma Wayland layout control
+	source = https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/perdeon-0.3.0-beta.1-source.tar.gz
+	sha256sums = 25d187a8bd4426247fe38648fb3b988563037dc4e18c03bf62ca7ee7df590806
+
+pkgname = perdeon
