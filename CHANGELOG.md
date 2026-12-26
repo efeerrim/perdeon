@@ -3,7 +3,7 @@
 All notable changes to **Perdeon** are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
-## [0.3.0-beta.1] (not published yet)
+## [0.3.0-beta.1] (2026-12-26)
 
 The first public version. Linux X11, Linux Wayland and Windows 11 are **Beta**. Windows 10 and macOS (Apple Silicon and
 Intel) are **Experimental**. The limitations of each system are in the [known limitations](docs/KNOWN_LIMITATIONS.md), rarer ones
@@ -13,8 +13,8 @@ under *Known limits* below.
 - **Installation without a terminal:** the macOS disk image opens as a window with Perdeon and the Applications folder. There is
   an `.rpm` package for Fedora. The `.deb` and `.rpm` packages describe Perdeon to the software centers of Linux, and removing
   them ends the running service. Guides in English and Turkish.
-- **Package managers, prepared but not online yet:** Homebrew cask, WinGet manifests, AUR recipe and a signed repository for APT and
-  DNF. [docs/PACKAGING.md](docs/PACKAGING.md) lists what each one is waiting for.
+- **Package managers:** a Homebrew cask and a signed repository for APT and DNF. An AUR recipe and WinGet manifests are prepared;
+  [docs/PACKAGING.md](docs/PACKAGING.md) lists what each one is waiting for.
 - **Universal Core & Capability Model:** 2-crate Rust workspace (`perdeon` with `#![forbid(unsafe_code)]` + thin `crates/perdeon-native` FFI layer), runtime-queryable `PlatformCapabilities` (`supported` / `degraded` / `permission_required` / `unsupported`), deterministic priority `AutomationEngine` (processes, window class/title, external session, overnight `HH:MM` schedules, named profiles), and single authoritative `ControlService`.
 - **Cross-Platform Local IPC:** User-private Unix domain socket (`0600`) on Linux/macOS and local-only Named Pipe (`reject_remote_clients`) on Windows with versioned JSON-RPC (`api_version = "1.0"`) and live event streaming (`subscribe_events`). Linux preserves D-Bus (`tr.perdeon.PerDeon`) compatibility.
 - **First-Class Programmatic CLI & Config Schema:** Global `--json` versioned envelope, meaningful exit codes (`1..9`), `capabilities`, `displays`, `confirm`, `quit`, `poster set`, `pointer set`, `trigger list|add|remove|policy`, `profile list|set|apply|remove`, `config validate|get|schema|diff|apply|migrate|rollback`, `diagnose`, `events`, and `mcp`.

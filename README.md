@@ -30,6 +30,8 @@ They see your own screen only when you want them to.
   <a href="https://github.com/efeerrim/perdeon/releases/tag/v0.3.0-beta.1">All files and checksums</a>
 </p>
 
+<p align="center">Prefer a terminal? <a href="#install-with-a-package-manager">Homebrew, APT, DNF, AUR and WinGet</a></p>
+
 <p align="center"><sub><strong>Beta:</strong> the main functions worked in our tests. <strong>Experimental:</strong> hardly tested, some things may not work. Windows 10 is Experimental too.</sub></p>
 
 <p align="center">
@@ -144,11 +146,83 @@ and open `perdeonw.exe`.
 Open the DEB or RPM file, and the software center of your system installs it. All of them are for 64-bit Intel and AMD
 computers. **Beta.** [Steps](docs/INSTALLATION.md#linux)
 
-### Package Managers
+## Install with a Package Manager
 
-<!-- package-managers -->
-The repositories for Homebrew, APT and DNF open together with this release. Their commands will be here as soon as they have
-worked from their public addresses. WinGet and the AUR are prepared, but not available. [State of each one](docs/PACKAGING.md#status)
+For those who like to install from a terminal. Homebrew, APT and DNF install the same files as above and bring new versions
+with their normal updates.
+
+| System | Package manager | State |
+|---|---|---|
+| macOS | [Homebrew Cask](#macos-homebrew) | **Available** |
+| Debian, Ubuntu, Linux Mint | [APT](#debian-ubuntu-linux-mint-apt) | **Available** |
+| Fedora | [DNF](#fedora-dnf) | **Available** |
+| Arch, CachyOS, EndeavourOS | [Pacman and AUR](#arch-cachyos-endeavouros-pacman-and-aur) | Recipe from this repository: **available**. `yay` and `paru`: **not yet** |
+| Windows | [WinGet](#windows-winget) | **Not yet**, use the [installer](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/Perdeon-0.3.0-beta.1-windows-x64-setup.exe) |
+
+Installed from their public addresses on 26 December 2026: Homebrew on macOS 27.3, APT on Debian 13 and Ubuntu 22.04, DNF on
+Fedora 44.
+
+### macOS: Homebrew
+
+```bash
+brew tap efeerrim/perdeon https://github.com/efeerrim/perdeon
+brew install --cask efeerrim/perdeon/perdeon
+```
+
+macOS refuses the first start here too: choose *Open Anyway* in *System Settings*, *Privacy & Security*. If Perdeon is already
+in *Applications*, move it to the Trash first. Your settings stay.
+
+### Debian, Ubuntu, Linux Mint: APT
+
+Debian 12, Ubuntu 22.04, Linux Mint 21 or later. The first line adds the package repository together with its signing key:
+
+```bash
+sudo wget -O /etc/apt/sources.list.d/perdeon.sources https://efeerrim.github.io/perdeon/perdeon.sources
+sudo apt update
+sudo apt install perdeon
+```
+
+### Fedora: DNF
+
+The first line adds the package repository. DNF then asks whether it may trust the key
+`3941 0754 F639 D947 B735  D47B 702A 9914 1CFB 4A2C`:
+
+```bash
+sudo wget -O /etc/yum.repos.d/perdeon.repo https://efeerrim.github.io/perdeon/perdeon.repo
+sudo dnf install perdeon
+```
+
+### Arch, CachyOS, EndeavourOS: Pacman and AUR
+
+Perdeon is not in the Arch repositories, so `pacman -S perdeon` does not find it. The AUR recipe is in this repository. It builds
+Perdeon on your computer, which takes a few minutes, and installs it with Pacman:
+
+```bash
+sudo pacman -S --needed base-devel git
+git clone --depth 1 https://github.com/efeerrim/perdeon.git
+cd perdeon/packaging/aur
+makepkg -si
+```
+
+Built and installed on Arch Linux before the release, not tried on CachyOS and EndeavourOS. To avoid building, take the
+[TAR.GZ](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/perdeon-0.3.0-beta.1-linux-x86_64.tar.gz).
+
+**Not available yet:** Perdeon is not in the AUR, because the AUR accepts no new accounts at the moment. Once it is there, one of
+these will do:
+
+```bash
+yay -S perdeon
+paru -S perdeon
+```
+
+### Windows: WinGet
+
+**Not available yet:** the package description is ready, but it has not been submitted to Microsoft's collection, where each
+package is reviewed. Until then, use the [installer](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/Perdeon-0.3.0-beta.1-windows-x64-setup.exe). Once it is accepted, this will do:
+
+```powershell
+winget install --id Perdeon.Perdeon --exact
+```
 
 ## Platform Support
 

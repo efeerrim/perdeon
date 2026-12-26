@@ -5,35 +5,24 @@ How each package manager is prepared, what is still missing, and how a release r
 
 ## Status
 
-**None of these commands works yet.** They are listed with what each one is waiting for.
+The commands to copy are in the [README](../README.md#install-with-a-package-manager).
 
-| Package manager | Command in the end | State | Waiting for |
-|---|---|---|---|
-| Homebrew | `brew tap efeerrim/perdeon https://github.com/efeerrim/perdeon`, then `brew install --cask efeerrim/perdeon/perdeon` | [Cask](../Casks/perdeon.rb) ready, never installed on a Mac | This repository being public |
-| APT | `sudo apt install perdeon`, after adding the repository once | [Repository script](../packaging/repo/build-repo.sh) ready, tested on a local server with Debian 13 | The package site being online |
-| DNF | `sudo dnf install perdeon`, after adding the repository once | the same script, tested on a local server with Fedora 44 | The package site being online |
-| WinGet | `winget install Perdeon.Perdeon` | [Manifests](../packaging/winget) match the schema, never tried on Windows | A review by the `microsoft/winget-pkgs` project |
-| AUR | `yay -S perdeon` | [PKGBUILD](../packaging/aur/PKGBUILD) ready, built on Arch Linux | An AUR account; new registrations were closed in December 2026 |
-| Flatpak | none | Not offered, reasons below | |
+| Package manager | State | Waiting for |
+|---|---|---|
+| Homebrew | **Works.** [Cask](../Casks/perdeon.rb) installed and removed on a Mac with macOS 27.3 | |
+| APT | **Works.** [Repository script](../packaging/repo/build-repo.sh); installed from the public address on Debian 13 and Ubuntu 22.04 | |
+| DNF | **Works.** The same script; installed from the public address on Fedora 44 | |
+| AUR | [PKGBUILD](../packaging/aur/PKGBUILD) works with `makepkg -si`, built and installed on Arch Linux. Not in the AUR | An AUR account; new registrations were closed in December 2026 |
+| WinGet | [Manifests](../packaging/winget) match the schema, never tried on Windows. Not submitted | A pull request to `microsoft/winget-pkgs` and its review |
+| Flatpak | Not offered, reasons below | |
 
 The short forms `brew install --cask perdeon` without a tap, and `apt` or `dnf` without adding a repository, need Homebrew,
 Debian, Ubuntu or Fedora to take Perdeon into their own collections. Homebrew accepts only apps that pass Gatekeeper, so that
 way needs an Apple Developer ID first.
 
-## Adding the APT and DNF Repository
+## The APT and DNF Repository
 
-The package site is a folder of signed files at `https://efeerrim.github.io/perdeon`. Once it is online:
-
-```bash
-# Debian 12, Ubuntu 22.04, Linux Mint 21 and later
-sudo wget -O /etc/apt/sources.list.d/perdeon.sources https://efeerrim.github.io/perdeon/perdeon.sources
-sudo apt update && sudo apt install perdeon
-
-# Fedora
-sudo wget -O /etc/yum.repos.d/perdeon.repo https://efeerrim.github.io/perdeon/perdeon.repo
-sudo dnf install perdeon
-```
-
+The package site is a folder of signed files at `https://efeerrim.github.io/perdeon`.
 `perdeon.sources` contains the signing key, so the first command is all that APT needs. Fingerprint of the key:
 `3941 0754 F639 D947 B735  D47B 702A 9914 1CFB 4A2C`.
 

@@ -13,8 +13,8 @@ Bu sayfadaki hiçbir adım terminal gerektirmez. Perdeon'u güncellediğinizde v
 | Fedora | Beta | `perdeon-0.3.0-beta.1-1.x86_64.rpm` |
 | Diğer Linux sistemleri (x86-64) | Beta | `perdeon-0.3.0-beta.1-linux-x86_64.tar.gz` |
 
-Henüz çalışmayanlar [bilinen sınırlamalarda](KNOWN_LIMITATIONS.tr.md) yazılı. Homebrew, WinGet, APT, DNF ve AUR ile kurulum hazırlandı
-ama **henüz kullanılamıyor**. Her birinin durumu [Packaging](PACKAGING.md) sayfasında (İngilizce).
+Henüz çalışmayanlar [bilinen sınırlamalarda](KNOWN_LIMITATIONS.tr.md) yazılı. Homebrew, APT, DNF ve AUR tarifinin
+komutları ile WinGet'in durumu [README](../README.tr.md#paket-yöneticisiyle-kurulum) sayfasında.
 
 ## İlk Açılıştan Önce
 

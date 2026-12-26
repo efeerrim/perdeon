@@ -13,8 +13,8 @@ No step on this page needs a terminal. Your settings and posters stay where they
 | Fedora | Beta | `perdeon-0.3.0-beta.1-1.x86_64.rpm` |
 | Other Linux systems (x86-64) | Beta | `perdeon-0.3.0-beta.1-linux-x86_64.tar.gz` |
 
-What does not work yet is in the [known limitations](KNOWN_LIMITATIONS.md). Installing with Homebrew, WinGet, APT, DNF or
-the AUR is prepared but **not available yet**; [Packaging](PACKAGING.md) shows how far each one is.
+What does not work yet is in the [known limitations](KNOWN_LIMITATIONS.md). The commands for Homebrew, APT,
+DNF and the AUR recipe, and the state of WinGet, are in the [README](../README.md#install-with-a-package-manager).
 
 ## Before the First Start
 

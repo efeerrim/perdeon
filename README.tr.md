@@ -30,6 +30,8 @@ Kendi ekranınızı yalnızca siz istediğinizde görürler.
   <a href="https://github.com/efeerrim/perdeon/releases/tag/v0.3.0-beta.1">Bütün dosyalar ve sağlama toplamları</a>
 </p>
 
+<p align="center">Terminali mi seviyorsunuz? <a href="#paket-yöneticisiyle-kurulum">Homebrew, APT, DNF, AUR ve WinGet</a></p>
+
 <p align="center"><sub><strong>Beta:</strong> temel işlevler testlerimizde çalıştı. <strong>Deneysel:</strong> az denendi, bazı şeyler çalışmayabilir. Windows 10 da Deneysel.</sub></p>
 
 <p align="center">
@@ -144,11 +146,81 @@ bir klasöre çıkarıp `perdeonw.exe` dosyasını açın.
 DEB veya RPM dosyasını açtığınızda sisteminizin yazılım merkezi kurar. Hepsi 64 bit Intel ve AMD bilgisayarlar içindir.
 **Beta.** [Adımlar](docs/INSTALLATION.tr.md#linux)
 
-### Paket yöneticileri
+## Paket yöneticisiyle kurulum
 
-<!-- package-managers -->
-Homebrew, APT ve DNF depoları bu sürümle birlikte açılıyor. Komutları, gerçek adreslerinden çalıştıkları görülür görülmez
-burada olacak. WinGet ve AUR hazırlandı ama henüz kullanılamıyor. [Her birinin durumu](docs/PACKAGING.md#status)
+Terminalden kurmayı sevenler için. Homebrew, APT ve DNF yukarıdaki dosyaların aynısını kurar, yeni sürümleri de olağan
+güncellemeleriyle getirir.
+
+| Sistem | Paket yöneticisi | Durum |
+|---|---|---|
+| macOS | [Homebrew Cask](#macos-homebrew) | **Kullanılabilir** |
+| Debian, Ubuntu, Linux Mint | [APT](#debian-ubuntu-linux-mint-apt) | **Kullanılabilir** |
+| Fedora | [DNF](#fedora-dnf) | **Kullanılabilir** |
+| Arch, CachyOS, EndeavourOS | [Pacman ve AUR](#arch-cachyos-endeavouros-pacman-ve-aur) | Bu depodaki tarif: **kullanılabilir**. `yay` ve `paru`: **henüz değil** |
+| Windows | [WinGet](#windows-winget) | **Henüz değil**, [kurulum programını](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/Perdeon-0.3.0-beta.1-windows-x64-setup.exe) kullanın |
+
+26 Aralık 2026'da herkese açık adreslerinden kuruldu: macOS 27.3'te Homebrew, Debian 13 ve Ubuntu 22.04'te APT, Fedora 44'te DNF.
+
+### macOS: Homebrew
+
+```bash
+brew tap efeerrim/perdeon https://github.com/efeerrim/perdeon
+brew install --cask efeerrim/perdeon/perdeon
+```
+
+macOS ilk açılışı burada da reddeder: *Sistem Ayarları*, *Gizlilik ve Güvenlik* bölümünde *Yine de Aç*'ı seçin. Perdeon zaten
+*Uygulamalar* klasöründeyse önce onu Çöp Sepeti'ne taşıyın. Ayarlarınız kalır.
+
+### Debian, Ubuntu, Linux Mint: APT
+
+Debian 12, Ubuntu 22.04, Linux Mint 21 veya sonrası. İlk satır paket deposunu imza anahtarıyla birlikte ekler:
+
+```bash
+sudo wget -O /etc/apt/sources.list.d/perdeon.sources https://efeerrim.github.io/perdeon/perdeon.sources
+sudo apt update
+sudo apt install perdeon
+```
+
+### Fedora: DNF
+
+İlk satır paket deposunu ekler. DNF ardından `3941 0754 F639 D947 B735  D47B 702A 9914 1CFB 4A2C` anahtarına güvenip
+güvenmeyeceğinizi sorar:
+
+```bash
+sudo wget -O /etc/yum.repos.d/perdeon.repo https://efeerrim.github.io/perdeon/perdeon.repo
+sudo dnf install perdeon
+```
+
+### Arch, CachyOS, EndeavourOS: Pacman ve AUR
+
+Perdeon Arch depolarında yok, bu yüzden `pacman -S perdeon` onu bulamaz. AUR tarifi bu depoda duruyor. Perdeon'u bilgisayarınızda
+derler, bu birkaç dakika sürer, ardından Pacman ile kurar:
+
+```bash
+sudo pacman -S --needed base-devel git
+git clone --depth 1 https://github.com/efeerrim/perdeon.git
+cd perdeon/packaging/aur
+makepkg -si
+```
+
+Yayımdan önce Arch Linux'ta derlenip kuruldu, CachyOS ve EndeavourOS'ta denenmedi. Derlemek istemezseniz
+[TAR.GZ dosyasını](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/perdeon-0.3.0-beta.1-linux-x86_64.tar.gz) indirin.
+
+**Henüz kullanılamıyor:** AUR şu anda yeni hesap kabul etmediği için Perdeon orada değil. Eklendiğinde şu komutlardan biri yetecek:
+
+```bash
+yay -S perdeon
+paru -S perdeon
+```
+
+### Windows: WinGet
+
+**Henüz kullanılamıyor:** paket tanımı hazır ama Microsoft'un her paketi incelediği koleksiyona henüz gönderilmedi. O zamana
+kadar [kurulum programını](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.1/Perdeon-0.3.0-beta.1-windows-x64-setup.exe) kullanın. Kabul edildiğinde şu komut yetecek:
+
+```powershell
+winget install --id Perdeon.Perdeon --exact
+```
 
 ## Platform desteği
 

@@ -35,7 +35,9 @@ The files are not signed by Microsoft or Apple, so the system warns before the f
 - **macOS:** open Perdeon once, then choose *Open Anyway* in *System Settings*, *Privacy & Security*.
 
 The [installation guide](https://github.com/efeerrim/perdeon/blob/main/docs/INSTALLATION.md) goes through every step without a
-terminal. Homebrew, WinGet, APT, DNF and the AUR are prepared but not available yet.
+terminal. Homebrew, APT and DNF work too; the
+[README](https://github.com/efeerrim/perdeon#install-with-a-package-manager) has the commands. WinGet and the AUR do not have
+Perdeon yet.
 
 ## Known limitations
 
@@ -107,7 +109,9 @@ Dosyalarda Microsoft veya Apple imzası yok, bu yüzden sistem ilk açılıştan
 - **macOS:** Perdeon'u bir kez açın, sonra *Sistem Ayarları*, *Gizlilik ve Güvenlik* bölümünde *Yine de Aç* seçin.
 
 [Kurulum rehberi](https://github.com/efeerrim/perdeon/blob/main/docs/INSTALLATION.tr.md) her adımı terminal olmadan anlatıyor.
-Homebrew, WinGet, APT, DNF ve AUR hazırlandı ama henüz kullanılamıyor.
+Homebrew, APT ve DNF de çalışıyor, komutları
+[README](https://github.com/efeerrim/perdeon/blob/main/README.tr.md#paket-yöneticisiyle-kurulum) sayfasında. Perdeon WinGet'te ve AUR'da
+henüz yok.
 
 ### Bilinen sınırlamalar
 
