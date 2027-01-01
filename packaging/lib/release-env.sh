@@ -53,6 +53,24 @@ perdeon_release_env() {
     umask 022
 }
 
+# CFBundleVersion accepts three numeric components. Order builds by release,
+# then beta < rc < final, then the iteration within that stage.
+perdeon_macos_build_number() {
+    local version="$1" release stage serial
+    if [[ ! "$version" =~ ^([0-9]+)\.([0-9]{1,2})\.([0-9]{1,2})(-(beta|rc)\.([1-9][0-9]*))?$ ]]; then
+        echo "Expected a release, beta or rc with two-digit or shorter minor and patch versions." >&2
+        return 2
+    fi
+    release=$((10#${BASH_REMATCH[1]} * 10000 + 10#${BASH_REMATCH[2]} * 100 + 10#${BASH_REMATCH[3]}))
+    serial="${BASH_REMATCH[6]:-0}"
+    case "${BASH_REMATCH[5]:-}" in
+        beta) stage=1 ;;
+        rc) stage=2 ;;
+        *) stage=3 ;;
+    esac
+    printf '%s.%s.%s\n' "$release" "$stage" "$serial"
+}
+
 # perdeon_tar_gz ARCHIVE PARENT_DIR ENTRY — GNU tar archive without the builder's account or times.
 perdeon_tar_gz() {
     tar --sort=name --format=gnu --owner=0 --group=0 --numeric-owner \

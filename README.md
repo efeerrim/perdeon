@@ -44,6 +44,12 @@ They see your own screen only when you want them to.
 
 ## Features
 
+**In development for [0.4.0-beta.1](docs/RELEASE_NOTES_0.4.0-beta.1.md)**
+The Poster page has five stills, including pure black, and two moving scenes. A local MP4, MOV, M4V, WebM or MKV
+can loop, pause or play at 25–200% speed. Sound starts off. Built-in artwork works offline without extra tools.
+[Playback requirements](docs/INSTALLATION.md#video-and-updates-in-040-beta1) apply to your own files.
+The links below still point to the published version.
+
 - **Your poster on the other screen.** A picture or a plain color, with your logo where you want it.
 - **Share with one click.** The other screen shows the same as yours, until you bring the poster back.
 - **Switch automatically.** Sharing starts when a program you picked opens. The poster returns when you close it.
@@ -242,7 +248,8 @@ Virtual screens are not real monitors. No system has been through the complete t
 
 ### Known Limitations
 
-- Perdeon does not update itself. Install the new version over the old one, your settings stay.
+- In 0.4, choose automatic checks and downloads separately in Settings. You decide when to quit and install.
+  If a package manager installed Perdeon, use it for upgrades.
 - Screen readers do not see the window yet. The keyboard works everywhere.
 - After a crash while sharing, the screens can stay mirrored until Perdeon starts again.
 - On Windows, sharing needs all connected screens to take part.
@@ -279,9 +286,9 @@ The built-in MCP server runs on your computer over standard input and output. It
 
 ## Privacy
 
-Perdeon works on your computer alone. It has no account, no telemetry and no advertising, and it does not connect to the
-internet. Your posters and settings stay in your user folder. The poster keeps others from seeing your screen by accident;
-it is not a lock against someone who sits at your computer. [Privacy and security in detail](docs/PRIVACY_AND_SECURITY.md)
+Screen controls work offline, without accounts, telemetry or ads. Starting with 0.4, a manual or enabled automatic
+check contacts GitHub Releases. Your posters and settings stay on your computer. If the service stops, the curtain
+can disappear and a mirror can stay on. [Privacy and security in detail](docs/PRIVACY_AND_SECURITY.md)
 
 ## Contributing and License
 

@@ -16,6 +16,7 @@ mod settings_page;
 mod setup;
 mod stage;
 pub mod theme;
+mod updates;
 pub mod widgets;
 
 use std::path::{Path, PathBuf};

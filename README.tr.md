@@ -44,6 +44,12 @@ Kendi ekranınızı yalnızca siz istediğinizde görürler.
 
 ## Özellikler
 
+**[0.4.0-beta.1](docs/RELEASE_NOTES_0.4.0-beta.1.md#türkçe) için geliştirmede**
+Poster sayfasında tam siyah dahil beş sabit ve iki hareketli seçenek var. Kendi MP4, MOV, M4V, WebM veya MKV dosyanızı
+döngüye alabilir, duraklatabilir ve hızını %25–200 arasında ayarlayabilirsiniz. Ses başlangıçta kapalıdır.
+Hazır posterler ek araç gerektirmez. Kendi dosyalarınız için [oynatma gereksinimlerine](docs/INSTALLATION.tr.md#video-ve-güncellemeler)
+bakın. Aşağıdaki bağlantılar yayımlanmış sürüme gider.
+
 - **Karşı ekranda sizin posteriniz.** Bir resim veya düz renk, istediğiniz yerde logonuzla.
 - **Tek tıkla paylaşım.** Siz posteri geri getirene kadar karşı ekran sizinkinin aynısını gösterir.
 - **Otomatik geçiş.** Seçtiğiniz bir program açılınca paylaşım başlar, kapatınca poster geri gelir.
@@ -240,7 +246,8 @@ Sanal ekran gerçek monitörün yerini tutmaz. Tam test henüz hiçbir sistemde 
 
 ### Bilinen sınırlamalar
 
-- Perdeon kendini güncellemez. Yeni sürümü eskisinin üzerine kurun, ayarlarınız kalır.
+- 0.4’te Ayarlar’dan otomatik kontrol ve indirmeyi ayrı ayrı seçebilirsiniz. Uygulamayı ne zaman kapatıp
+  güncellemeyi kuracağınıza siz karar verirsiniz. Paket yöneticisiyle kurduysanız yine onu kullanın.
 - Ekran okuyucular pencereyi henüz görmüyor. Klavye her yerde çalışır.
 - Paylaşım sırasında çökerse ekranlar, Perdeon yeniden başlayana kadar aynı görüntüde kalabilir.
 - Windows'ta paylaşım, bağlı bütün ekranların katılmasını ister.
@@ -277,9 +284,9 @@ Birlikte gelen MCP sunucusu bilgisayarınızda, standart girdi ve çıktı üzer
 
 ## Gizlilik
 
-Perdeon yalnızca sizin bilgisayarınızda çalışır. Hesap, telemetri ve reklam yoktur, internete bağlanmaz. Posterleriniz ve
-ayarlarınız kullanıcı klasörünüzde kalır. Poster, ekranınızın yanlışlıkla görülmesini önler. Bilgisayarınızın başına oturan
-birine karşı kilit değildir. [Gizlilik ve güvenliğin ayrıntıları](docs/PRIVACY_AND_SECURITY.md) (İngilizce)
+Ekran denetimi çevrimdışı çalışır. Hesap, telemetri ve reklam yoktur. 0.4’ten itibaren elle kontrol ettiğinizde veya
+otomatik kontrolü açtığınızda Perdeon GitHub Releases’a bağlanır. Posterleriniz ve ayarlarınız bilgisayarınızda kalır.
+Servis durursa perde kalkabilir ve yansıtma açık kalabilir. [Gizlilik ve güvenlik](docs/PRIVACY_AND_SECURITY.md) (İngilizce)
 
 ## Katkı ve lisans
 

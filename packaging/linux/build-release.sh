@@ -4,7 +4,7 @@
 # Normally started by build-glibc-compat.sh, which provides that environment.
 set -euo pipefail
 
-VERSION="${1:-0.3.0-beta.2}"
+VERSION="${1:-0.4.0-beta.1}"
 ARCH="${2:-amd64}"
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 TARGET_DIR="${CARGO_TARGET_DIR:-$REPO_ROOT/target}"

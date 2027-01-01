@@ -1918,6 +1918,7 @@ fn play_all(seeds: std::ops::Range<u64>) {
                     return;
                 }
                 if let Some(broken) = verdict(&Case::random(seed)) {
+                    eprintln!("seed {seed}: {broken}");
                     let mut failures = failures.lock().unwrap();
                     let entry = failures.entry(rule(&broken).to_string()).or_insert((
                         0,

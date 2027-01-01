@@ -577,6 +577,17 @@ async fn dispatch_tool(name: &str, args: Value, ctx: &McpContext) -> Result<Valu
             if let Some(bg) = args.get("background").and_then(|v| v.as_str()) {
                 patch.background = Some(bg.to_string());
             }
+            if let Some(speed) = args.get("video_speed") {
+                patch.video_speed = Some(serde_json::from_value(speed.clone()).map_err(|e| {
+                    ApiError::new(
+                        ErrorCode::InvalidArguments,
+                        format!("Invalid video_speed: {e}"),
+                    )
+                })?);
+            }
+            patch.video_muted = args.get("video_muted").and_then(Value::as_bool);
+            patch.video_paused = args.get("video_paused").and_then(Value::as_bool);
+            patch.video_loop = args.get("video_loop").and_then(Value::as_bool);
             if args.get("clear_logo").and_then(|v| v.as_bool()) == Some(true) {
                 patch.logo = Some(None);
             } else if let Some(logo) = args.get("logo").and_then(|v| v.as_str()) {
@@ -947,6 +958,10 @@ fn config_patch_schema() -> Value {
     });
     let poster = json!({
         "background": { "type": "string" },
+        "video_speed": { "type": "integer", "minimum": 25, "maximum": 200 },
+        "video_muted": { "type": "boolean" },
+        "video_paused": { "type": "boolean" },
+        "video_loop": { "type": "boolean" },
         "logo": { "type": ["string", "null"], "description": "null removes the logo" },
         "logo_width": { "type": "string", "description": "e.g. \"24%\" or \"640px\"" },
         "logo_position": { "type": "string", "enum": ["center", "top-left", "top-center", "top-right", "center-left", "center-right", "bottom-left", "bottom-center", "bottom-right"] },
@@ -1125,6 +1140,10 @@ pub fn tool_definitions() -> Vec<Value> {
                 "properties": {
                     "poster_outputs": poster_outputs_schema(),
                     "background": { "type": "string" },
+                    "video_speed": { "type": "integer", "minimum": 25, "maximum": 200 },
+                    "video_muted": { "type": "boolean" },
+                    "video_paused": { "type": "boolean" },
+                    "video_loop": { "type": "boolean" },
                     "logo": { "type": "string" },
                     "clear_logo": { "type": "boolean" },
                     "logo_width": { "type": "string", "description": "e.g. \"24%\" or \"640px\"" },

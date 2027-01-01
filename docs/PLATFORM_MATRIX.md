@@ -2,9 +2,15 @@
 
 Perdeon queries runtime capabilities on every launch (`perdeon capabilities --json` or GUI **Capabilities** tab) and never claims unsupported features work.
 
-**Status of 0.3.0-beta.2:** Linux X11 Beta, Linux Wayland Beta, Windows 11 Beta. Windows 10, macOS on Apple Silicon and
+**Status of 0.4.0-beta.1:** Linux X11 Beta, Linux Wayland Beta, Windows 11 Beta. Windows 10, macOS on Apple Silicon and
 macOS on Intel Experimental. *Supported* below says what the program can do on a system, not how well it was tested. What
 does not work is in the [known limitations](KNOWN_LIMITATIONS.md).
+
+The seven presets and update preferences are shared by all desktop builds with the GUI. X11, Wayland layer shell,
+AppKit and Win32 can update the existing curtain in place. The GNOME Shell extension takes a still image only.
+Local video playback requires the system media tools described in [Installation](INSTALLATION.md).
+The settings window displays release notifications on all platforms. Linux also uses desktop notifications,
+Windows a tray notification and macOS a menu-bar indicator. Package managers retain control of installation.
 
 ## 1. Verification Legend
 

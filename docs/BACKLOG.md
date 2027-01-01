@@ -1,8 +1,7 @@
-# Backlog after 0.3.0-beta.2
+# Backlog for 0.4.0-beta.1
 
-Defects and rough edges that are known and were left for a later version. None of them loses settings, opens a
-security hole, crashes Perdeon or leaves the screens dark. What users should know is also listed under *Known limits* in
-[`CHANGELOG.md`](../CHANGELOG.md).
+See [known limitations](KNOWN_LIMITATIONS.md) before relying on the curtain in a public area. A daemon crash
+can uncover the desktop or leave a mirror running.
 
 ## Found in the virtual machines
 - **KDE Plasma, signing in again within about a second of signing out:** the service does not start with the new session.
@@ -29,13 +28,13 @@ security hole, crashes Perdeon or leaves the screens dark. What users should kno
   (`restore_original`).
 - **Two poster displays that mirrored each other** are side by side in poster mode after a mirror and a pair again only
   after quitting.
-- **Rare combinations with a crash or a very slow display server:** about 1 in 10,000 random sequences of the model test
-  break one of its rules.
+- **Unmarked primary after a crash.** When both the laptop panel and a formerly primary external display move
+  before a restart, connector names alone cannot distinguish the same desk from a new projector.
+  Model seeds 1127340, 1241308 and 1335608 keep the external as main. The projector regression requires covering it.
+  The current fallback covers the external and prompts for review. A stable display identity could resolve some cases.
 
 ## The window
 
-- **English window, advanced settings:** *External session timeout* shows its value as "0 dk" instead of "0 min". The unit is
-  written in Turkish for both languages (`src/gui/advanced.rs`, `.suffix(" dk")`). For the next version.
 - Screen readers do not see the window yet. Every control already has a name and a state; the toolkit's `accesskit` feature is off, because it needs a test with real screen readers on each system. The keyboard works everywhere.
 
 ## Windows

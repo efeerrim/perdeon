@@ -5,7 +5,7 @@
 #   packaging/linux/build-source.sh [VERSION] [OUTPUT_DIR]
 set -euo pipefail
 
-VERSION="${1:-0.3.0-beta.2}"
+VERSION="${1:-0.4.0-beta.1}"
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 DIST_DIR="${2:-${PERDEON_DIST_DIR:-$REPO_ROOT/dist/linux}}"
 NAME="perdeon-${VERSION}"

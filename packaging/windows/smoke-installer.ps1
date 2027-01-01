@@ -59,6 +59,16 @@ foreach ($Name in "perdeon.exe", "perdeonw.exe", "config.example.toml", "LICENSE
 Assert ($LASTEXITCODE -eq 0) "installed perdeon.exe runs"
 Assert ((Get-RunEntry) -eq "`"$AppDir\perdeonw.exe`" daemon") "sign-in entry starts the background agent"
 Assert-UserFiles "install"
+Assert (-not (Test-Path (Join-Path $AppDir "perdeon-direct"))) "silent installs use their own updater"
+
+# Hold an image in use. A silent upgrade must back off without closing anything.
+$Locked = [System.IO.File]::OpenRead((Join-Path $AppDir "perdeonw.exe"))
+try {
+    $Deferred = Start-Process -FilePath $Setup -ArgumentList $Silent -PassThru -Wait
+    Assert ($Deferred.ExitCode -ne 0) "upgrade deferred while Perdeon is in use"
+} finally {
+    $Locked.Dispose()
+}
 
 Invoke-Setup $Setup
 Assert-UserFiles "upgrade"

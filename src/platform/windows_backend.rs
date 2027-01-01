@@ -4,6 +4,7 @@
 //! `perdeon_native::win32`.
 
 use std::collections::HashMap;
+use std::sync::Arc;
 
 use anyhow::{anyhow, Result};
 use tracing::{error, warn};
@@ -24,6 +25,16 @@ use perdeon_native::{NativeRect, NativeSessionEvent, NativeTrayState};
 
 /// Curtain targets, artwork, protection mode and whether all artwork was final at the last sync.
 type SyncedState = (Vec<(String, Rect)>, ArtworkSignature, ProtectionMode, bool);
+type CachedFrame = (ArtworkSignature, Arc<Vec<u8>>);
+
+fn bgra(frame: ComposedPoster) -> Arc<Vec<u8>> {
+    let mut pixels = frame.into_rgba();
+    for pixel in pixels.chunks_exact_mut(4) {
+        pixel.swap(0, 2);
+        pixel[3] = 255;
+    }
+    Arc::new(pixels)
+}
 
 pub struct WindowsDisplayBackend {
     host: Win32PosterHost,
@@ -33,7 +44,7 @@ pub struct WindowsDisplayBackend {
     /// Layout in which the user had mirrored some of the displays, before Perdeon separated them.
     /// Windows can only mirror all displays by itself.
     partial_mirror: Option<DisplayRestorePoint>,
-    composed_cache: HashMap<(u16, u16), ComposedPoster>,
+    composed_cache: HashMap<(u16, u16), CachedFrame>,
     last_targets: Vec<(String, Rect)>,
     last_poster_cfg: Option<PosterConfig>,
     last_synced_state: Option<SyncedState>,
@@ -88,18 +99,19 @@ impl WindowsDisplayBackend {
             .map(|(name, rect)| {
                 let w = u32::from(rect.width).max(1);
                 let h = u32::from(rect.height).max(1);
-                let bgra_pixels =
-                    if let Some(comp) = self.composed_cache.get(&(rect.width, rect.height)) {
-                        Win32PosterHost::convert_rgba_to_bgra(comp.rgba())
-                    } else {
-                        let px = [bg[2], bg[1], bg[0], 0xFF];
-                        let total = (w as usize).saturating_mul(h as usize);
-                        let mut buf = Vec::with_capacity(total.saturating_mul(4));
-                        for _ in 0..total {
-                            buf.extend_from_slice(&px);
-                        }
-                        buf
-                    };
+                let bgra_pixels = if let Some((_, pixels)) =
+                    self.composed_cache.get(&(rect.width, rect.height))
+                {
+                    Arc::clone(pixels)
+                } else {
+                    let px = [bg[2], bg[1], bg[0], 0xFF];
+                    let total = (w as usize).saturating_mul(h as usize);
+                    let mut buf = Vec::with_capacity(total.saturating_mul(4));
+                    for _ in 0..total {
+                        buf.extend_from_slice(&px);
+                    }
+                    Arc::new(buf)
+                };
                 Win32PosterTarget {
                     output_name: name.clone(),
                     rect: NativeRect {
@@ -269,7 +281,7 @@ impl DisplayBackend for WindowsDisplayBackend {
                 || self
                     .composed_cache
                     .get(&dim)
-                    .map_or(true, |c| c.signature != sig);
+                    .map_or(true, |(s, _)| *s != sig);
             if needs {
                 let comp = compose_poster(
                     u32::from(rect.width),
@@ -277,7 +289,7 @@ impl DisplayBackend for WindowsDisplayBackend {
                     poster_cfg,
                     sig.clone(),
                 )?;
-                self.composed_cache.insert(dim, comp);
+                self.composed_cache.insert(dim, (sig.clone(), bgra(comp)));
             }
         }
         let host_targets = self.build_host_targets(targets, poster_cfg);
@@ -298,13 +310,16 @@ impl DisplayBackend for WindowsDisplayBackend {
         let mut jobs = Vec::new();
         let mut seen = Vec::new();
         let mut all_cached = true;
+        self.composed_cache.retain(|size, (s, _)| {
+            *s == sig && targets.iter().any(|(_, r)| *size == (r.width, r.height))
+        });
         for (_, rect) in targets {
             let dim = (rect.width, rect.height);
             let needs = force_redraw
                 || self
                     .composed_cache
                     .get(&dim)
-                    .map_or(true, |c| c.signature != sig);
+                    .map_or(true, |(s, _)| *s != sig);
             if needs {
                 all_cached = false;
                 if !seen.contains(&dim) {
@@ -342,13 +357,21 @@ impl DisplayBackend for WindowsDisplayBackend {
             composed.width.min(u32::from(u16::MAX)) as u16,
             composed.height.min(u32::from(u16::MAX)) as u16,
         );
-        self.composed_cache.insert(dim, composed);
+        if !self
+            .last_targets
+            .iter()
+            .any(|(_, r)| dim == (r.width, r.height))
+        {
+            return Ok(());
+        }
+        let sig = composed.signature.clone();
+        self.composed_cache
+            .insert(dim, (sig.clone(), bgra(composed)));
         if let Some(cfg) = self.last_poster_cfg.clone() {
             let host_targets = self.build_host_targets(&self.last_targets, &cfg);
             self.host
                 .sync_targets(host_targets)
                 .map_err(|e| anyhow!(e))?;
-            let sig = ArtworkSignature::capture(&cfg);
             self.last_synced_state =
                 Some((self.last_targets.clone(), sig, cfg.protection_mode, true));
         }
@@ -358,6 +381,7 @@ impl DisplayBackend for WindowsDisplayBackend {
     fn close_all_poster_windows(&mut self) {
         self.host.clear_all();
         self.last_targets.clear();
+        self.composed_cache.clear();
         self.last_synced_state = None;
     }
 

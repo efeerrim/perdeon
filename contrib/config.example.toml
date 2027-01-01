@@ -33,8 +33,18 @@ listen_randr = true
 poll_ms = 500
 
 [poster]
-# Background image (JPEG or PNG; leave empty "" to use solid background_color)
+# JPEG, PNG or local video (MP4, MOV, M4V, WebM, MKV). Leave empty for background_color.
+# Hazır posterler / Built-in posters: perdeon:tide, perdeon:cove, perdeon:silk,
+# perdeon:atrium, perdeon:oled, perdeon:aurora, perdeon:dusk
 background = ""
+
+# Video hızı, döngü, duraklatma, sessiz / Speed (25–200%), loop, pause, mute.
+# Local videos require ffmpeg and ffprobe. Sound also needs ffplay.
+# Yerel videolar için ffmpeg ve ffprobe, ses için ayrıca ffplay gerekir.
+video_speed = 100
+video_loop = true
+video_paused = false
+video_muted = true
 
 # Optional transparent PNG logo overlaid on the poster
 # logo = "~/Pictures/logo.png"

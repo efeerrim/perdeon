@@ -4,7 +4,7 @@
 ; Overrides: /DPackageLabel=0.3.0-rc.1 (output file name only), /DBinDir=<folder with the programs>
 
 #define MyAppName "Perdeon"
-#define MyAppVersion "0.3.0-beta.2"
+#define MyAppVersion "0.4.0-beta.1"
 #define MyAppPublisher "Perdeon Contributors"
 #define MyAppURL "https://github.com/efeerrim/perdeon"
 #define MyAppExeName "perdeon.exe"
@@ -35,6 +35,8 @@ OutputBaseFilename=Perdeon-{#PackageLabel}-windows-x64-setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+CloseApplications=no
+RestartApplications=no
 SetupIconFile=perdeon.ico
 ; One page of choices, then the installation. The language follows Windows.
 ShowLanguageDialog=auto
@@ -55,6 +57,8 @@ turkish.SelectTasksLabel2=İstediklerinizi seçin, sonra Kur düğmesine tıklay
 [CustomMessages]
 english.StartAtLogin=Start Perdeon with the computer
 turkish.StartAtLogin=Bilgisayar açılınca Perdeon da açılsın
+english.InUse=Perdeon is still in use. When you are done sharing or showing a poster, quit Perdeon and close its settings, then try again.
+turkish.InUse=Perdeon kullanımda. Paylaşımınız veya poster gösteriminiz bittiğinde Perdeon'u kapatın, ayarlar penceresini kapatın ve yeniden deneyin.
 
 [Tasks]
 Name: "autostart"; Description: "{cm:StartAtLogin}"; Flags: checkedonce
@@ -72,6 +76,14 @@ Source: "..\..\THIRD_PARTY_LICENSES.md"; DestDir: "{app}"; Flags: ignoreversion
 Type: files; Name: "{group}\Perdeon Settings.lnk"
 Type: files; Name: "{group}\Uninstall Perdeon.lnk"
 Type: files; Name: "{autodesktop}\Perdeon Settings.lnk"
+Type: files; Name: "{app}\perdeon-direct"
+
+; Silent, WinGet and older unmarked installs keep the package manager in control.
+[INI]
+Filename: "{app}\perdeon-direct"; Section: "updates"; Key: "source"; String: "direct"; Check: DirectInstall
+
+[UninstallDelete]
+Type: files; Name: "{app}\perdeon-direct"
 
 [Icons]
 Name: "{group}\Perdeon"; Filename: "{app}\{#MyAppGuiExeName}"
@@ -111,15 +123,33 @@ begin
   end;
 end;
 
-{ An update replaces the programs, so the old ones end first. "Launch Perdeon" starts the new one. }
-function PrepareToInstall(var NeedsRestart: Boolean): String;
+function DirectInstall: Boolean;
+begin
+  Result := (not WizardSilent) and (ExpandConstant('{param:PerdeonManaged|0}') <> '1');
+end;
+
+{ Opening an existing image exclusively for writing fails while it is running.
+  Leave the service, the settings window and both displays untouched. }
+function InUse(Name: String): Boolean;
 var
-  Code: Integer;
+  Stream: TFileStream;
+begin
+  Result := False;
+  if not FileExists(Name) then
+    Exit;
+  try
+    Stream := TFileStream.Create(Name, 2 or 16 { fmOpenReadWrite or fmShareExclusive });
+    Stream.Free;
+  except
+    Result := True;
+  end;
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   Result := '';
-  ClosePerdeonWindow;
-  if FileExists(ExpandConstant('{app}\{#MyAppExeName}')) then
-    Exec(ExpandConstant('{app}\{#MyAppExeName}'), 'quit', '', SW_HIDE, ewWaitUntilTerminated, Code);
+  if InUse(ExpandConstant('{app}\{#MyAppExeName}')) or InUse(ExpandConstant('{app}\{#MyAppGuiExeName}')) then
+    Result := CustomMessage('InUse');
 end;
 
 { A silent update asks nothing, so it changes nothing about the start with the computer. }

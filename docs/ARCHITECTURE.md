@@ -5,7 +5,7 @@
 ## 1. Design Goals
 
 - **Offline-first & local:** Every core function runs locally without internet access, cloud accounts, telemetry, or AI models.
-- **Rust-first & lightweight:** Minimal binary footprint (`~7.2 MB` headless, `~14 MB` GUI), zero extra C runtime libraries on Linux (`libc`, `libm`, `libgcc_s` only), and ~8.7–10.3 MB idle RSS with ~0.1% CPU.
+- **Rust-first & lightweight:** The gallery and animation code ship in the binary. Only user video needs media tools.
 - **Memory safety boundary:** The main `perdeon` crate enforces `#![forbid(unsafe_code)]` unconditionally across every operating system. Unavoidable Windows Win32 and macOS CoreGraphics/AppKit FFI calls are isolated in a small, audited `crates/perdeon-native` crate (`#![deny(unsafe_code)]` on Windows/macOS, `#![forbid(unsafe_code)]` on Linux).
 - **Single Control API:** CLI, GUI, local stdio MCP server, and Linux D-Bus facade all route through the same `ControlService` and cross-platform local IPC protocol so changes made in one interface stay consistent across every other interface.
 - **Honest platform capabilities:** Unsupported or permission-gated capabilities are reported explicitly at runtime via `PlatformCapabilities` (`supported`, `degraded`, `permission_required`, `unsupported`).
@@ -78,7 +78,20 @@ flowchart TD
 - **Dynamic Mirroring & Automation:** Automatically mirrors your primary display when configured applications start (e.g., remote desktop clients, media players, presentation tools), when an external session hook fires, or on deterministic priority/schedule rules, then restores full resolution and poster mode after a configurable grace period.
 - **Pointer Confinement:** Prevents accidental cursor travel onto poster displays while keeping multi-monitor work setups (3+ displays) free (`block_poster_outputs`, `primary_only`, or `disabled`). Uses one-way XFixes 5 barriers + touchscreen `EnterNotify` clamping on Linux X11, `ClipCursor` on Windows, and a permission-free guard that puts the pointer back on macOS, with an optional strict one that needs Accessibility (and honestly reports `unsupported` on Wayland).
 - **Safe Recovery:** Captures display layout snapshots before switching, rolls back on failure, preserves `state.json` for `SIGKILL`/crash recovery, handles sleep/wake/lock events, and protects `config.toml` with advisory locks, comment-preserving `toml_edit` writes, `.bak` rollback, and corrupt-file quarantine.
-- **Offline-First & AI-Friendly:** Works 100% locally with zero cloud accounts, zero telemetry, and zero AI dependency. Provides a unified Control API powering the native **GUI** (`eframe`/`egui`), first-class **`--json` CLI** with Draft 2020-12 JSON Schema, and an optional local **`stdio` MCP server** (`perdeon mcp`) for agents such as Hermes Agent, Claude, and Codex.
+- **Local control.** The GUI, JSON CLI and optional stdio MCP server use the same control API. The only built-in
+  network client is the optional release checker.
+
+### Poster playback and release checks
+
+`src/presets.rs` stores stable IDs and draws two periodic scenes. `src/video` owns one playback session per
+poster layout. Identically sized outputs share a frame. A bounded channel keeps late frames out of the next
+session. File playback requests hardware decode where available and falls back to software. Only one output
+feeds audio. Long pauses release a seekable decoder. A paused scene waits for controls without a frame tick.
+The display controller owns the opaque curtain independently of these tasks.
+
+`src/updates` stores consent and release state in the user state directory. GUI and daemon use the same file
+lock. HTTP and digest checks run outside the display event loop. Platform notifications contain local text only.
+See the [trust and recovery boundaries](PRIVACY_AND_SECURITY.md).
 
 ## 7. Measured Footprint (Linux x86_64)
 

@@ -31,7 +31,7 @@ releases page above. If you want to be sure that the file arrived unchanged, [co
 
 Perdeon is in the Start menu afterwards.
 
-- **Update:** open the installer of the new version. It ends the running Perdeon and keeps all settings.
+- **Update:** when the displays can safely be uncovered, quit Perdeon and run the new installer. It keeps your settings.
 - **Remove:** *Settings*, *Apps*, *Installed apps*, Perdeon, *Uninstall*. Settings and posters stay in `%APPDATA%\Perdeon`; delete that folder if you want them gone too.
 - **Without installing:** unpack `Perdeon-0.3.0-beta.2-windows-x64-portable.zip` anywhere and open `perdeonw.exe`.
 
@@ -74,7 +74,20 @@ Then open Perdeon from the application menu. It finds your screens and asks what
 - macOS: `shasum -a 256 Perdeon-0.3.0-beta.2-macos-universal.dmg`
 - Linux: `sha256sum -c SHA256SUMS.txt --ignore-missing`
 
-Perdeon does not look for updates and does not install any by itself.
+## Video and updates in 0.4.0-beta.1
+
+The seven built-in posters work immediately. For your own local MP4, M4V, MOV, WebM or MKV, use an up-to-date,
+trusted FFmpeg distribution. Put `ffmpeg` and `ffprobe` on the application's PATH. Playback with sound also
+requires `ffplay`. macOS also checks `/opt/homebrew/bin` and `/usr/local/bin`. Restart Perdeon when safe after
+changing the environment. The available codecs and hardware acceleration depend on your FFmpeg build and driver.
+GNOME on Wayland uses a still preview. Scaling a small video cannot recover missing detail.
+
+The two first-run choices are independent and off by default. Change either in Settings. Automatic checks run
+about once a day. With only automatic downloads enabled, clicking *Check for updates* can start a download.
+Checks require the system `curl` and use GitHub Releases. Perdeon never runs the downloaded file. When the
+download is ready, use *Show downloaded file* in Settings. Finish sharing, then quit and install when it is safe.
+For managed installations, update with the package manager. Examples of published downloads on this page refer
+to the previous public release.
 
 ## From a Terminal
 
@@ -93,17 +106,17 @@ run, so a test copy cannot change the installed one.
 
 ## Building the Packages
 
-Rust 1.80 or later. The results are in `dist/`.
+Use current stable Rust. The locked desktop dependencies need Rust 1.89 or later. The results are in `dist/`.
 
 | Package | Command | Runs on |
 |---|---|---|
-| `.deb` and `.tar.gz` for GLIBC 2.31 and later | `packaging/linux/build-glibc-compat.sh 0.3.0-beta.2` | Linux with Docker or Podman |
-| Source archive | `packaging/linux/build-source.sh 0.3.0-beta.2` | any system with git |
+| `.deb` and `.tar.gz` for GLIBC 2.31 and later | `packaging/linux/build-glibc-compat.sh 0.4.0-beta.1` | Linux with Docker or Podman |
+| Source archive | `packaging/linux/build-source.sh 0.4.0-beta.1` | any system with git |
 | `.rpm` | `packaging/repo/run.sh packaging/linux/build-rpm.sh VERSION BINARY SOURCE_TARBALL` | Linux with Docker or Podman |
-| AppImage | `packaging/linux/build-appimage.sh 0.3.0-beta.2 x86_64` | Linux |
-| Windows portable archive | `pwsh -File packaging\windows\build-portable.ps1 -Version 0.3.0-beta.2` | Windows |
+| AppImage | `packaging/linux/build-appimage.sh 0.4.0-beta.1 x86_64` | Linux |
+| Windows portable archive | `pwsh -File packaging\windows\build-portable.ps1 -Version 0.4.0-beta.1` | Windows |
 | Windows installer | `iscc packaging\windows\perdeon.iss`, after the portable archive | Windows with Inno Setup 6.3 or later |
-| macOS disk image | `packaging/macos/build-app-dmg.sh 0.3.0-beta.2` | macOS with both Rust targets |
+| macOS disk image | `packaging/macos/build-app-dmg.sh 0.4.0-beta.1` | macOS with both Rust targets |
 
 `cargo build --release --locked` builds the program alone; `--no-default-features` leaves out the window and the tray icon.
 With `CODESIGN_IDENTITY` and `NOTARY_PROFILE` set, the macOS script signs and notarizes.

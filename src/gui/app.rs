@@ -31,7 +31,7 @@ use crate::gui::widgets::{
 };
 use crate::modes::StatusReport;
 use crate::platform::query_monitors_platform;
-use crate::poster::{compose_images, render_preview_to_file};
+use crate::poster::{compose_poster, render_preview_to_file, ArtworkSignature, Logo};
 
 /// Below this window width the navigation moves from the left edge to the top.
 const NARROW: f32 = 720.0;
@@ -77,9 +77,11 @@ struct Notice {
 }
 
 pub(super) enum BgEvent {
+    ReleaseCheck(Box<Result<crate::updates::Status, crate::updates::Failure>>),
+    VerifiedFolder(Result<PathBuf, crate::updates::Failure>),
     PreviewReady {
         gen: u64,
-        image: Result<ColorImage, String>,
+        image: Result<(ColorImage, Option<crate::video::Source>), String>,
     },
     DaemonStatus(Box<Result<StatusReport, String>>),
     CapabilitiesLoaded(Box<PlatformCapabilities>),
@@ -120,6 +122,7 @@ pub struct SettingsApp {
     pub(super) config: Config,
 
     pub(super) page: Page,
+    pub(super) updates: super::updates::Updates,
     /// The first steps, instead of the pages.
     pub(super) setup: Option<Setup>,
     pub(super) lang: Lang,
@@ -163,6 +166,8 @@ pub struct SettingsApp {
     pub(super) show_app_picker: bool,
 
     pub(super) preview_texture: Option<TextureHandle>,
+    pub(super) poster_thumbnails: Vec<(crate::presets::Preset, TextureHandle)>,
+    pub(super) video_source: Option<crate::video::Source>,
     pub(super) preview_error: Option<String>,
     pub(super) preview_loading: bool,
     preview_gen: u64,
@@ -211,6 +216,7 @@ impl SettingsApp {
             last_background: config.poster.background.clone(),
             config,
             page: Page::Home,
+            updates: super::updates::Updates::new(),
             setup: None,
             lang,
             dark_mode,
@@ -244,6 +250,8 @@ impl SettingsApp {
             apps_loading: false,
             show_app_picker: false,
             preview_texture: None,
+            poster_thumbnails: Vec::new(),
+            video_source: None,
             preview_error: None,
             preview_loading: false,
             preview_gen: 0,
@@ -365,6 +373,8 @@ impl SettingsApp {
     }
 
     pub(super) fn mark_preview_dirty(&mut self) {
+        self.video_source = None;
+        self.preview_error = None;
         self.preview_dirty = true;
         self.preview_debounce_at = Some(Instant::now() + Duration::from_millis(120));
     }
@@ -387,26 +397,32 @@ impl SettingsApp {
                 LogoWidth::Pixels((f64::from(px) * scale).round().max(1.0) as u32);
         }
         self.in_background(ctx, move || {
-            let open = |path: Option<PathBuf>| match path {
-                Some(p) => image::open(&p)
-                    .map(Some)
-                    .map_err(|e| format!("{}: {e}", p.display())),
-                None => Ok(None),
+            let size = [PREVIEW_WIDTH as usize, height as usize];
+            let image = if poster_cfg.is_video() && poster_cfg.preset().is_none() {
+                crate::video::preview(&poster_cfg, PREVIEW_WIDTH, height).and_then(
+                    |(mut frame, source)| {
+                        if let Some(logo) = Logo::load(&poster_cfg, PREVIEW_WIDTH, height)
+                            .map_err(|e| e.to_string())?
+                        {
+                            logo.paint(&mut frame);
+                        }
+                        Ok((
+                            ColorImage::from_rgba_unmultiplied(size, &frame),
+                            Some(source),
+                        ))
+                    },
+                )
+            } else {
+                let signature = ArtworkSignature::capture(&poster_cfg);
+                compose_poster(PREVIEW_WIDTH, height, &poster_cfg, signature)
+                    .map(|poster| {
+                        (
+                            ColorImage::from_rgba_unmultiplied(size, poster.rgba()),
+                            None,
+                        )
+                    })
+                    .map_err(|e| e.to_string())
             };
-            let image = open(poster_cfg.background_path()).and_then(|background| {
-                let logo = open(poster_cfg.logo_path())?;
-                let rgba = compose_images(
-                    background.as_ref(),
-                    logo.as_ref(),
-                    PREVIEW_WIDTH,
-                    height,
-                    &poster_cfg,
-                );
-                Ok(ColorImage::from_rgba_unmultiplied(
-                    [PREVIEW_WIDTH as usize, height as usize],
-                    rgba.as_raw(),
-                ))
-            });
             BgEvent::PreviewReady { gen, image }
         });
     }
@@ -711,10 +727,13 @@ impl SettingsApp {
             let from_pictures = |dialog| start_in(dialog, pictures.or_else(|| home.clone()));
             match target {
                 FilePickTarget::Background => from_pictures(dialog)
-                    .set_title(lang.t("Poster resmini seçin", "Choose the poster picture"))
+                    .set_title(lang.t("Resim veya video seçin", "Choose a picture or video"))
                     .add_filter(
-                        lang.t("Resimler (PNG, JPEG)", "Pictures (PNG, JPEG)"),
-                        &["png", "jpg", "jpeg", "PNG", "JPG", "JPEG"],
+                        lang.t("Resimler ve videolar", "Pictures and videos"),
+                        &[
+                            "png", "jpg", "jpeg", "mp4", "m4v", "mov", "mkv", "webm", "PNG", "JPG",
+                            "JPEG", "MP4", "M4V", "MOV", "MKV", "WEBM",
+                        ],
                     )
                     .pick_file(),
                 FilePickTarget::Logo => from_pictures(dialog)
@@ -832,7 +851,7 @@ impl SettingsApp {
     }
 
     pub(super) fn use_background(&mut self, path: &Path) {
-        self.config.poster.background = collapse_home(path);
+        self.config.poster.select_background(collapse_home(path));
         self.last_background = self.config.poster.background.clone();
         self.mark_preview_dirty();
     }
@@ -958,13 +977,16 @@ impl SettingsApp {
         let lang = self.lang;
         while let Ok(ev) = self.bg_rx.try_recv() {
             match ev {
+                BgEvent::ReleaseCheck(result) => self.update_finished(*result),
+                BgEvent::VerifiedFolder(result) => self.reveal_update(result),
                 BgEvent::PreviewReady { gen, image } => {
-                    if gen != self.preview_gen {
+                    if gen != self.preview_gen || self.preview_dirty {
                         continue;
                     }
                     self.preview_loading = false;
                     match image {
-                        Ok(picture) => {
+                        Ok((picture, source)) => {
+                            self.video_source = source;
                             self.preview_error = None;
                             self.preview_texture = Some(ctx.load_texture(
                                 "poster_preview",
@@ -1088,8 +1110,8 @@ impl SettingsApp {
                     let lang = self.lang;
                     let text = match target {
                         FilePickTarget::Background if !on_wayland() => lang.t(
-                            "Dosya seçme penceresi açılamadı. Resmi dosya yöneticisinden bu pencerenin üzerine sürükleyin.",
-                            "The window for choosing files did not open. Drag the picture from the file manager onto this window.",
+                            "Dosya seçme penceresi açılamadı. Resmi veya videoyu bu pencereye sürükleyin.",
+                            "The file picker could not open. Drag the picture or video onto this window.",
                         ),
                         _ => lang.t(
                             "Dosya seçme penceresi açılamadı. Yazılım merkezinden “Zenity” uygulamasını kurup yeniden deneyin.",
@@ -1386,6 +1408,7 @@ fn reload_result(outcome: ipc_bridge::ReloadOutcome, message: String, lang: Lang
 impl eframe::App for SettingsApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.drain_bg_events(ctx);
+        self.poll_updates(ctx);
         self.poll(ctx);
         self.fit_to_screen(ctx);
         if self.preview_dirty {
@@ -1405,6 +1428,7 @@ impl eframe::App for SettingsApp {
             {
                 self.save_and_apply(ctx, false);
             }
+            self.update_banner(ctx);
             self.navigation(ctx);
             if self.manual_draft && self.is_dirty() {
                 self.save_bar(ctx);

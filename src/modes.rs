@@ -100,6 +100,13 @@ pub struct StatusReport {
     /// is on, or an output is not mirrored although mirror mode is.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub poster_error: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub video_problem: Option<crate::video::Problem>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub video_ended: bool,
+    /// No system primary and a previously closed laptop changed desk during a crash.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub review_primary: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -237,6 +244,7 @@ pub struct ModeController<B: DisplayBackend> {
     state_path: PathBuf,
     jail_override_disabled: bool,
     nonblocking_artwork: bool,
+    playback: crate::video::Playback,
     pending_artwork_jobs: Vec<PendingArtworkJob>,
     control_mode: ControlMode,
     effective_mode: EffectiveMode,
@@ -259,6 +267,8 @@ pub struct ModeController<B: DisplayBackend> {
     /// Primaries by name, for the times when the display server does not mark one or cannot tell it
     /// from a mirror. The first one that is switched on counts, the others stood in for it.
     known_primaries: Vec<String>,
+    joined_panel: Option<String>,
+    review_primary: bool,
     automation: AutomationEngine,
     last_topology: Option<ScreenTopology>,
     /// The layout the last look started from. A display server that undoes a refused change by
@@ -269,6 +279,8 @@ pub struct ModeController<B: DisplayBackend> {
     /// Desktops answer a hotplug or a resume with a layout of their own.
     desktop_busy_until: Option<Instant>,
     late: Option<LateResult>,
+    /// A layout the server accepted but had not applied by the read-back timeout.
+    pending_plan: Option<(LayoutPlan, Instant)>,
     unfinished: Option<String>,
     resync: RetryBackoff,
     backoff: RetryBackoff,
@@ -286,6 +298,7 @@ impl<B: DisplayBackend> ModeController<B> {
             state_path,
             jail_override_disabled: no_jail,
             nonblocking_artwork: false,
+            playback: crate::video::Playback::default(),
             pending_artwork_jobs: Vec::new(),
             control_mode: ControlMode::Auto,
             effective_mode: EffectiveMode::Poster,
@@ -300,6 +313,8 @@ impl<B: DisplayBackend> ModeController<B> {
             before_game: None,
             notes: BTreeMap::new(),
             known_primaries: Vec::new(),
+            joined_panel: None,
+            review_primary: false,
             automation,
             last_topology: None,
             acted_on: None,
@@ -307,6 +322,7 @@ impl<B: DisplayBackend> ModeController<B> {
             poster_problem: None,
             desktop_busy_until: None,
             late: None,
+            pending_plan: None,
             unfinished: None,
             resync: RetryBackoff::default(),
             backoff: RetryBackoff::default(),
@@ -322,6 +338,24 @@ impl<B: DisplayBackend> ModeController<B> {
     /// Drains any pending artwork jobs that the daemon should compose in `spawn_blocking`.
     pub fn take_pending_artwork_jobs(&mut self) -> Vec<PendingArtworkJob> {
         std::mem::take(&mut self.pending_artwork_jobs)
+    }
+
+    pub(crate) async fn next_video_frame(&mut self) {
+        let frame = self.playback.next().await;
+        if self.effective_mode != EffectiveMode::Poster || self.locked || self.sleeping {
+            self.playback.stop();
+            return;
+        }
+        match frame {
+            Ok(frame) => {
+                if let Err(err) = self.backend.apply_composed_poster(frame) {
+                    self.playback.stop();
+                    self.playback.problem = Some(crate::video::Problem::Playback);
+                    warn!(error = %err, "Cannot display video on the curtain");
+                }
+            }
+            Err(problem) => self.playback.problem = Some(problem),
+        }
     }
 
     /// Installs a background-composed poster onto matching active poster windows.
@@ -351,6 +385,17 @@ impl<B: DisplayBackend> ModeController<B> {
 
     pub fn effective_mode(&self) -> EffectiveMode {
         self.effective_mode
+    }
+
+    #[cfg(feature = "gui")]
+    pub(crate) fn can_announce_updates(&self) -> bool {
+        !self.locked
+            && !self.sleeping
+            && self.effective_mode == EffectiveMode::Poster
+            && !self
+                .automation
+                .snapshot(Instant::now(), self.effective_mode)
+                .external_session
     }
 
     /// The mode that menus mark as chosen. Automatic switching with nothing to watch for is just
@@ -536,6 +581,9 @@ impl<B: DisplayBackend> ModeController<B> {
         self.backend.recall_scales(&saved.scales);
         let recorded = || snapshot.iter().flat_map(|s| &s.outputs);
         self.known_primaries = saved.known_primaries;
+        self.joined_panel = saved
+            .joined_panel
+            .filter(|name| is_laptop_panel(name) && topology.active_geometry(name).is_some());
         if self.known_primaries.is_empty() {
             let primary = recorded().find(|o| o.is_primary); // all that older versions have saved
             self.known_primaries.extend(primary.map(|o| o.name.clone()));
@@ -545,10 +593,33 @@ impl<B: DisplayBackend> ModeController<B> {
             // Output names are no help here: Windows renames a cloned output, others hide it.
             let before = before_change.or(snapshot.as_ref());
             let is_off = |o: &OutputSnapshot| topology.active_geometry(&o.name).is_none();
+            // A clone can leave the primary flag on a disconnected output. The remaining
+            // screen is still in the clone's mode, even though no rectangles now overlap.
+            let lost_primary = topology
+                .outputs
+                .iter()
+                .any(|o| !o.connected && o.is_primary)
+                && before.is_some_and(|b| b.outputs.iter().any(|o| o.is_primary && !is_off(o)));
             let still_mirrored = topology.has_overlapping_outputs()
+                || lost_primary
                 || before.is_some_and(|before| before.outputs.iter().any(is_off));
             if !still_mirrored {
                 info!("Previous run ended in mirror mode, but the outputs are extended again; keeping that layout");
+                // A primary that was off and has left the desk may return.
+                // Remember only the flag and keep the layout the desktop chose.
+                if let Some(name) = original
+                    .and_then(|o| o.unplaced_primary.as_ref())
+                    .filter(|name| !topology.find_output(name).is_some_and(|o| o.connected))
+                {
+                    let mut current = OriginalLayout::capture(topology);
+                    current.unplaced_primary = Some(name.clone());
+                    current
+                        .layout
+                        .outputs
+                        .iter_mut()
+                        .for_each(|o| o.is_primary = false);
+                    self.original = Some(current);
+                }
                 return;
             }
             warn!(
@@ -582,11 +653,34 @@ impl<B: DisplayBackend> ModeController<B> {
                 let original = saved.original.as_ref();
                 original.is_some_and(|o| o.switched_off.contains(name))
             };
+            // A change of panel resolution at the same origin leaves the same desk in use.
+            // Moving both outputs can mean a projector uses the old monitor's connector.
+            let same_desk = recorded().any(|o| {
+                o.is_primary
+                    && !is_laptop_panel(&o.name)
+                    && topology
+                        .find_output(&o.name)
+                        .is_some_and(|now| now.connected && o.describes(now))
+            });
             let took_part = |now: &OutputInfo| {
-                recorded().any(|o| o.name == now.name) && (untouched || !was_off(&now.name))
+                recorded().any(|o| o.name == now.name)
+                    && (untouched
+                        || !was_off(&now.name)
+                        || (same_desk
+                            && recorded().any(|o| {
+                                o.name == now.name
+                                    && now.geometry.is_some_and(|r| (r.x, r.y) == (o.x, o.y))
+                            }))
+                        || self.joined_panel.as_ref() == Some(&now.name))
             };
             let mut panels = topology.outputs.iter().filter(|o| is_laptop_panel(&o.name));
             if panels.any(|panel| panel.geometry.is_some() && !took_part(panel)) {
+                // A connector name alone cannot tell a desk monitor from a projector.
+                // Prefer covering the external screen and surface the ambiguity.
+                self.review_primary = !self.has_real_primary(topology)
+                    && self.known_primaries.iter().any(|name| {
+                        !is_laptop_panel(name) && topology.active_geometry(name).is_some()
+                    });
                 self.known_primaries.clear();
             }
             if untouched {
@@ -832,6 +926,7 @@ impl<B: DisplayBackend> ModeController<B> {
     /// Sistem uykuya geçerken (`PrepareForSleep(true)`): `poster_on_sleep = true` ise
     /// ekranı poster moduna çekip snapshot'ı kaydeder.
     pub fn on_prepare_for_sleep(&mut self) -> Result<bool> {
+        self.playback.stop();
         self.sleeping = true;
         if !self.config.general.poster_on_sleep {
             return Ok(false);
@@ -866,6 +961,7 @@ impl<B: DisplayBackend> ModeController<B> {
 
     /// Locking the screen does not change the mode; `poster_on_sleep` is about sleep only.
     pub fn on_screen_locked(&mut self) {
+        self.playback.stop();
         self.locked = true;
     }
 
@@ -948,6 +1044,7 @@ impl<B: DisplayBackend> ModeController<B> {
     /// do not; that is tried again like any reaction that failed.
     #[must_use]
     pub fn reload_config(&mut self, new_config: Config) -> Option<String> {
+        self.playback.on_reload(&new_config.poster);
         self.automation
             .update_config(&new_config.triggers, new_config.mirror.grace_ms);
         self.base_config = new_config.clone();
@@ -1034,12 +1131,16 @@ impl<B: DisplayBackend> ModeController<B> {
             poster_outputs,
             missing_poster_outputs,
             poster_windows: self.backend.poster_window_outputs(),
+            video_problem: self.playback.problem,
+            video_ended: self.playback.ended(),
+            review_primary: self.review_primary,
             poster_files: PosterFilesStatus {
                 background: self
                     .config
                     .poster
                     .background_path()
                     .map(|p| p.display().to_string())
+                    .or_else(|| self.config.poster.preset().map(|p| p.id().to_owned()))
                     .unwrap_or_default(),
                 logo: self
                     .config
@@ -1070,7 +1171,11 @@ impl<B: DisplayBackend> ModeController<B> {
         targets: &[(String, Rect)],
         force_redraw: bool,
     ) -> Result<()> {
+        if !self.config.poster.is_video() || self.locked || self.sleeping {
+            self.playback.stop();
+        }
         if let Some(reason) = self.backend.poster_surface_unavailable() {
+            self.playback.stop();
             self.poster_problem = Some(PosterProblem {
                 unsupported: true,
                 reason: reason.clone(),
@@ -1078,6 +1183,9 @@ impl<B: DisplayBackend> ModeController<B> {
             bail!(reason);
         }
         let result = self.draw_poster_targets(targets, force_redraw);
+        if result.is_err() {
+            self.playback.stop();
+        }
         self.poster_problem = result.as_ref().err().map(|err| PosterProblem {
             unsupported: false,
             reason: err.to_string(),
@@ -1096,6 +1204,17 @@ impl<B: DisplayBackend> ModeController<B> {
                 &self.config.poster,
                 force_redraw,
             )?;
+            if self.config.poster.is_video() {
+                if self.locked || self.sleeping {
+                    return Ok(());
+                }
+                if self.backend.supports_video_frames() {
+                    self.playback
+                        .sync(&self.config.poster, targets, force_redraw);
+                    return Ok(());
+                }
+                self.playback.problem = Some(crate::video::Problem::StillOnly);
+            }
             for job in jobs {
                 if !self.pending_artwork_jobs.iter().any(|j| {
                     j.width == job.width && j.height == job.height && j.signature == job.signature
@@ -1131,6 +1250,9 @@ impl<B: DisplayBackend> ModeController<B> {
             let Some(old) = connected_before(&now.name) else {
                 same_outputs = false;
                 if before.is_some() {
+                    if is_laptop_panel(&now.name) {
+                        self.joined_panel = Some(now.name.clone());
+                    }
                     if now.geometry.is_some() {
                         on_by_others.insert(&now.name);
                     }
@@ -1147,6 +1269,9 @@ impl<B: DisplayBackend> ModeController<B> {
             match (old.geometry, now.geometry) {
                 (None, None) => continue,
                 (Some(_), None) => {
+                    if self.joined_panel.as_ref() == Some(&now.name) {
+                        self.joined_panel = None;
+                    }
                     self.notes.insert(now.name.clone(), Note::SwitchedOff);
                 }
                 (None, Some(_)) if busy && self.is_new(&now.name) => continue,
@@ -1168,6 +1293,9 @@ impl<B: DisplayBackend> ModeController<B> {
                 {
                     same_outputs = false;
                     self.notes.remove(&gone.name);
+                    if self.joined_panel.as_ref() == Some(&gone.name) {
+                        self.joined_panel = None;
+                    }
                 }
             }
         }
@@ -1175,6 +1303,23 @@ impl<B: DisplayBackend> ModeController<B> {
         // the user giving up the previous arrangement.
         diff.changed |= !same_outputs;
         diff.rearranged &= same_outputs;
+        // A short-lived monitor at the left/top can disappear between two polls.
+        // A translation of the entire desktop doesn't claim outputs we turned on.
+        if diff.rearranged && before.as_ref().is_some_and(|t| translated(t, topology)) {
+            diff.rearranged = false;
+        }
+        if let Some((plan, until)) = &self.pending_plan {
+            if same_outputs && self.backend.now() < *until && is_plan_visible(topology, plan) {
+                // A late reply can change the primary flag on another output too.
+                diff.rearranged = false;
+                for output in &plan.outputs {
+                    on_by_others.remove(output.name.as_str());
+                }
+                self.pending_plan = None;
+            } else if !same_outputs || self.backend.now() >= *until {
+                self.pending_plan = None;
+            }
+        }
         // An output that is on was not switched off, whoever switched it on and whenever. Outputs the
         // user has arranged, alone or as a mirror, are where they belong.
         self.notes.retain(|name, note| {
@@ -1182,6 +1327,16 @@ impl<B: DisplayBackend> ModeController<B> {
             match note {
                 Note::SwitchedOff => area.is_none(),
                 Note::PluggedIn | Note::Waiting => {
+                    if diff.rearranged
+                        && !busy
+                        && area.is_none()
+                        && self.effective_mode == EffectiveMode::Poster
+                        && *name == self.config.general.primary
+                    {
+                        // The user arranged the other outputs while the named
+                        // primary remained off. Retire its old placement.
+                        return false;
+                    }
                     let arranged = |area: Rect| moved.iter().any(|m| m.overlaps(area));
                     !(diff.rearranged && area.is_some_and(arranged))
                 }
@@ -1193,6 +1348,11 @@ impl<B: DisplayBackend> ModeController<B> {
             original.switched_off.retain(stays_off);
         }
         if !same_outputs && before.is_some() {
+            // Old coordinates cannot be transplanted into an arrangement that gained
+            // another display, e.g. one plugged in to the left during a full-screen game.
+            if self.effective_mode == EffectiveMode::Poster {
+                self.before_game = None;
+            }
             self.expect_desktop_reaction();
         }
         self.mirror_attempts
@@ -1242,8 +1402,13 @@ impl<B: DisplayBackend> ModeController<B> {
         if self.effective_mode == EffectiveMode::Mirror {
             self.follow_end_of_game(topology);
         } else {
-            self.before_game
-                .take_if(|before| same_arrangement(before, topology));
+            let main_is_back = self.before_game.as_ref().is_some_and(|before| {
+                self.main_mode(before).is_some()
+                    && self.main_mode(before) == self.main_mode(topology)
+            });
+            if main_is_back {
+                self.before_game = None;
+            }
         }
     }
 
@@ -1341,6 +1506,12 @@ impl<B: DisplayBackend> ModeController<B> {
             roles = resolve(&self.config, true).unwrap_or(roles);
         }
         let name = &roles.primary.name;
+        if self.has_real_primary(topology) && !topology.has_overlapping_outputs()
+            || !self.config.general.primary.eq_ignore_ascii_case("auto")
+            || !matches!(self.config.general.poster_outputs, PosterOutputsSpec::Auto)
+        {
+            self.review_primary = false;
+        }
         if !(keep_known || same_area) {
             self.known_primaries = vec![name.clone()];
         } else if roles.primary.geometry.is_some() && !self.known_primaries.contains(name) {
@@ -1473,7 +1644,14 @@ impl<B: DisplayBackend> ModeController<B> {
         // does not, like a panel that was behind a closed lid when Perdeon started.
         let kept = holder.map_or(0, |o| o.id);
         let is_planned = plan.outputs.iter().any(|p| p.output_id == kept);
-        let is_main = holder.is_some_and(|o| self.known_primaries.first() == Some(&o.name));
+        let is_main = holder.is_some_and(|o| {
+            self.known_primaries.first() == Some(&o.name)
+                || (self.effective_mode == EffectiveMode::Mirror
+                    && self.known_primaries.contains(&o.name)
+                    && self.known_primaries.first().is_some_and(|name| {
+                        !topology.find_output(name).is_some_and(|p| p.connected)
+                    }))
+        });
         if is_planned && !is_main {
             return plan;
         }
@@ -1568,13 +1746,25 @@ impl<B: DisplayBackend> ModeController<B> {
                 self.persist_state();
             }
             let (applied, fresh) = match self.change_layout(&current, &plan, LayoutGoal::Extended) {
-                Err(err) if first_change && !err.is::<NotShown>() => {
+                Err(err) if err.is::<NotShown>() => {
+                    self.pending_plan = Some((plan, self.backend.now() + REACTION_WINDOW));
+                    return Err(err);
+                }
+                Err(err) if first_change => {
                     self.original = None; // refused, so there is nothing to undo
                     self.persist_state();
                     return Err(err);
                 }
                 other => other?,
             };
+            if applied
+                && plan
+                    .outputs
+                    .iter()
+                    .any(|o| fresh.active_geometry(&o.name).is_none())
+            {
+                self.pending_plan = Some((plan, self.backend.now() + REACTION_WINDOW));
+            }
             let renamed = only.is_none()
                 && !changed
                 && applied
@@ -2007,6 +2197,7 @@ impl<B: DisplayBackend> ModeController<B> {
     }
 
     fn drop_curtain(&mut self) {
+        self.playback.stop();
         self.poster_problem = None;
         self.backend.set_window_guard(false, false, None);
         self.backend.disable_pointer_jail();
@@ -2071,7 +2262,10 @@ impl<B: DisplayBackend> ModeController<B> {
                 if reacting
                     && !renew
                     && is_primary_missing(&err)
-                    && diff.before.is_some_and(|t| t.has_overlapping_outputs())
+                    && diff
+                        .before
+                        .as_ref()
+                        .is_some_and(|t| t.has_overlapping_outputs())
                     && !topology.has_overlapping_outputs() =>
             {
                 return self.end_mirror_from_outside();
@@ -2102,7 +2296,20 @@ impl<B: DisplayBackend> ModeController<B> {
                 self.control_mode = late.control;
                 return self.apply_poster(false, Cause::Requested);
             }
-            if !renew {
+            // Switching on a third, independent working monitor may be delivered together
+            // with the user separating the mirrored pair. Do not start sharing it again.
+            let separated = diff.rearranged
+                && !self.desktop_is_busy()
+                && diff
+                    .before
+                    .as_ref()
+                    .is_some_and(|t| t.has_overlapping_outputs())
+                && !diff.switched_on.is_empty()
+                && diff
+                    .switched_on
+                    .iter()
+                    .all(|name| roles.extra_working_outputs.iter().any(|o| &o.name == name));
+            if !renew || separated {
                 return self.end_mirror_from_outside();
             }
         }
@@ -2180,6 +2387,9 @@ impl<B: DisplayBackend> ModeController<B> {
                         error = %err,
                         "Ayna geçişi başarısız; fare hapsi ve poster koruması geri yükleniyor"
                     );
+                    if !entering && err.is::<NotShown>() {
+                        self.pending_plan = Some((plan, self.backend.now() + REACTION_WINDOW));
+                    }
                     self.mirror_failed(&topology, previous.0, entering, err.is::<NotShown>());
                     return Err(err);
                 }
@@ -2187,6 +2397,7 @@ impl<B: DisplayBackend> ModeController<B> {
         }
 
         let fresh_roles = self.resolve(&fresh_topology, true, true).unwrap_or(roles);
+        self.playback.stop();
         self.effective_mode = EffectiveMode::Mirror;
         // Without a main monitor that is on nothing was mirrored, and it still waits for its place.
         let main_off = fresh_roles.primary.geometry.is_none();
@@ -2319,8 +2530,20 @@ impl<B: DisplayBackend> ModeController<B> {
         if !plan.outputs.iter().any(|p| was_primary(&p.name)) {
             if let Some(name) = &layout.unplaced_primary {
                 // If it is gone, whoever has the flag now has taken over.
-                let marked = topology.find_output(name).filter(|o| o.connected);
                 let holder = topology.outputs.iter().find(|o| o.is_primary);
+                // If the user switched off the old primary and its replacement
+                // disappeared as well, respect the desktop's new active choice.
+                let reassigned = self.is_switched_off(name)
+                    && holder.is_some_and(|o| o.connected && o.geometry.is_some())
+                    && self.snapshot.iter().flat_map(|s| &s.outputs).any(|o| {
+                        o.is_primary
+                            && !topology
+                                .find_output(&o.name)
+                                .is_some_and(|now| now.connected)
+                    });
+                let marked = topology
+                    .find_output(name)
+                    .filter(|o| o.connected && !reassigned);
                 mark_as_primary(&mut plan, marked.or(holder).map_or(0, |o| o.id));
             } else {
                 plan = self.keep_primary_flag(topology, plan);
@@ -2416,6 +2639,7 @@ impl<B: DisplayBackend> ModeController<B> {
         }
         let mut state = PersistedState::new(mode, self.control_mode, self.snapshot.clone());
         if self.snapshot.is_some() || original.is_some() {
+            state.joined_panel = self.joined_panel.clone();
             state = state
                 .with_original(original)
                 .with_known_primaries(self.known_primaries.clone())
@@ -2455,6 +2679,48 @@ fn stands_alone(topology: &ScreenTopology, output: &OutputInfo) -> bool {
     output.geometry.is_some_and(|area| {
         !others.any(|o| o.connected && o.geometry.is_some_and(|other| other.overlaps(area)))
     })
+}
+
+/// Called only for identical sets of connected outputs.
+fn translated(before: &ScreenTopology, after: &ScreenTopology) -> bool {
+    let mut shift = None;
+    let mut active = 0;
+    for old in before.outputs.iter().filter(|o| o.connected) {
+        let Some(now) = after.find_output(&old.name) else {
+            return false;
+        };
+        if old.is_primary != now.is_primary || old.rotation != now.rotation {
+            return false;
+        }
+        match (old.geometry, now.geometry) {
+            (None, None) => continue,
+            (Some(a), Some(b))
+                if (a.width, a.height) == (b.width, b.height)
+                    && old
+                        .current_mode
+                        .as_ref()
+                        .zip(now.current_mode.as_ref())
+                        .is_some_and(|(x, y)| alike(x, y)) =>
+            {
+                let delta = (
+                    i32::from(b.x) - i32::from(a.x),
+                    i32::from(b.y) - i32::from(a.y),
+                );
+                // A manual arrangement typically returns to the origin. Only
+                // a gap left at the top or left suggests a transient output.
+                if a.x < 0
+                    || a.y < 0
+                    || !matches!(delta, (1.., 0) | (0, 1..))
+                    || *shift.get_or_insert(delta) != delta
+                {
+                    return false;
+                }
+                active += 1;
+            }
+            _ => return false,
+        }
+    }
+    active > 1
 }
 
 fn same_arrangement(a: &ScreenTopology, b: &ScreenTopology) -> bool {

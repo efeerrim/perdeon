@@ -458,9 +458,6 @@ impl DisplayBackend for X11Backend {
             };
 
             if needs_recreate {
-                if let Some(old) = self.windows.remove(output_name) {
-                    old.destroy(&self.conn);
-                }
                 let spec = PosterWindowSpec {
                     screen_num: self.screen_num,
                     atoms: &self.atoms,
@@ -471,7 +468,9 @@ impl DisplayBackend for X11Backend {
                     protection_mode: poster_cfg.protection_mode,
                 };
                 let win = PosterWindow::create(&self.conn, &spec, &rgba)?;
-                self.windows.insert(output_name.clone(), win);
+                if let Some(old) = self.windows.insert(output_name.clone(), win) {
+                    old.destroy(&self.conn);
+                }
             } else if let Some(win) = self.windows.get_mut(output_name) {
                 win.update_image(&self.conn, &self.pixel_format, &rgba)?;
                 info!(output = %output_name, "Poster görüntüsü dosya değişikliği nedeniyle yeniden çizildi");
@@ -490,11 +489,15 @@ impl DisplayBackend for X11Backend {
     ) -> Result<Vec<PendingArtworkJob>> {
         // Fast path: if no image files are configured (solid-color curtain only), map instantaneous
         // background_pixel windows with zero 4K pixel allocation!
-        if poster_cfg.background_path().is_none() && poster_cfg.logo_path().is_none() {
+        if poster_cfg.background.trim().is_empty() && poster_cfg.logo_path().is_none() {
             self.cleanup_stale_windows(targets);
             self.remap_hidden_windows();
             let current_sig = ArtworkSignature::capture(poster_cfg);
             let mut created_any = false;
+            // The cache is per size. Two same-size outputs both need the new colour.
+            self.cached_posters
+                .retain(|_, c| c.signature == current_sig);
+            let mut changed_sizes = Vec::new();
             for (output_name, geom) in targets {
                 let needs_recreate = match self.windows.get(output_name) {
                     None => true,
@@ -512,8 +515,16 @@ impl DisplayBackend for X11Backend {
                 if !needs_recreate && !artwork_changed {
                     continue;
                 }
-                if let Some(old) = self.windows.remove(output_name) {
-                    old.destroy(&self.conn);
+                changed_sizes.push((geom.width, geom.height));
+                if !needs_recreate {
+                    if let Some(win) = self.windows.get_mut(output_name) {
+                        win.update_solid(
+                            &self.conn,
+                            &self.pixel_format,
+                            poster_cfg.background_color.rgba(),
+                        )?;
+                        continue;
+                    }
                 }
                 let spec = PosterWindowSpec {
                     screen_num: self.screen_num,
@@ -529,16 +540,20 @@ impl DisplayBackend for X11Backend {
                     &spec,
                     poster_cfg.background_color.rgba(),
                 )?;
-                self.windows.insert(output_name.clone(), win);
+                if let Some(old) = self.windows.insert(output_name.clone(), win) {
+                    old.destroy(&self.conn);
+                }
+                created_any = true;
+            }
+            for (width, height) in changed_sizes {
                 self.cached_posters.insert(
-                    (geom.width, geom.height),
+                    (width, height),
                     ComposedPoster::from_signature_only(
-                        u32::from(geom.width),
-                        u32::from(geom.height),
+                        u32::from(width),
+                        u32::from(height),
                         current_sig.clone(),
                     ),
                 );
-                created_any = true;
             }
             if created_any && self.strict_guard_enabled {
                 self.sweep_existing_foreign_windows();
@@ -571,12 +586,7 @@ impl DisplayBackend for X11Backend {
                     .map_or(true, |c| c.signature != current_sig);
 
             if needs_recreate {
-                // Immediately map an instantaneous (<0.5ms, 0-byte) solid-color curtain using
-                // X11 background_pixel so private desktop content NEVER flashes while the worker
-                // thread decodes & resizes a 4K image in the background!
-                if let Some(old) = self.windows.remove(output_name) {
-                    old.destroy(&self.conn);
-                }
+                // Map the opaque replacement before retiring the previous curtain.
                 // The new window has no picture yet. If loading it fails now, it is tried again.
                 self.cached_posters.remove(&dims);
                 let spec = PosterWindowSpec {
@@ -593,7 +603,9 @@ impl DisplayBackend for X11Backend {
                     &spec,
                     poster_cfg.background_color.rgba(),
                 )?;
-                self.windows.insert(output_name.clone(), win);
+                if let Some(old) = self.windows.insert(output_name.clone(), win) {
+                    old.destroy(&self.conn);
+                }
                 created_any = true;
             }
 
@@ -637,7 +649,10 @@ impl DisplayBackend for X11Backend {
         for win in self.windows.values_mut() {
             if win.geometry.width == dims.0 && win.geometry.height == dims.1 {
                 win.update_image(&self.conn, &self.pixel_format, rgba)?;
-                info!(output = %win.output_name, "Poster görüntüsü arka plan işçisinden atomik olarak güncellendi");
+                if composed.frame.is_none() {
+                    win.free_spare(&self.conn);
+                    info!(output = %win.output_name, "Poster görüntüsü arka plan işçisinden atomik olarak güncellendi");
+                }
             }
         }
         composed.release_rgba_buffer();

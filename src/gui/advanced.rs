@@ -724,7 +724,11 @@ impl SettingsApp {
                 ));
                 let mut mins = self.config.triggers.session_timeout_min;
                 if ui
-                    .add(egui::DragValue::new(&mut mins).range(0..=480).suffix(" dk"))
+                    .add(
+                        egui::DragValue::new(&mut mins)
+                            .range(0..=480)
+                            .suffix(lang.t(" dk", " min")),
+                    )
                     .changed()
                 {
                     self.config.triggers.session_timeout_min = mins;

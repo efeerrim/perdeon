@@ -63,8 +63,8 @@ use windows::Win32::System::Shutdown::{ShutdownBlockReasonCreate, ShutdownBlockR
 use windows::Win32::System::Threading::GetCurrentProcessId;
 use windows::Win32::UI::HiDpi::{GetDpiForMonitor, MDT_EFFECTIVE_DPI};
 use windows::Win32::UI::Shell::{
-    Shell_NotifyIconW, NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE, NIM_MODIFY,
-    NOTIFYICONDATAW,
+    Shell_NotifyIconW, NIF_ICON, NIF_INFO, NIF_MESSAGE, NIF_REALTIME, NIF_TIP, NIIF_INFO,
+    NIIF_NOSOUND, NIIF_RESPECT_QUIET_TIME, NIM_ADD, NIM_DELETE, NIM_MODIFY, NOTIFYICONDATAW,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     AppendMenuW, ClipCursor, CreatePopupMenu, CreateWindowExW, DefWindowProcW, DestroyMenu,
@@ -849,7 +849,7 @@ pub fn clip_cursor(rect: Option<NativeRect>) -> Result<(), String> {
 
 /// Lists process names running in the **current interactive Windows session** (excluding self PID).
 #[allow(unsafe_code)]
-pub fn list_user_processes() -> Vec<String> {
+pub fn user_processes() -> Vec<(u32, u32, String)> {
     let self_pid = unsafe { GetCurrentProcessId() };
     let mut self_session = 0u32;
     let has_session = unsafe { ProcessIdToSessionId(self_pid, &mut self_session) }.is_ok();
@@ -874,9 +874,7 @@ pub fn list_user_processes() -> Vec<String> {
                         && proc_session == self_session);
                 if same_session {
                     let name = utf16_z_to_string(&entry.szExeFile);
-                    if !name.is_empty() && !name.eq_ignore_ascii_case("perdeon.exe") {
-                        out.push(name);
-                    }
+                    out.push((pid, entry.th32ParentProcessID, name));
                 }
             }
             if unsafe { Process32NextW(snap, &mut entry) }.is_err() {
@@ -886,8 +884,6 @@ pub fn list_user_processes() -> Vec<String> {
     }
 
     let _ = unsafe { CloseHandle(snap) };
-    out.sort();
-    out.dedup();
     out
 }
 
@@ -980,7 +976,7 @@ pub struct Win32PosterTarget {
     pub strict_topmost: bool,
     pub width: u32,
     pub height: u32,
-    pub bgra_pixels: Vec<u8>,
+    pub bgra_pixels: Arc<Vec<u8>>,
 }
 
 struct HostShared {
@@ -1052,16 +1048,30 @@ impl Win32PosterHost {
 
     #[allow(unsafe_code)]
     pub fn sync_targets(&self, targets: Vec<Win32PosterTarget>) -> Result<(), String> {
-        if let Ok(mut guard) = self.shared.desired.lock() {
-            *guard = targets;
+        // GDI receives a raw pointer. Never ask it to read beyond the supplied slice.
+        if targets.iter().any(|t| {
+            t.width == 0
+                || t.height == 0
+                || (t.width as usize)
+                    .checked_mul(t.height as usize)
+                    .and_then(|n| n.checked_mul(4))
+                    != Some(t.bgra_pixels.len())
+        }) {
+            return Err("Invalid poster pixels".into());
         }
+        *self
+            .shared
+            .desired
+            .lock()
+            .map_err(|_| "Poster host unavailable")? = targets;
         unsafe {
-            let _ = PostMessageW(
+            PostMessageW(
                 HWND(self.control_hwnd as *mut _),
                 WM_PERDEON_SYNC,
                 WPARAM(0),
                 LPARAM(0),
-            );
+            )
+            .map_err(|err| err.to_string())?;
         }
         Ok(())
     }
@@ -1082,7 +1092,8 @@ impl Win32PosterHost {
     }
 
     #[allow(unsafe_code)]
-    pub fn update_tray(&self, state: NativeTrayState) {
+    pub fn update_tray(&self, mut state: NativeTrayState) {
+        let announce = std::mem::take(&mut state.announce);
         if let Ok(mut guard) = self.shared.tray_state.lock() {
             *guard = state;
         }
@@ -1090,7 +1101,7 @@ impl Win32PosterHost {
             let _ = PostMessageW(
                 HWND(self.control_hwnd as *mut _),
                 WM_PERDEON_TRAY_UPDATE,
-                WPARAM(0),
+                WPARAM(usize::from(announce)),
                 LPARAM(0),
             );
         }
@@ -1260,7 +1271,17 @@ unsafe fn build_tray_nid(hwnd: HWND, tooltip: &str) -> NOTIFYICONDATAW {
 
 #[allow(unsafe_code)]
 unsafe fn add_or_update_tray_icon(hwnd: HWND, state: &NativeTrayState, modify: bool) {
-    let nid = build_tray_nid(hwnd, &state.tooltip);
+    let mut nid = build_tray_nid(hwnd, &state.tooltip);
+    if let Some(label) = state.update.filter(|_| state.announce && !state.is_mirror) {
+        nid.uFlags |= NIF_INFO | NIF_REALTIME;
+        nid.dwInfoFlags = NIIF_INFO | NIIF_NOSOUND | NIIF_RESPECT_QUIET_TIME;
+        for (dst, src) in nid.szInfoTitle.iter_mut().zip("Perdeon".encode_utf16()) {
+            *dst = src;
+        }
+        for (dst, src) in nid.szInfo.iter_mut().zip(label.encode_utf16().take(255)) {
+            *dst = src;
+        }
+    }
     if modify {
         if !Shell_NotifyIconW(NIM_MODIFY, &nid).as_bool() {
             let _ = Shell_NotifyIconW(NIM_ADD, &nid);
@@ -1400,7 +1421,7 @@ unsafe fn apply_desired_poster_windows(shared: &Arc<HostShared>) {
     };
 
     // Snapshot existing windows by output_name so we can update in-place without destroying and
-    // flashing HWNDs! Destroy only stale outputs or windows whose strict_topmost style changed.
+    // flashing HWNDs! Destroy only stale outputs.
     let existing: Vec<Arc<WindowEntry>> = if let Ok(guard) = WINDOW_MAP.lock() {
         guard
             .as_ref()
@@ -1413,9 +1434,8 @@ unsafe fn apply_desired_poster_windows(shared: &Arc<HostShared>) {
     let mut to_destroy: Vec<isize> = Vec::new();
     let mut reusable: HashMap<String, Arc<WindowEntry>> = HashMap::new();
     for entry in existing {
-        let still_matching = targets.iter().find(|t| {
-            t.output_name == entry.output_name && t.strict_topmost == entry.strict_topmost
-        });
+        // SetWindowPos changes the level in place, keeping the old opaque surface alive.
+        let still_matching = targets.iter().find(|t| t.output_name == entry.output_name);
         if still_matching.is_some() {
             reusable.insert(entry.output_name.clone(), entry);
         } else {
@@ -1438,7 +1458,7 @@ unsafe fn apply_desired_poster_windows(shared: &Arc<HostShared>) {
 
     let mut active_names = Vec::with_capacity(targets.len());
     for t in targets {
-        let bgra_arc = Arc::new(t.bgra_pixels);
+        let bgra_arc = t.bgra_pixels;
         if let Some(prev) = reusable.remove(&t.output_name) {
             let hwnd = HWND(prev.hwnd_raw as *mut _);
             let updated = Arc::new(WindowEntry {
@@ -1602,7 +1622,8 @@ unsafe extern "system" fn control_wnd_proc(
                 .ok()
                 .and_then(|g| g.clone())
                 .and_then(|s| s.tray_state.lock().ok().map(|t| t.clone()));
-            if let Some(st) = state {
+            if let Some(mut st) = state {
+                st.announce = wparam.0 != 0;
                 add_or_update_tray_icon(hwnd, &st, true);
             }
             LRESULT(0)
@@ -2081,7 +2102,7 @@ mod tests {
             strict_topmost: false,
             width: 16,
             height: 16,
-            bgra_pixels: vec![0; 16 * 16 * 4],
+            bgra_pixels: Arc::new(vec![0; 16 * 16 * 4]),
         }])
         .unwrap();
         wait_until("the curtain is up", || !host.active_outputs().is_empty());

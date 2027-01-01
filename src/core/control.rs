@@ -160,6 +160,10 @@ pub struct ConfigPatch {
     pub listen_randr: Option<bool>,
     pub poll_ms: Option<u64>,
     pub background: Option<String>,
+    pub video_speed: Option<u16>,
+    pub video_muted: Option<bool>,
+    pub video_paused: Option<bool>,
+    pub video_loop: Option<bool>,
     /// `Some(Some(path))` sets logo; `Some(None)` removes logo; `None` leaves logo untouched.
     #[serde(
         default,
@@ -244,6 +248,7 @@ impl ConfigPatch {
                     for (sk, sv) in sub {
                         match sk.as_str() {
                             "background" | "logo" | "logo_width" | "logo_position" | "fit"
+                            | "video_speed" | "video_muted" | "video_paused" | "video_loop"
                             | "background_color" | "protection_mode" | "evacuate_windows"
                             | "window_mode" => {
                                 flat.insert(sk.clone(), sv.clone());
@@ -836,7 +841,19 @@ pub fn apply_patch_to_config(current: &Config, patch: &ConfigPatch) -> Result<Co
         next.general.poll_ms = v;
     }
     if let Some(bg) = &patch.background {
-        next.poster.background = bg.clone();
+        next.poster.select_background(bg.clone());
+    }
+    if let Some(rate) = patch.video_speed {
+        next.poster.video_speed = rate;
+    }
+    if let Some(muted) = patch.video_muted {
+        next.poster.video_muted = muted;
+    }
+    if let Some(paused) = patch.video_paused {
+        next.poster.video_paused = paused;
+    }
+    if let Some(repeat) = patch.video_loop {
+        next.poster.video_loop = repeat;
     }
     if let Some(logo_opt) = &patch.logo {
         next.poster.logo = logo_opt.clone();
@@ -1024,7 +1041,11 @@ pub fn config_json_schema() -> Value {
                 "type": "object",
                 "additionalProperties": false,
                 "properties": {
-                    "background": { "type": "string", "default": "", "description": "Path to JPEG/PNG background image (empty for solid color)." },
+                    "background": { "type": "string", "default": "", "description": "Local image or video file, perdeon:<preset>, or empty for solid color." },
+                    "video_speed": { "type": "integer", "minimum": 25, "maximum": 200, "default": 100 },
+                    "video_loop": { "type": "boolean", "default": true },
+                    "video_muted": { "type": "boolean", "default": true },
+                    "video_paused": { "type": "boolean", "default": false },
                     "logo": { "type": ["string", "null"], "default": null, "description": "Optional transparent PNG logo overlay path." },
                     "logo_width": { "type": "string", "default": "24%", "description": "Logo width as percentage (\"24%\") or pixels (\"800px\")." },
                     "logo_position": {

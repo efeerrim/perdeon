@@ -4,7 +4,7 @@
 set -euo pipefail
 umask 022
 
-VERSION="${1:-0.3.0-beta.2}"
+VERSION="${1:-0.4.0-beta.1}"
 ARCH="${2:-amd64}"
 # "~" sorts a pre-release before the final version: 0.3.0 upgrades 0.3.0~beta.2. The file name keeps
 # the "-", because GitHub replaces "~" in the names of downloads.
@@ -66,6 +66,7 @@ Priority: optional
 Architecture: ${ARCH}
 Installed-Size: ${INSTALLED_KB}
 Depends: libc6 (>= ${MIN_GLIBC}), libgcc-s1
+Suggests: curl, ffmpeg
 Recommends: libegl1, libgl1, libwayland-client0, libwayland-egl1, libx11-6, libx11-xcb1, libxcursor1, libxi6, libxkbcommon0, libxkbcommon-x11-0
 Maintainer: Perdeon Contributors <noreply@github.com>
 Homepage: https://github.com/efeerrim/perdeon

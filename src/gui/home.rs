@@ -93,6 +93,7 @@ impl SettingsApp {
     }
 
     pub(super) fn home_page(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
+        self.initial_update_choices(ui, ctx);
         let (p, lang) = (self.palette, self.lang);
         let screens = self.screen_list();
         let (title, explanation) = self.headline(screens.len());
@@ -222,8 +223,8 @@ impl SettingsApp {
                     }
                 } else {
                     lang.t(
-                        "Siz paylaşana kadar kimse ekranınızı görmez.",
-                        "Nobody sees your screen until you share it.",
+                        "Paylaşmadan önce posterin doğru ekranda olduğunu kontrol edin.",
+                        "Check that the poster is on the right screen before sharing.",
                     )
                     .to_owned()
                 },
@@ -364,16 +365,33 @@ impl SettingsApp {
         }
         if self.preview_error.is_some() {
             add(
-                lang.t(
+                if self.config.poster.is_video() {
+                    lang.t(
+                        "Video önizlemesi açılamadı. Dosyayı ve FFmpeg kurulumunu kontrol edin.",
+                        "Cannot preview the video. Check the file and your FFmpeg installation.",
+                    )
+                } else {
+                    lang.t(
                     "Poster resminiz açılamıyor. Dosya taşınmış veya silinmiş olabilir.",
                     "Your poster picture cannot be opened. The file may have been moved or deleted.",
-                ),
+                )
+                },
                 Fix::ChoosePicture,
-                lang.t("Resim seç", "Choose a picture"),
+                lang.t("Dosya seç", "Choose a file"),
             );
         }
         let waits_for_extension = self.waits_for_extension();
         if let Some(status) = status {
+            if status.review_primary && screens.len() > 1 {
+                add(
+                    lang.t(
+                        "Ekran düzeni değişti ve sistem ana ekranı belirtmiyor. Paylaşmadan önce poster ekranını kontrol edin.",
+                        "The layout changed and the system has no primary display. Check the poster screen before sharing.",
+                    ),
+                    Fix::ChooseScreens,
+                    lang.t("Ekranları seç", "Choose screens"),
+                );
+            }
             if self.poster_screen_is_off() {
                 add(
                     lang.t(

@@ -1,4 +1,4 @@
-//! The poster: a picture or a color, and a logo on top.
+//! The poster shown on the other screens. The stage shows the first frame of a video.
 
 use eframe::egui::{
     self, pos2, vec2, Color32, Rect, RichText, Rounding, Sense, Stroke, Vec2, WidgetInfo,
@@ -7,11 +7,14 @@ use eframe::egui::{
 
 use crate::config::{parse_hex_color, FitMode, HexColor, LogoPosition, LogoWidth};
 use crate::gui::app::{FilePickTarget, SettingsApp};
+use crate::gui::i18n::Lang;
 use crate::gui::stage;
 use crate::gui::theme::Palette;
 use crate::gui::widgets::{
-    card, choice, heading, note, plain_button, section_header, short_label, text_field,
+    card, choice, focus_ring, heading, note, plain_button, section_header, seg_button, short_label,
+    text_field,
 };
+use crate::presets::Preset;
 
 const fn rgb(r: u8, g: u8, b: u8) -> HexColor {
     HexColor { r, g, b, a: 0xFF }
@@ -38,7 +41,7 @@ impl SettingsApp {
                 "What the other screen shows. Changes are saved automatically.",
             ),
         );
-        let height = (ctx.screen_rect().height() * 0.4).clamp(180.0, 340.0);
+        let height = (ctx.screen_rect().height() * 0.33).clamp(152.0, 310.0);
         self.poster_preview(ui, height);
         ui.add_space(12.0);
         self.poster_controls(ui, ctx);
@@ -57,15 +60,24 @@ impl SettingsApp {
             vec2(w as f32, h as f32),
             height,
         );
-        if let Some(err) = &self.preview_error {
-            ui.label(
-                RichText::new(lang.t(
-                    "Bu resim açılamadı. Dosya taşınmış, silinmiş veya bozuk olabilir.",
-                    "This picture could not be opened. The file may have been moved, deleted or damaged.",
-                ))
-                .color(p.status_err),
-            )
-            .on_hover_text(err);
+        if self.preview_loading {
+            note(
+                ui,
+                p,
+                lang.t("Önizleme hazırlanıyor…", "Preparing preview…"),
+            );
+        } else if let Some(err) = &self.preview_error {
+            let text = if self.config.poster.is_video() {
+                lang.t("Video açılamadı. Dosyayı ve FFmpeg ile ffprobe kurulumunu kontrol edin.",
+                       "Could not open this video. Check the file and your FFmpeg and ffprobe installation.")
+            } else {
+                lang.t("Bu resim açılamadı. Dosya taşınmış, silinmiş veya bozuk olabilir.",
+                       "This picture could not be opened. The file may have been moved, deleted or damaged.")
+            };
+            ui.label(RichText::new(text).color(p.status_err))
+                .on_hover_text(err);
+        } else if self.config.poster.is_video() {
+            self.video_notice(ui);
         }
         self.take_dropped_picture(ui.ctx());
     }
@@ -78,7 +90,9 @@ impl SettingsApp {
                 ["png", "jpg", "jpeg"].contains(&ext.to_string_lossy().to_lowercase().as_str())
             })
         };
-        if let Some(path) = dropped.filter(is_picture) {
+        if let Some(path) =
+            dropped.filter(|path| is_picture(path) || crate::video::is_video_path(path))
+        {
             self.use_background(&path);
         }
     }
@@ -87,64 +101,66 @@ impl SettingsApp {
     pub(super) fn poster_controls(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
         let (p, lang) = (self.palette, self.lang);
         card(ui, p, |ui| {
-            heading(ui, p, 15.0, lang.t("Arka plan", "Background"));
-            let has_picture = !self.config.poster.background.is_empty();
-            match choice(
-                ui,
-                p,
-                has_picture,
-                &[
-                    (
-                        true,
-                        if has_picture {
-                            lang.t("Resim", "Picture")
-                        } else {
-                            lang.t("Resim seç", "Choose a picture")
-                        },
-                    ),
-                    (false, lang.t("Düz renk", "Plain color")),
-                ],
-            ) {
-                Some(true) if self.last_background.is_empty() => {
+            heading(ui, p, 15.0, lang.t("Hazır posterler", "Built-in posters"));
+            self.preset_gallery(ui);
+            ui.add_space(8.0);
+            let custom = self.config.poster.background_path().is_some();
+            let solid = self.config.poster.background.trim().is_empty();
+            ui.horizontal_wrapped(|ui| {
+                let choose = if custom {
+                    lang.t("Başka dosya seç", "Choose another file")
+                } else {
+                    lang.t("Resim veya video seç", "Choose a picture or video")
+                };
+                if plain_button(ui, choose).clicked() {
                     self.open_file_picker(FilePickTarget::Background, ctx);
                 }
-                Some(true) => {
-                    self.config.poster.background = self.last_background.clone();
+                if seg_button(ui, lang.t("Düz renk", "Plain color"), solid, p).clicked() && !solid
+                {
+                    self.config.poster.select_background(String::new());
                     self.mark_preview_dirty();
                 }
-                Some(false) => {
-                    self.config.poster.background.clear();
+                if !custom
+                    && !self.last_background.is_empty()
+                    && Preset::lookup(&self.last_background).is_none()
+                    && plain_button(ui, lang.t("Son dosyayı kullan", "Use last file")).clicked()
+                {
+                    self.config
+                        .poster
+                        .select_background(self.last_background.clone());
                     self.mark_preview_dirty();
                 }
-                None => {}
+            });
+            if custom {
+                file_name(ui, p, &self.config.poster.background);
             }
-            ui.add_space(4.0);
-            if has_picture {
-                ui.horizontal_wrapped(|ui| {
-                    if plain_button(ui, lang.t("Başka resim seç", "Choose another picture"))
-                        .clicked()
-                    {
-                        self.open_file_picker(FilePickTarget::Background, ctx);
-                    }
-                    file_name(ui, p, &self.config.poster.background);
-                });
+            if self.config.poster.is_video() {
+                ui.add_space(8.0);
+                self.video_controls(ui);
+            }
+            let scalable = custom
+                || self
+                    .config
+                    .poster
+                    .preset()
+                    .is_some_and(|p| !p.animated() && p != Preset::Oled);
+            if scalable {
                 if let Some(fit) = choice(
                     ui,
                     p,
                     self.config.poster.fit,
                     &[
                         (FitMode::Zoom, lang.t("Ekranı doldur", "Fill the screen")),
-                        (
-                            FitMode::Fit,
-                            lang.t("Resmin tamamı görünsün", "Show the whole picture"),
-                        ),
+                        (FitMode::Fit, lang.t("Tümünü göster", "Show all")),
                     ],
                 ) {
                     self.config.poster.fit = fit;
                     self.mark_preview_dirty();
                 }
             }
-            if !has_picture || self.config.poster.fit != FitMode::Zoom {
+            if solid
+                || (scalable && matches!(self.config.poster.fit, FitMode::Fit | FitMode::Center))
+            {
                 self.color_choice(ui, p);
             }
         });
@@ -167,6 +183,210 @@ impl SettingsApp {
                 }
             }
         });
+    }
+
+    fn preset_gallery(&mut self, ui: &mut egui::Ui) {
+        let (p, lang) = (self.palette, self.lang);
+        if self.poster_thumbnails.is_empty() {
+            for preset in Preset::ALL {
+                if let Ok(image) = preset.still(true) {
+                    let pixels = image.into_rgba8();
+                    let size = [pixels.width() as usize, pixels.height() as usize];
+                    let picture = egui::ColorImage::from_rgba_unmultiplied(size, &pixels);
+                    let texture =
+                        ui.ctx()
+                            .load_texture(preset.id(), picture, egui::TextureOptions::LINEAR);
+                    self.poster_thumbnails.push((preset, texture));
+                }
+            }
+        }
+        let width = ui.available_width();
+        let columns = if width >= 655.0 {
+            7
+        } else if width >= 375.0 {
+            4
+        } else {
+            3
+        };
+        let tile = ((width + 8.0) / columns as f32 - 8.0).floor().min(132.0);
+        let height = (tile - 8.0) * 9.0 / 16.0;
+        let mut pick = None;
+        for group in self.poster_thumbnails.chunks(columns) {
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 8.0;
+                for (preset, thumbnail) in group {
+                    let name = preset_name(*preset, lang);
+                    let selected = self.config.poster.preset() == Some(*preset);
+                    let (rect, response) =
+                        ui.allocate_exact_size(vec2(tile, height + 30.0), Sense::click());
+                    let label = if preset.animated() {
+                        format!("{name} (video)")
+                    } else {
+                        name.into()
+                    };
+                    response.widget_info(|| {
+                        WidgetInfo::selected(WidgetType::RadioButton, true, selected, &label)
+                    });
+                    let image_rect =
+                        Rect::from_min_size(rect.min + vec2(4., 4.), vec2(tile - 8., height));
+                    let painter = ui.painter();
+                    if selected || response.hovered() {
+                        painter.rect_filled(
+                            rect,
+                            Rounding::same(7.),
+                            if selected { p.accent } else { p.surface_subtle },
+                        );
+                    }
+                    egui::Image::new(thumbnail)
+                        .rounding(4.)
+                        .paint_at(ui, image_rect);
+                    painter.rect_stroke(
+                        image_rect,
+                        Rounding::same(4.),
+                        Stroke::new(
+                            1.0_f32,
+                            if selected {
+                                p.accent_text
+                            } else {
+                                p.text_secondary
+                            },
+                        ),
+                    );
+                    if preset.animated() {
+                        let at = image_rect.left_bottom() + vec2(13., -13.);
+                        painter.circle_filled(at, 9., Color32::from_black_alpha(196));
+                        painter.add(egui::Shape::convex_polygon(
+                            vec![
+                                at + vec2(-2.5, -4.),
+                                at + vec2(4.5, 0.),
+                                at + vec2(-2.5, 4.),
+                            ],
+                            Color32::WHITE,
+                            Stroke::NONE,
+                        ));
+                    }
+                    painter.text(
+                        pos2(rect.center().x, rect.bottom() - 13.),
+                        egui::Align2::CENTER_CENTER,
+                        name,
+                        egui::FontId::proportional(13.0),
+                        if selected {
+                            p.accent_text
+                        } else {
+                            p.text_primary
+                        },
+                    );
+                    focus_ring(ui, &response, p, 7.0);
+                    if response.on_hover_text(label).clicked() && !selected {
+                        pick = Some(*preset);
+                    }
+                }
+            });
+        }
+        if let Some(preset) = pick {
+            self.config.poster.select_background(preset.id().into());
+            self.mark_preview_dirty();
+        }
+    }
+
+    fn video_notice(&self, ui: &mut egui::Ui) {
+        use crate::video::Problem;
+        let (p, lang) = (self.palette, self.lang);
+        let problem = self.daemon_status.as_ref().and_then(|s| s.video_problem);
+        let text = match problem {
+            Some(Problem::Playback) => lang.t(
+                "Video oynatılamadı. Dosyayı, ekran boyutunu ve FFmpeg kurulumunu kontrol edin.",
+                "Playback failed. Check the file, display size and FFmpeg installation.",
+            ),
+            Some(Problem::Audio) => lang.t(
+                "Ses çalınamadı. ffplay kurulumunu ve ses çıkışını kontrol edin.",
+                "No audio. Check ffplay and your audio output.",
+            ),
+            Some(Problem::StillOnly) => lang.t(
+                "Bu masaüstü yalnızca ilk kareyi gösterebilir.",
+                "This desktop can only show the first frame.",
+            ),
+            None => lang.t(
+                "Önizlemede videonun ilk karesi görünür.",
+                "The preview shows the first frame.",
+            ),
+        };
+        note(ui, p, text);
+        let (Some(source), Some(topology)) = (self.video_source, &self.topology) else {
+            return;
+        };
+        let Ok(roles) = crate::core::layout::resolve_roles(topology, &self.config) else {
+            return;
+        };
+        let target = roles
+            .poster_outputs
+            .iter()
+            .filter_map(|o| {
+                let g = o.geometry?;
+                let (w, h) = o.current_mode.as_ref().map_or((g.width, g.height), |m| {
+                    crate::core::types::effective_dimensions(m.width, m.height, o.rotation)
+                });
+                Some((u32::from(w), u32::from(h)))
+            })
+            .filter(|&(w, h)| source.width < w || source.height < h)
+            .max_by_key(|&(w, h)| u64::from(w) * u64::from(h));
+        if let Some((w, h)) = target {
+            let message = lang.t(
+                "Video ekrana ölçeklendirilebilir. Gerçek görüntü kalitesi kaynak çözünürlüğüyle sınırlıdır.",
+                "The video can be scaled to the screen. Actual image quality is limited by the source resolution.");
+            ui.label(
+                RichText::new(format!(
+                    "{} {} × {}   ·   {} {w} × {h}\n{message}",
+                    lang.t("Kaynak", "Source"),
+                    source.width,
+                    source.height,
+                    lang.t("Ekran", "Display")
+                ))
+                .size(13.)
+                .color(p.status_warn),
+            );
+        }
+    }
+
+    fn video_controls(&mut self, ui: &mut egui::Ui) {
+        let (p, lang) = (self.palette, self.lang);
+        let ended = self.daemon_status.as_ref().is_some_and(|s| s.video_ended);
+        let mut replay = false;
+        let cfg = &mut self.config.poster;
+        ui.horizontal_wrapped(|ui| {
+            let label = if ended {
+                lang.t("Yeniden oynat", "Replay")
+            } else if cfg.video_paused {
+                lang.t("Devam et", "Resume")
+            } else {
+                lang.t("Duraklat", "Pause")
+            };
+            if plain_button(ui, label).clicked() {
+                replay = ended;
+                cfg.video_paused = !ended && !cfg.video_paused;
+            }
+            ui.checkbox(&mut cfg.video_loop, lang.t("Döngü", "Loop"));
+            if cfg.preset().is_none() {
+                if self.video_source.is_some_and(|s| !s.audio) {
+                    note(ui, p, lang.t("Ses kanalı yok", "No audio track"));
+                } else {
+                    ui.checkbox(&mut cfg.video_muted, lang.t("Sessiz", "Muted"));
+                }
+            }
+            // egui wraps the slider track alone. Keep the percentage and label on
+            // the same line as the track, even after the longer Replay button.
+            if ui.available_size_before_wrap().x < ui.spacing().slider_width + 145.0 {
+                ui.end_row();
+            }
+            ui.add(
+                egui::Slider::new(&mut cfg.video_speed, 25..=200)
+                    .suffix("%")
+                    .text(lang.t("Hız", "Speed")),
+            );
+        });
+        if replay {
+            self.reload_service(ui.ctx());
+        }
     }
 
     fn color_choice(&mut self, ui: &mut egui::Ui, p: Palette) {
@@ -329,9 +549,15 @@ impl SettingsApp {
             RichText::new(lang.t("Diğer seçenekler", "More options")).size(14.0),
         )
         .show(ui, |ui| {
-            note(ui, p, lang.t("Resim dosyası", "Picture file"));
+            note(
+                ui,
+                p,
+                lang.t("Dosya veya hazır poster", "File or built-in poster"),
+            );
             let edit = text_field(&mut self.config.poster.background).desired_width(f32::INFINITY);
             if ui.add(edit).changed() {
+                self.config.poster.video_muted = true;
+                self.config.poster.video_paused = false;
                 self.mark_preview_dirty();
             }
             note(ui, p, lang.t("Logo dosyası (PNG)", "Logo file (PNG)"));
@@ -343,11 +569,7 @@ impl SettingsApp {
                 self.config.poster.logo = (!logo.trim().is_empty()).then_some(logo);
                 self.mark_preview_dirty();
             }
-            note(
-                ui,
-                p,
-                lang.t("Resmin yerleşimi", "Placement of the picture"),
-            );
+            note(ui, p, lang.t("Yerleşim", "Placement"));
             if let Some(fit) = choice(
                 ui,
                 p,
@@ -420,6 +642,18 @@ impl SettingsApp {
             LogoWidth::Percent(f64::from(self.logo_width_val))
         };
         self.mark_preview_dirty();
+    }
+}
+
+fn preset_name(preset: Preset, lang: Lang) -> &'static str {
+    match preset {
+        Preset::Tide => lang.t("Gelgit", "Tide"),
+        Preset::Cove => lang.t("Koy", "Cove"),
+        Preset::Silk => lang.t("İpek", "Silk"),
+        Preset::Atrium => lang.t("Atriyum", "Atrium"),
+        Preset::Oled => lang.t("OLED siyah", "OLED black"),
+        Preset::Aurora => lang.t("Kutup", "Aurora"),
+        Preset::Dusk => lang.t("Gün batımı", "Dusk"),
     }
 }
 

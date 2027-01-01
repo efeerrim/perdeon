@@ -3,6 +3,17 @@
 All notable changes to **Perdeon** are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.4.0-beta.1] (unreleased)
+
+- Added five stills, two procedural loops and local video with speed, pause, loop, mute and resolution feedback.
+- Added independent opt-in release checks and downloads, release notes and verification before revealing a package.
+- Kept installation manual. Package-manager installations only receive release notices.
+- Kept the curtain in place on decoder failure and stopped playback when locking, sleeping or switching to a mirror.
+- Improved recovery after unplugging a display or restarting with a changed layout. The window flags an ambiguous main display.
+- Updated the universal macOS packaging checks and corrected a Turkish time unit in the English settings.
+
+[Release notes in English and Turkish](docs/RELEASE_NOTES_0.4.0-beta.1.md)
+
 ## [0.3.0-beta.2] (2026-12-26)
 
 ### Changed

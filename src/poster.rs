@@ -15,6 +15,10 @@ use crate::config::{FitMode, HexColor, LogoPosition, PosterConfig};
 
 #[derive(Debug, Error)]
 pub enum PosterError {
+    #[error("{0}")]
+    Video(String),
+    #[error("Invalid preset image: {0}")]
+    Preset(image::ImageError),
     #[error("Arka plan görseli yüklenemedi ({path}): {source}")]
     LoadBackground {
         path: PathBuf,
@@ -43,6 +47,7 @@ pub enum PosterError {
 /// Arka plan/logo dosyalarının değişip değişmediğini tespit etmek için kullanılan hafif imza.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ArtworkSignature {
+    pub preset: Option<crate::presets::Preset>,
     pub background_path: Option<PathBuf>,
     pub background_mtime: Option<SystemTime>,
     pub background_len: Option<u64>,
@@ -58,11 +63,16 @@ pub struct ArtworkSignature {
 impl ArtworkSignature {
     pub fn capture(cfg: &PosterConfig) -> Self {
         let bg_path = cfg.background_path();
-        let (bg_mtime, bg_len) = bg_path.as_deref().map(file_stamp).unwrap_or((None, None));
+        let (bg_mtime, bg_len) = bg_path
+            .as_deref()
+            .filter(|path| !cfg.is_video() || crate::video::local_name(path))
+            .map(file_stamp)
+            .unwrap_or((None, None));
         let logo_path = cfg.logo_path();
         let (logo_mtime, logo_len) = logo_path.as_deref().map(file_stamp).unwrap_or((None, None));
 
         Self {
+            preset: cfg.preset(),
             background_path: bg_path,
             background_mtime: bg_mtime,
             background_len: bg_len,
@@ -193,21 +203,38 @@ pub struct ComposedPoster {
     pub width: u32,
     pub height: u32,
     pub signature: ArtworkSignature,
+    pub frame: Option<u64>,
     rgba: Vec<u8>,
 }
 
 impl ComposedPoster {
+    pub(crate) fn from_frame(frame: RgbaImage, signature: ArtworkSignature) -> Self {
+        static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+        Self {
+            width: frame.width(),
+            height: frame.height(),
+            signature,
+            frame: Some(NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)),
+            rgba: frame.into_raw(),
+        }
+    }
+
     pub fn from_signature_only(width: u32, height: u32, signature: ArtworkSignature) -> Self {
         Self {
             width,
             height,
             signature,
+            frame: None,
             rgba: Vec::new(),
         }
     }
 
     pub fn rgba(&self) -> &[u8] {
         &self.rgba
+    }
+
+    pub fn into_rgba(self) -> Vec<u8> {
+        self.rgba
     }
 
     /// X11 Pixmap'e aktarıldıktan sonra CPU RAM'ini geri verir (imza korunur).
@@ -231,11 +258,31 @@ pub fn compose_poster(
         });
     }
 
-    let bg_img = match cfg.background_path() {
-        Some(path) => Some(
+    if cfg.is_video() || cfg.preset() == Some(crate::presets::Preset::Oled) {
+        let mut frame = match cfg.preset() {
+            Some(crate::presets::Preset::Oled) => {
+                RgbaImage::from_pixel(target_width, target_height, Rgba([0, 0, 0, 255]))
+            }
+            Some(preset) => preset.frame(target_width, target_height, 0.0),
+            None => {
+                crate::video::preview(cfg, target_width, target_height)
+                    .map_err(PosterError::Video)?
+                    .0
+            }
+        };
+        if let Some(logo) = Logo::load(cfg, target_width, target_height)? {
+            logo.paint(&mut frame);
+        }
+        let mut poster = ComposedPoster::from_frame(frame, signature);
+        poster.frame = None;
+        return Ok(poster);
+    }
+    let bg_img = match (cfg.preset(), cfg.background_path()) {
+        (Some(preset), _) => Some(preset.still(false).map_err(PosterError::Preset)?),
+        (_, Some(path)) => Some(
             load_picture(&path).map_err(|source| PosterError::LoadBackground { path, source })?,
         ),
-        None => None,
+        (_, None) => None,
     };
 
     // Without its logo the poster is still worth showing. The signature changes when the file
@@ -279,6 +326,7 @@ pub fn compose_poster(
         width: target_width,
         height: target_height,
         signature,
+        frame: None,
         rgba: canvas.into_raw(),
     })
 }
@@ -352,10 +400,46 @@ pub fn compose_images(
         }
     }
 
-    if let Some(logo_src) = logo {
-        let logo_rgba = logo_src.to_rgba8();
+    if let Some(logo) =
+        logo.and_then(|src| Logo::scale(src.to_rgba8(), cfg, target_width, target_height))
+    {
+        logo.paint(&mut canvas);
+    }
+    canvas
+}
+
+/// Scaling a transparent logo can cost more than decoding a frame. Do it once per surface size.
+pub(crate) struct Logo {
+    picture: RgbaImage,
+    x: i64,
+    y: i64,
+}
+
+impl Logo {
+    pub(crate) fn load(
+        cfg: &PosterConfig,
+        width: u32,
+        height: u32,
+    ) -> Result<Option<Self>, PosterError> {
+        let Some(path) = cfg.logo_path() else {
+            return Ok(None);
+        };
+        let logo = load_picture(&path).map_err(|source| PosterError::LoadLogo { path, source })?;
+        Ok(Self::scale(logo.into_rgba8(), cfg, width, height))
+    }
+
+    pub(crate) fn paint(&self, frame: &mut RgbaImage) {
+        imageops::overlay(frame, &self.picture, self.x, self.y);
+    }
+
+    fn scale(
+        logo_rgba: RgbaImage,
+        cfg: &PosterConfig,
+        target_width: u32,
+        target_height: u32,
+    ) -> Option<Self> {
         let (lw, lh) = logo_rgba.dimensions();
-        if lw > 0 && lh > 0 {
+        if lw > 0 && lh > 0 && target_width > 0 && target_height > 0 {
             let desired_w = cfg.logo_width.resolve(target_width).clamp(1, target_width);
             let mut scaled_w = desired_w;
             let mut scaled_h =
@@ -381,11 +465,14 @@ pub fn compose_images(
                 scaled_h,
                 cfg.logo_position,
             );
-            imageops::overlay(&mut canvas, &resized_logo, lx, ly);
+            return Some(Self {
+                picture: resized_logo,
+                x: lx,
+                y: ly,
+            });
         }
+        None
     }
-
-    canvas
 }
 
 /// Logo yerleşim koordinatını hesaplar; kenar/köşe konumlarında %5 estetik boşluk bırakır.

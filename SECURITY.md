@@ -14,6 +14,8 @@ Perdeon is a local desktop display management and curtain utility. Please review
 - **Not a kernel/cryptographic sandbox:** On Linux X11, any client connected to the same X server can inspect or raise windows; `protection_mode = "strict"` reduces accidental leaks (stray windows, dialogs, transition flashes) but is not a security boundary against malicious local code.
 - **No network exposure by default:** Local IPC uses user-private Unix domain sockets (`0600` on Linux/macOS) or local-only Windows Named Pipes (`reject_remote_clients`), and `perdeon mcp` runs strictly over `stdin`/`stdout` with zero network listeners and zero arbitrary shell/filesystem execution tools.
 - **Multi-user safety:** Process triggers filter by the current user/session by default (`match_current_user_only = true`) so another local user cannot trigger mirroring on your displays.
+- The optional updater contacts GitHub Releases after a manual request or opt-in. It verifies checksums and leaves installation to the user. Personal videos use external FFmpeg processes.
+- A daemon crash can uncover a poster display or leave mirroring active. See [failure boundaries](docs/PRIVACY_AND_SECURITY.md#5-video-and-failure-boundaries).
 - **Normal user privileges:** Perdeon requires zero root/Administrator elevation, zero kernel drivers, and zero SIP disabling.
 
 ## Reporting a Vulnerability

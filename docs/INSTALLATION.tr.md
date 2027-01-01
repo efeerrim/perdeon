@@ -31,7 +31,7 @@ kullanın. Dosyanın değişmeden geldiğinden emin olmak isterseniz [sağlama t
 
 Perdeon bundan sonra Başlat menüsündedir.
 
-- **Güncelleme:** Yeni sürümün kurulum dosyasını açın. Çalışan Perdeon'u kapatır, bütün ayarları korur.
+- **Güncelleme:** Ekranın açılması güvenli olduğunda Perdeon’dan çıkıp yeni sürümün kurulum dosyasını açın. Ayarlarınız korunur.
 - **Kaldırma:** *Ayarlar*, *Uygulamalar*, *Yüklü uygulamalar*, Perdeon, *Kaldır*. Ayarlar ve posterler `%APPDATA%\Perdeon` klasöründe kalır. Onları da istemiyorsanız klasörü silin.
 - **Kurmadan kullanma:** `Perdeon-0.3.0-beta.2-windows-x64-portable.zip` dosyasını istediğiniz yere çıkarın ve `perdeonw.exe` dosyasını açın.
 
@@ -74,6 +74,19 @@ Sonra Perdeon'u uygulama menüsünden açın. Ekranlarınızı bulur ve bilmesi 
 - macOS: `shasum -a 256 Perdeon-0.3.0-beta.2-macos-universal.dmg`
 - Linux: `sha256sum -c SHA256SUMS.txt --ignore-missing`
 
-Perdeon güncelleme aramaz ve kendiliğinden bir şey kurmaz.
+## Video ve güncellemeler
+
+0.4.0-beta.1’de yedi hazır poster ek araç gerektirmez. Kendi MP4, M4V, MOV, WebM veya MKV dosyanız için güvenilir
+bir kaynaktan güncel FFmpeg kullanın. Uygulamanın PATH’inde `ffmpeg` ve `ffprobe`, ses için ayrıca `ffplay` bulunmalı.
+macOS’ta `/opt/homebrew/bin` ve `/usr/local/bin` de aranır. Ortam değişirse uygun olduğunda Perdeon’u yeniden başlatın.
+Biçim ve donanım hızlandırma desteği FFmpeg sürümüne ve sürücüye bağlıdır. GNOME Wayland sabit bir kare gösterir.
+Küçük bir videoyu ekrana büyütmek kaynakta eksik olan ayrıntıları geri getirmez.
+
+İlk açılıştaki iki seçenek bağımsızdır ve varsayılan olarak kapalıdır. İkisini de Ayarlar’dan değiştirebilirsiniz.
+Otomatik kontrol yaklaşık günde bir kez çalışır. Yalnız otomatik indirmeyi açarsanız *Güncellemeleri kontrol et*
+düğmesi indirmeyi başlatabilir. Perdeon sistemdeki `curl` ile GitHub Releases’a bağlanır. İndirilen dosyayı çalıştırmaz.
+Dosya hazır olduğunda Ayarlar’daki *İndirilen dosyayı göster* düğmesini kullanın. Paylaşım bittikten sonra uygun zamanda
+Perdeon’dan çıkıp kurulumu başlatın. Paket yöneticisiyle kurduysanız yine onu kullanın. Bu sayfadaki yayımlanmış
+indirme örnekleri önceki sürüme aittir.
 
 Terminalden kurulum ve paketleri kendiniz derleme bölümleri [İngilizce rehberde](INSTALLATION.md#from-a-terminal).

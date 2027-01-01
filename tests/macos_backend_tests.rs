@@ -189,7 +189,7 @@ pub mod macos {
         pub rect: NativeRect,
         pub strict_above: bool,
         pub background_rgba: [u8; 4],
-        pub png_bytes: Option<Vec<u8>>,
+        pub rgba: Option<std::sync::Arc<Vec<u8>>>,
     }
 
     pub struct PointerOrder {

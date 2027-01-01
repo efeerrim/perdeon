@@ -36,16 +36,28 @@ else
 fi
 
 # 2. Spec, PKGBUILD, Inno Setup, Info.plist, and Homebrew version & license notice checks
-python3 - "$CARGO_VER" <<'PY'
+source packaging/lib/release-env.sh
+[[ "$(perdeon_macos_build_number 0.4.0-beta.1)" == 400.1.1 ]]
+[[ "$(perdeon_macos_build_number 0.4.0-rc.2)" == 400.2.2 ]]
+[[ "$(perdeon_macos_build_number 0.4.0)" == 400.3.0 ]]
+[[ "$(perdeon_macos_build_number 0.4.1-beta.1)" == 401.1.1 ]]
+python3 - "$CARGO_VER" "$(perdeon_macos_build_number "$CARGO_VER")" <<'PY'
 import pathlib, re, sys, plistlib
 
-ver = sys.argv[1]
-rpm_ver = ver.replace("-", "~", 1)
+# The build and its metadata advance first. Recipes/download links stay on real assets
+# until packaging/update-manifests.py receives the new release checksums.
+build = sys.argv[1]
+rpm_ver = build.replace("-", "~", 1)
+ver = re.search(r'^  version "([0-9]+\.[0-9]+\.[0-9]+(?:-[\w.]+)?)"$',
+                pathlib.Path("Casks/perdeon.rb").read_text(), re.M).group(1)
+if ver != build:
+    assert "-" in build, "A final build must point to its published assets"
+    print(f"  [INFO] Building {build}, published downloads use {ver}")
 arch_ver = ver.replace("-", "", 1)
 checks = [
     ("packaging/linux/perdeon.spec", [
         f"Version:        {rpm_ver}",
-        f"%global tag {ver}",
+        f"%global tag {build}",
         "License:        GPL-3.0-or-later",
         "%license LICENSE THIRD_PARTY_LICENSES.md",
         "%prep", "%build", "%install", "%files",
@@ -57,7 +69,8 @@ checks = [
         "THIRD_PARTY_LICENSES.md",
     ]),
     ("packaging/windows/perdeon.iss", [
-        f'#define MyAppVersion "{ver}"',
+        f'#define MyAppVersion "{build}"',
+        "CloseApplications=no", "RestartApplications=no", "PerdeonManaged",
         "perdeon.exe",
         "perdeonw.exe",
         "LICENSE",
@@ -109,6 +122,9 @@ for pl in ["packaging/macos/Info.plist", "packaging/macos/io.perdeon.agent.plist
 
 # The app icon that Info.plist names, up to 1024 pixels
 info = plistlib.loads(pathlib.Path("packaging/macos/Info.plist").read_bytes())
+assert info["CFBundleShortVersionString"] == build.split("-")[0]
+assert re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", info["CFBundleVersion"])
+assert info["CFBundleVersion"] == sys.argv[2]
 icon = pathlib.Path("packaging/macos", info["CFBundleIconFile"] + ".icns")
 data = icon.read_bytes()
 assert data[:4] == b"icns" and b"ic10" in data, f"{icon} is not a complete icon"

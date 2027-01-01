@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run a command inside the Debian 11 (GLIBC 2.31) build container with the repository mounted.
 #
-#   packaging/linux/run-in-glibc231.sh packaging/linux/build-release.sh 0.3.0-beta.2 amd64
+#   packaging/linux/run-in-glibc231.sh packaging/linux/build-release.sh 0.4.0-beta.1 amd64
 #   packaging/linux/run-in-glibc231.sh packaging/rc/build-kit-unix.sh linux-x86_64
 #
 # The command runs as the calling user, so build output is never root-owned. Cargo's home stays in a

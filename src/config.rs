@@ -424,6 +424,15 @@ pub enum ProtectionMode {
 pub struct PosterConfig {
     #[serde(default)]
     pub background: String,
+    /// Playback rate as an integer percentage. A poster always starts silent unless explicitly set.
+    #[serde(default = "normal_speed")]
+    pub video_speed: u16,
+    #[serde(default = "default_true")]
+    pub video_loop: bool,
+    #[serde(default)]
+    pub video_paused: bool,
+    #[serde(default = "default_true")]
+    pub video_muted: bool,
     #[serde(default)]
     pub logo: Option<String>,
     #[serde(default = "default_logo_width")]
@@ -444,10 +453,18 @@ pub struct PosterConfig {
     pub evacuate_windows: Option<bool>,
 }
 
+fn normal_speed() -> u16 {
+    100
+}
+
 impl Default for PosterConfig {
     fn default() -> Self {
         Self {
             background: String::new(),
+            video_speed: normal_speed(),
+            video_loop: true,
+            video_paused: false,
+            video_muted: true,
             logo: None,
             logo_width: default_logo_width(),
             logo_position: LogoPosition::Center,
@@ -461,9 +478,28 @@ impl Default for PosterConfig {
 }
 
 impl PosterConfig {
+    pub fn preset(&self) -> Option<crate::presets::Preset> {
+        crate::presets::Preset::lookup(self.background.trim())
+    }
+
+    pub fn is_video(&self) -> bool {
+        self.preset().map_or_else(
+            || crate::video::is_video_path(Path::new(self.background.trim())),
+            |p| p.animated(),
+        )
+    }
+
+    pub fn select_background(&mut self, background: String) {
+        if self.background != background {
+            self.video_paused = false;
+            self.video_muted = true;
+            self.background = background;
+        }
+    }
+
     pub fn background_path(&self) -> Option<PathBuf> {
         let trimmed = self.background.trim();
-        if trimmed.is_empty() {
+        if trimmed.is_empty() || self.preset().is_some() {
             None
         } else {
             Some(expand_tilde(trimmed))
@@ -1353,7 +1389,7 @@ impl Config {
         };
         let mut next = self.clone();
         if let Some(bg) = &profile.background {
-            next.poster.background = bg.clone();
+            next.poster.select_background(bg.clone());
         }
         if profile.clear_logo == Some(true) {
             next.poster.logo = None;
@@ -1407,6 +1443,29 @@ impl Config {
     pub fn validate_schema(&self) -> Result<(), ConfigError> {
         // Every config that is loaded, previewed or saved passes here first.
         MESSAGE_LANGUAGE.store(self.ui.language as u8, Ordering::Relaxed);
+        if self.poster.is_video()
+            && self
+                .poster
+                .background_path()
+                .is_some_and(|p| !crate::video::local_name(&p))
+        {
+            return Err(ConfigError::Validation(localized!(
+                "Video için bilgisayarınızdaki bir dosyayı seçin.",
+                "Choose a local file for the video."
+            )));
+        }
+        if !(25..=200).contains(&self.poster.video_speed) {
+            return Err(ConfigError::Validation(localized!(
+                "Video hızı %25 ile %200 arasında olmalı.",
+                "Video speed must be between 25% and 200%."
+            )));
+        }
+        if self.poster.background.trim().starts_with("perdeon:") && self.poster.preset().is_none() {
+            return Err(ConfigError::Validation(localized!(
+                "Bu hazır poster bulunamadı.",
+                "Unknown built-in poster."
+            )));
+        }
         if self.schema_version == 0 || self.schema_version > CURRENT_CONFIG_SCHEMA_VERSION {
             return Err(ConfigError::Validation(localized!(
                 "Desteklenmeyen schema_version: {} (beklenen: 1..={CURRENT_CONFIG_SCHEMA_VERSION})",
@@ -2349,6 +2408,18 @@ fn render_preserving_comments(
         let poster = &cfg.poster;
         let tbl = ensure_table(&mut doc, "poster");
         set_preserving_inline(tbl, "background", poster.background.as_str());
+        if poster.video_speed != normal_speed() || tbl.contains_key("video_speed") {
+            set_preserving_inline(tbl, "video_speed", i64::from(poster.video_speed));
+        }
+        for (key, value, default) in [
+            ("video_loop", poster.video_loop, true),
+            ("video_muted", poster.video_muted, true),
+            ("video_paused", poster.video_paused, false),
+        ] {
+            if value != default || tbl.contains_key(key) {
+                set_preserving_inline(tbl, key, value);
+            }
+        }
         match &poster.logo {
             Some(logo) => set_preserving_inline(tbl, "logo", logo.as_str()),
             None => remove_keeping_comments(tbl, "logo"),

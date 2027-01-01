@@ -5,6 +5,8 @@ Platform:
 - Windows.Desktop
 MinimumOSVersion: 10.0.14393.0
 InstallerType: inno
+InstallerSwitches:
+  Custom: /PerdeonManaged=1
 Scope: user
 UpgradeBehavior: install
 ReleaseDate: 2026-12-26

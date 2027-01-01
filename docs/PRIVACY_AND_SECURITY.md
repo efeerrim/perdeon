@@ -6,7 +6,7 @@ Perdeon is designed to prevent accidental display exposure on secondary monitors
 
 Perdeon defines two explicit curtain protection modes (`[poster].protection_mode`):
 
-### `standard` (Default — Wallpaper & Icon Curtain)
+### `standard` (legacy configuration default)
 - **Intent:** Replace a secondary monitor's visual appearance cleanly (welcome signage, reception poster, studio backdrop) without modifying the desktop wallpaper or fighting normal windows that the user deliberately places on that monitor.
 - **Linux X11 (`ewmh-below`):** Uses `_NET_WM_STATE_BELOW`, `_NET_WM_STATE_SKIP_TASKBAR`, `_NET_WM_STATE_SKIP_PAGER`, `_NET_WM_STATE_STICKY`, `WM_HINTS.input = 0`, and `_MOTIF_WM_HINTS` borderless flags. Sits strictly above desktop wallpaper/icons and strictly below normal windows and panels.
 - **Limitations:** Normal application windows, dialogs, notifications, keyboard shortcuts (e.g. `Super+Shift+Right`), or apps remembering prior secondary-screen coordinates can appear on top of the poster.
@@ -37,7 +37,40 @@ Perdeon defines two explicit curtain protection modes (`[poster].protection_mode
 
 ## 4. Local-Only Control & MCP Security
 
-- Perdeon operates 100% offline with zero cloud dependencies, accounts, or telemetry.
+- Display control, the gallery and playback work offline. Perdeon has no accounts or telemetry.
 - Local IPC (Unix domain socket with `0600` user-only permissions on Linux/macOS, user-scoped Named Pipe on Windows, and user session D-Bus on Linux) accepts connections only from the current user session.
 - The optional MCP server (`perdeon mcp`) uses `stdio` transport by default, binds to no network interface, exposes **only** typed Perdeon control operations through the shared Control API, and provides **no** arbitrary shell execution or unrestricted filesystem read/write tools.
 - Agents using CLI or MCP are subject to the same validation, dry-run, diff, atomic backup, and rollback safeguards as human users.
+
+## 5. Video and failure boundaries
+
+The decoder reads a local regular file and sends raw frames to the existing poster surface. Use trusted media
+and up-to-date tools on an absolute PATH. Perdeon chooses the container explicitly, permits only the file protocol
+and disables external QuickTime references. Do not select files on network mounts if your media must stay offline.
+Playback starts muted on source changes. The single audio sink receives a bounded lead over the video clock.
+Children used for media and releases are excluded from process triggers. External programs with those names
+can still trigger a configured rule.
+
+The daemon keeps an opaque curtain when a decoder fails. It stops playback on mirror, sleep and lock transitions.
+A killed daemon loses its windows immediately and can leave the desktop visible. If it dies during sharing, the
+display server may keep mirroring until recovery. After a crash and a change of desk, a connector name alone
+cannot identify a monitor. Check the main display before sharing, especially when Perdeon flags an ambiguous
+choice. Use the operating system lock or disconnect the audience display when exposure would be unsafe.
+
+## 6. Optional release checks
+
+Desktop builds contact the [GitHub Releases API](https://docs.github.com/en/rest/releases/releases) for
+`efeerrim/perdeon` when you check manually or enable automatic checks. Downloads use GitHub and its HTTPS
+release asset hosts. The service receives normal connection data such as the IP address, user agent and requested
+asset. Requests contain no poster, settings file, screen capture, process list or account token from Perdeon.
+Consent is local to the user state directory and independent of imported configuration and MCP patches.
+
+The client limits transfer time and size, restricts redirects, requires exact repository, tag and asset URLs,
+and compares the SHA-256 and length of the checksum list and package with the API. It also checks the package
+against the list and rechecks it before revealing the download folder. A successful result trusts GitHub,
+the system TLS trust store, the repository and the local user account. The two hashes have the same publisher.
+If the publisher or account is compromised, these checks cannot prove independent authorship.
+
+The checker never runs installers, terminates the daemon or restarts Perdeon. The display can become visible
+when the user quits to install. Finish sharing first. The OS may still display notifications from other programs.
+See [packaging](PACKAGING.md) for additional provenance checks.

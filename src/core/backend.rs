@@ -68,6 +68,11 @@ pub trait DisplayBackend {
         Ok(())
     }
 
+    /// File-based desktop extensions may only accept a still image.
+    fn supports_video_frames(&self) -> bool {
+        true
+    }
+
     fn close_all_poster_windows(&mut self);
 
     fn enable_pointer_jail(&mut self, primary: Rect, screen: (u16, u16)) -> Result<()>;

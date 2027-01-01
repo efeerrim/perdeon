@@ -1,7 +1,7 @@
 # Build a portable, self-contained Perdeon Windows x64 archive with SHA-256 verification.
-# Usage: pwsh -File packaging/windows/build-portable.ps1 [-Version 0.3.0-beta.2]
+# Usage: pwsh -File packaging/windows/build-portable.ps1 [-Version 0.4.0-beta.1]
 param(
-    [string]$Version = "0.3.0-beta.2"
+    [string]$Version = "0.4.0-beta.1"
 )
 
 $ErrorActionPreference = "Stop"

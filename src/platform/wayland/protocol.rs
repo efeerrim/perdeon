@@ -10,9 +10,10 @@
 //!   unlinked files in `$XDG_RUNTIME_DIR` (`tmpfs`) passed via `AsFd` (no raw `mmap` needed).
 
 use std::collections::HashMap;
-use std::fs::OpenOptions;
+use std::fs::{File, OpenOptions};
 use std::io::{Seek, SeekFrom, Write};
 use std::os::fd::AsFd;
+use std::os::unix::fs::{FileExt, OpenOptionsExt};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
@@ -940,15 +941,29 @@ pub fn select_layer_for_protection(protection: ProtectionMode, window_mode: Wind
     }
 }
 
+struct ShmFrame {
+    buffer: wl_buffer::WlBuffer,
+    pool: wl_shm_pool::WlShmPool,
+    file: File,
+    size: (u32, u32),
+}
+
+impl Drop for ShmFrame {
+    fn drop(&mut self) {
+        self.buffer.destroy();
+        self.pool.destroy();
+    }
+}
+
 struct ActiveLayerSurface {
     output_name: String,
     surface: wl_surface::WlSurface,
     layer_surface: ZwlrLayerSurfaceV1,
-    buffer: Option<wl_buffer::WlBuffer>,
-    pool: Option<wl_shm_pool::WlShmPool>,
+    buffer: Option<ShmFrame>,
+    spare: Option<ShmFrame>,
     /// Whether the compositor has handed `buffer` back already. Many do so right after the commit.
     released: bool,
-    retired: Vec<(wl_buffer::WlBuffer, wl_shm_pool::WlShmPool)>,
+    retired: Vec<ShmFrame>,
     configured_width: u32,
     configured_height: u32,
     configured: bool,
@@ -964,7 +979,13 @@ struct Painted {
     height: u32,
     background: [u8; 4],
     /// Signature and size of the composition, `None` for the plain background colour.
-    artwork: Option<(ArtworkSignature, u32, u32)>,
+    artwork: Option<(ArtworkSignature, u32, u32, Option<u64>)>,
+}
+
+impl Painted {
+    fn animated(&self) -> bool {
+        matches!(&self.artwork, Some((_, _, _, Some(_))))
+    }
 }
 
 impl ActiveLayerSurface {
@@ -975,10 +996,6 @@ impl ActiveLayerSurface {
 
     fn destroy(self) {
         self.layer_surface.destroy();
-        for (buffer, pool) in self.buffer.into_iter().zip(self.pool).chain(self.retired) {
-            buffer.destroy();
-            pool.destroy();
-        }
         self.surface.destroy();
     }
 }
@@ -1091,17 +1108,21 @@ impl Dispatch<wl_buffer::WlBuffer, ()> for LayerShellState {
         if matches!(event, wl_buffer::Event::Release) {
             let released_id = proxy.id();
             for entry in state.surfaces.values_mut() {
-                if entry.buffer.as_ref().is_some_and(|b| b.id() == released_id) {
+                if entry
+                    .buffer
+                    .as_ref()
+                    .is_some_and(|b| b.buffer.id() == released_id)
+                {
                     entry.released = true;
                 }
-                let mut i = 0;
-                while i < entry.retired.len() {
-                    if entry.retired[i].0.id() == released_id {
-                        let (buf, pool) = entry.retired.swap_remove(i);
-                        buf.destroy();
-                        pool.destroy();
-                    } else {
-                        i += 1;
+                if let Some(i) = entry
+                    .retired
+                    .iter()
+                    .position(|b| b.buffer.id() == released_id)
+                {
+                    let frame = entry.retired.swap_remove(i);
+                    if entry.painted.as_ref().is_some_and(Painted::animated) {
+                        entry.spare = Some(frame);
                     }
                 }
             }
@@ -1307,12 +1328,6 @@ impl LayerShellManager {
             .as_ref()
             .ok_or_else(|| anyhow!("wl_compositor unavailable"))?
             .clone();
-        let shm = self
-            .state
-            .shm
-            .as_ref()
-            .ok_or_else(|| anyhow!("wl_shm unavailable"))?
-            .clone();
         let layer_shell = self
             .state
             .layer_shell
@@ -1355,7 +1370,7 @@ impl LayerShellManager {
                         surface,
                         layer_surface,
                         buffer: None,
-                        pool: None,
+                        spare: None,
                         released: false,
                         retired: Vec::new(),
                         configured_width: u32::from(rect.width),
@@ -1379,6 +1394,35 @@ impl LayerShellManager {
             std::thread::sleep(Duration::from_millis(10));
         }
 
+        self.paint_buffers(targets, poster_cfg, composed_by_dim, &current_sig)
+    }
+
+    /// Video can only repaint a configured curtain. It cannot create, retarget, raise
+    /// or remove surfaces while the layout controller is processing a topology change.
+    pub fn present_frame(
+        &mut self,
+        targets: &[(String, Rect)],
+        cfg: &PosterConfig,
+        cache: &HashMap<(u16, u16), ComposedPoster>,
+        signature: &ArtworkSignature,
+    ) -> Result<()> {
+        self.read_events()?;
+        self.paint_buffers(targets, cfg, cache, signature)
+    }
+
+    fn paint_buffers(
+        &mut self,
+        targets: &[(String, Rect)],
+        poster_cfg: &PosterConfig,
+        composed_by_dim: &HashMap<(u16, u16), ComposedPoster>,
+        current_sig: &ArtworkSignature,
+    ) -> Result<()> {
+        let qh = self.queue.handle();
+        let shm = self
+            .state
+            .shm
+            .as_ref()
+            .ok_or_else(|| anyhow!("wl_shm unavailable"))?;
         for (out_name, rect) in targets {
             let output_scale = self
                 .state
@@ -1400,12 +1444,12 @@ impl LayerShellManager {
             let logical_h = entry.configured_height.max(1);
             let composed = composed_by_dim
                 .get(&(rect.width, rect.height))
-                .filter(|c| c.signature == current_sig && !c.rgba().is_empty());
+                .filter(|c| &c.signature == current_sig && !c.rgba().is_empty());
             let wanted = Painted {
                 width: logical_w,
                 height: logical_h,
                 background: poster_cfg.background_color.rgba(),
-                artwork: composed.map(|c| (c.signature.clone(), c.width, c.height)),
+                artwork: composed.map(|c| (c.signature.clone(), c.width, c.height, c.frame)),
             };
             if let Some(painted) = &entry.painted {
                 // While new artwork is still being composed the old one stays, as long as it covers
@@ -1477,30 +1521,35 @@ impl LayerShellManager {
                 )
             };
 
-            let (pool, buffer) = create_shm_buffer(&shm, &qh, buf_w, buf_h, &argb_bytes)?;
+            // Only reuse a buffer once the compositor has explicitly released it.
+            let frame = if let Some(frame) = entry.spare.take().filter(|b| b.size == (buf_w, buf_h))
+            {
+                frame.file.write_all_at(&argb_bytes, 0)?;
+                frame
+            } else {
+                create_shm_buffer(shm, &qh, buf_w, buf_h, &argb_bytes)?
+            };
             entry.surface.set_buffer_scale(buf_scale);
-            entry.surface.attach(Some(&buffer), 0, 0);
+            entry.surface.attach(Some(&frame.buffer), 0, 0);
             entry
                 .surface
                 .damage_buffer(0, 0, buf_w as i32, buf_h as i32);
             entry.surface.commit();
 
             // Retire old buffer ONLY after committing the replacement, freeing on wl_buffer.release.
-            let old_buf = entry.buffer.replace(buffer);
-            let old_pool = entry.pool.replace(pool);
+            let old_buf = entry.buffer.replace(frame);
             let released = std::mem::take(&mut entry.released);
-            if let (Some(ob), Some(op)) = (old_buf, old_pool) {
+            if let Some(old) = old_buf {
                 if released {
-                    ob.destroy(); // no second release will come
-                    op.destroy();
+                    if wanted.animated() {
+                        entry.spare = Some(old);
+                    }
                 } else {
-                    entry.retired.push((ob, op));
+                    entry.retired.push(old);
                 }
                 // Cap retired queue defensively if a compositor never emits Release.
                 if entry.retired.len() > 2 {
-                    let (b, p) = entry.retired.remove(0);
-                    b.destroy();
-                    p.destroy();
+                    entry.retired.remove(0);
                 }
             }
             let has_artwork = wanted.artwork.is_some();
@@ -1572,7 +1621,7 @@ fn create_shm_buffer(
     width: u32,
     height: u32,
     argb_bytes: &[u8],
-) -> Result<(wl_shm_pool::WlShmPool, wl_buffer::WlBuffer)> {
+) -> Result<ShmFrame> {
     let dir = std::env::var_os("XDG_RUNTIME_DIR")
         .map(PathBuf::from)
         .unwrap_or_else(std::env::temp_dir);
@@ -1583,6 +1632,7 @@ fn create_shm_buffer(
         .read(true)
         .write(true)
         .create_new(true)
+        .mode(0o600)
         .open(&path)
         .with_context(|| {
             format!(
@@ -1591,7 +1641,7 @@ fn create_shm_buffer(
             )
         })?;
     // Immediately unlink while keeping the open fd so zero files remain on crash.
-    let _ = std::fs::remove_file(&path);
+    std::fs::remove_file(&path)?;
 
     file.write_all(argb_bytes)?;
     file.flush()?;
@@ -1609,5 +1659,10 @@ fn create_shm_buffer(
         qh,
         (),
     );
-    Ok((pool, buffer))
+    Ok(ShmFrame {
+        pool,
+        buffer,
+        file,
+        size: (width, height),
+    })
 }

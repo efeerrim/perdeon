@@ -4,7 +4,7 @@
 # glibc container (such as ubuntu:20.04 or manylinux_2_28).
 set -euo pipefail
 
-VERSION="${1:-0.3.0-beta.2}"
+VERSION="${1:-0.4.0-beta.1}"
 ARCH="${2:-x86_64}"
 BIN_PATH="${3:-target/release/perdeon}"
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"

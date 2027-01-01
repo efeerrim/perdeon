@@ -31,8 +31,40 @@ The package site is a folder of signed files at `https://efeerrim.github.io/perd
 No package touches them. Installing never writes a configuration, updating replaces only the program, and removing leaves the
 settings folder alone, also with `apt purge`. The one exception is asked for by name: `brew uninstall --zap`.
 
-Removing Perdeon ends the running service. An update leaves a running service alone on Linux, so it uses the new version from the
-next session on; the Windows installer and Homebrew end it before they replace the program.
+Removing Perdeon ends the running service. An update leaves a running service alone on Linux. It uses the new
+version from the next session. The 0.4 Windows installer asks you to quit first. Finish sharing before using
+Homebrew or another package manager that may stop an application during an upgrade.
+
+## Release checks and channel ownership
+
+Public manifests keep pointing at the last published assets until matching checksums exist. The source and packaging
+scripts can target an unreleased beta. Run the manifest updater only for the corresponding published files.
+System Linux prefixes, sandbox markers, the Homebrew cask receipt, WinGet and silent Inno installs are treated
+as managed. The checker only fetches release information for them. A custom installation outside those
+locations can resemble a portable copy. Even for a portable copy Perdeon cannot replace or execute the program.
+Direct downloads select the Linux x86_64 tarball, universal DMG or Windows x64 setup or portable ZIP.
+
+Keep the asset names and the combined `SHA256SUMS.txt` stable. The workflow produces build attestations.
+For workflow-built files, verify the expected repository and workflow with the
+[GitHub CLI](https://cli.github.com/manual/gh_attestation_verify) before distributing them.
+
+```bash
+gh attestation verify "$ASSET" --repo efeerrim/perdeon --signer-workflow efeerrim/perdeon/.github/workflows/release.yml
+```
+
+This is a release check for maintainers. The in-app client uses HTTPS and the API and manifest hashes.
+Consider enabling [immutable releases](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases)
+before publishing. No repository setting is changed by the checker.
+
+For macOS, keep [CFBundleVersion](https://developer.apple.com/documentation/bundleresources/information-property-list/cfbundleversion)
+numeric. The internal build for `0.4.0-beta.1` is `400.1.1`. Its three parts order the release
+(`major × 10000 + minor × 100 + patch`), the stage (1 beta, 2 rc, 3 final) and the iteration.
+The user-facing short version is `0.4.0`.
+Set `PERDEON_DMG_LAYOUT=plain` to create a disk image using the installed Apple tools without
+the optional styled layout. Supply a Developer ID Application identity in `CODESIGN_IDENTITY` and an existing
+Keychain profile in `NOTARY_PROFILE` to sign, submit, staple and validate the DMG. An ad hoc build is suitable
+for local testing. Follow [Apple's notarization guide](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)
+and verify the [Homebrew cask](https://docs.brew.sh/Cask-Cookbook) on both architectures before distribution.
 
 ## Decisions
 
