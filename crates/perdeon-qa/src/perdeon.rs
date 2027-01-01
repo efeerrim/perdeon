@@ -119,6 +119,8 @@ impl Perdeon {
     fn command(&self, bus: Bus) -> Command {
         let mut cmd = Command::new(&self.bin);
         cmd.current_dir(self.dir())
+            // The destructive QA harness already has a separate rescue supervisor.
+            .env("PERDEON_EXTERNAL_SUPERVISOR", "1")
             .env("PERDEON_STATE_DIR", self.dir().join("state"))
             .env("PERDEON_IPC_ENDPOINT", &self.endpoint);
         if bus == Bus::None {

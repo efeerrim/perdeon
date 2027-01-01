@@ -6,20 +6,23 @@
 
 - Paketlerde Microsoft veya Apple imzası yok. Windows ve macOS ilk açılıştan önce uyarır. Ne yapacağınız
   [Kurulum](INSTALLATION.tr.md) sayfasında yazıyor.
-- Güncelleme kontrolü için sistemde curl gerekir. Doğrudan indirmelerde GitHub dosya özetleri ve SHA256SUMS.txt
-  gerekir. Kurulumu siz başlatırsınız. Paket yöneticisiyle kurduysanız yine onu kullanın.
-- İki hareketli hazır poster ek araç gerektirmez. Kendi videonuz için FFmpeg ve ffprobe, ses için ayrıca ffplay
-  gerekir. Hızlandırma kullanılan kodeklere ve sürücüye bağlıdır. Çıkış kareleri 4K ile sınırlıdır.
-- Servis zorla kapatıldığında masaüstü hemen görünebilir. Çökme sonrası aynı bağlantıya başka ekran takıldıysa
-  ve sistem ana ekranı belirtmediyse Perdeon dış ekranı örtmeyi tercih eder. Paylaşmadan önce ana ekranı
-  kontrol edin veya açıkça seçin.
+- Güncelleme kontrolü için sistemde curl gerekir. Doğrudan indirmelerde GitHub dosya özetleri ve geliştirici
+  imzalı liste gerekir. Kurulumu siz başlatırsınız. Paket yöneticisiyle kurduysanız yine onu kullanın.
+- Oynatma araçlarını paket içerir veya paket yöneticisi kurar. Kodek desteği dağıtıma göre değişir.
+  Kare bütçesi 4096 × 2160 pikseldir. Donanım hızlandırması platforma ve sürücüye bağlıdır.
+- Servis çökerse bağımsız gözcü manuel poster moduna dönmeyi dener. Sıkı korumada X11 posterinin
+  altında ayrı bir siyah pencere durur. GNOME 1.4 köprüsü ikinci ekranı en fazla iki saniye siyah tutar.
+  Diğer sistemlerde kurtarma sırasında masaüstü görünebilir. Süreç grubunun veya görüntü sunucusunun
+  kapanması korumayı kaldırabilir. İçerik hassassa işletim sistemini kilitleyin veya ekranı ayırın.
+- Linux, beklenmedik kapanmadan sonra konumu değişen ekranı EDID ile tanıyabilir. Seri numarası eksik,
+  belirsiz veya tekrarlıysa doğru ekranı belirleyemeyebilir. Paylaşmadan önce ana ekranı doğrulayın.
 - Ekran okuyucular pencereyi henüz görmüyor. Klavye her yerde çalışır.
 - Ekran paylaşılırken Perdeon çökerse ekranlar, Perdeon yeniden başlayana kadar aynı görüntüde kalabilir.
 
 ## Linux Wayland
 
 - İmleç poster ekranından uzak tutulamaz. Wayland buna izin vermez.
-- GNOME posteri yalnızca birlikte gelen eklentiyle gösterir. Hareketli posterler sabit bir kare olarak görünür.
+- GNOME’da hareketli posterler için Perdeon Curtain Bridge 1.4 gerekir. Eski sürümler ilk kareyi gösterir.
 - KDE Plasma ekranı yalnızca `kscreen-doctor` aynalama yapabiliyorsa paylaşır (6.8.4 yapabilir, 6.3.6 yapamaz).
 - Sway ve benzeri masaüstleri posteri gösterir ama ekranı paylaşamaz. Hyprland ikisini de yapar.
 - Wayland üzerindeki Cinnamon ikisini de yapamaz. X11 oturumunu kullanın.
@@ -27,7 +30,7 @@
 ## Windows
 
 - Paylaşım yalnızca bağlı bütün ekranlarla birlikte çalışır. Biri kapalıysa veya poster ekranı değilse reddedilir.
-- Windows, çöken Perdeon'u yeniden başlatmaz. `Windows + P`, ardından *Genişlet* aynalamayı elle bitirir.
+- Gözcü ekran düzenini geri getiremezse `Windows + P` tuşlarına basıp *Genişlet* seçeneğiyle aynalamayı bitirin.
 - Paylaşım bitmeden kapatılan bir TV yeniden açılınca Windows aynalamayı geri getirebilir.
 
 ## macOS

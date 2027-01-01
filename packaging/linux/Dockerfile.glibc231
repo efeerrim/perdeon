@@ -23,6 +23,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     curl \
     dpkg-dev \
+    libasound2-dev \
+    libpulse-dev \
+    nasm \
+    xz-utils \
     pkg-config \
     python3 \
     && rm -rf /var/lib/apt/lists/*

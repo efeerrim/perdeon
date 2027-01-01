@@ -316,6 +316,7 @@ mod linux {
             start_ipc_server(opts.ipc_endpoint, cmd_tx.clone(), event_tx.clone()).await?;
 
         let (art_tx, mut art_rx) = mpsc::channel::<Result<ComposedPoster, String>>(16);
+        controller.start_watchdog();
         if let Err(err) = controller.startup(&mut scanner, Instant::now()) {
             warn!(error = %err, "Wayland başlangıç düzeni uyarısı (döngüde yeniden denenecek)");
         }
@@ -777,6 +778,7 @@ mod linux {
 
         let (art_tx, mut art_rx) = mpsc::channel::<Result<ComposedPoster, String>>(16);
 
+        controller.start_watchdog();
         if let Err(err) = controller.startup(&mut scanner, Instant::now()) {
             warn!(error = %err, "Başlangıç ekran düzeni uygulanırken uyarı (döngüde yeniden denenecek)");
         }
@@ -1541,6 +1543,7 @@ mod generic {
             start_ipc_server(opts.ipc_endpoint, cmd_tx.clone(), event_tx.clone()).await?;
 
         let (art_tx, mut art_rx) = mpsc::channel::<Result<ComposedPoster, String>>(16);
+        controller.start_watchdog();
         if let Err(err) = controller.startup(&mut scanner, Instant::now()) {
             warn!(error = %err, "Initial display layout setup warning");
         }

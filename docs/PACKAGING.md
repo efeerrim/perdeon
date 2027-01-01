@@ -52,7 +52,7 @@ For workflow-built files, verify the expected repository and workflow with the
 gh attestation verify "$ASSET" --repo efeerrim/perdeon --signer-workflow efeerrim/perdeon/.github/workflows/release.yml
 ```
 
-This is a release check for maintainers. The in-app client uses HTTPS and the API and manifest hashes.
+Attestations are a release check for maintainers. The client also requires the independent signature below.
 Consider enabling [immutable releases](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases)
 before publishing. No repository setting is changed by the checker.
 
@@ -65,6 +65,56 @@ the optional styled layout. Supply a Developer ID Application identity in `CODES
 Keychain profile in `NOTARY_PROFILE` to sign, submit, staple and validate the DMG. An ad hoc build is suitable
 for local testing. Follow [Apple's notarization guide](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)
 and verify the [Homebrew cask](https://docs.brew.sh/Cask-Cookbook) on both architectures before distribution.
+
+An unpaid local build can be ad hoc signed for the owner's own Mac. For evaluation, verify the reviewed
+source or signed hashes using a key authenticated through another channel. Keep quarantine and
+[Gatekeeper](https://support.apple.com/en-us/102445) enabled. A private tap or a Minisign signature cannot
+confer Apple trust. For public distribution, the team needs active Apple Developer Program membership
+(including an approved [fee waiver](https://developer.apple.com/help/account/membership/fee-waivers) if eligible),
+a [Developer ID Application](https://developer.apple.com/help/account/certificates/create-developer-id-certificates/)
+certificate with its private key in the signing Mac's Keychain, and a local
+[notarytool profile](https://developer.apple.com/documentation/technotes/tn3147-migrating-to-the-latest-notarization-tool)
+using an Apple Account, team ID and app-specific password or an authorized App Store Connect API key.
+Keep credentials on the signing machine. Verify the signed helpers, app and stapled DMG on a clean Mac.
+
+## Developer signature
+
+The trusted input is the one-line base64 [Minisign](https://jedisct1.github.io/minisign/) public key.
+Set `PERDEON_UPDATE_PUBLIC_KEY` **before** building all clients, including the repository variable of
+that name for manual workflow builds. Changing the environment of an installed app cannot rotate its key.
+An unconfigured build can display release information but will reject downloads. Authenticate the first
+key out of band. Rotate by distributing a reviewed new build via a trusted channel.
+
+Keep the encrypted secret key offline outside the source checkout, assets and CI. After validating build
+provenance and final platform signatures, create a flat list of final assets with GNU sha256sum. On the
+signing machine run the following from the reviewed checkout. Replace the paths with local paths.
+
+```bash
+export PERDEON_UPDATE_PUBLIC_KEY="$(tail -n1 /trusted/perdeon.pub)"
+packaging/sign-updates.sh 0.4.0-beta.1 /reviewed/assets /offline/perdeon.key
+cd /reviewed/assets
+minisign -Vm SHA256SUMS.txt -P "$PERDEON_UPDATE_PUBLIC_KEY"
+sha256sum --strict -c SHA256SUMS.txt
+```
+
+Check the authenticated comment for the intended version, for example `perdeon v0.4.0-beta.1`,
+and check that the exact file name is listed. Ship `SHA256SUMS.txt` and `SHA256SUMS.txt.minisig`
+together. The app verifies the signature, version, name, size and digest before accepting a package.
+Changing any package, even to add a platform signature, requires a fresh manifest and signature.
+
+## Video tools
+
+The DEB, RPM and AUR recipes resolve FFmpeg through the distribution. Check that the target repository
+provides ffmpeg, ffprobe and ffplay and the required codecs. Both Linux tarballs and AppImages,
+Windows Setup and ZIP, and macOS bundles ship these as separate executables. Perdeon never fetches
+codecs at runtime. The Windows builder uses MSYS2 UCRT64.
+The macOS builder creates two slices per helper and signs the helpers before the bundle.
+
+`packaging/media/build.sh` checks the pinned upstream archives for [FFmpeg](https://ffmpeg.org/legal.html)
+and [SDL2](https://www.libsdl.org/license.php). The restricted build disables networking, GPL, version 3
+and nonfree components. Include the notices and licenses with the binaries and distribute the matching
+`media-source.tar.gz` from the Linux build alongside every release, with both upstream sources and the build
+script. Check distribution rights for the intended codecs and jurisdictions before publishing.
 
 ## Decisions
 
@@ -87,10 +137,11 @@ There is no portal for changing the screen layout. If one appears, this is worth
 
 1. Build the packages from one commit ([commands](INSTALLATION.md#building-the-packages)). Sign the `.rpm`: set `PERDEON_GPG_HOME`
    for `packaging/repo/run.sh`. The key is not on GitHub.
-2. Write `SHA256SUMS.txt` for all of them, then run `packaging/update-manifests.py VERSION SHA256SUMS.txt` and
+2. Write `SHA256SUMS.txt` for all final assets including `media-source.tar.gz`, [sign it](#developer-signature),
+   then run `packaging/update-manifests.py VERSION SHA256SUMS.txt` and
    `scripts/verify-packaging.sh`. Commit the result.
 3. Run `scripts/privacy-scan.sh` on the source and `scripts/audit-bundle.py` on every package except the source archive.
-4. Publish the release with the same files. A file that changes afterwards breaks every checksum from step 2.
+4. After release approval, publish those exact files, the checksum list and its detached signature.
 5. Build the package site with `packaging/repo/build-repo.sh` and commit it to the `packages` branch, which GitHub Pages serves.
 6. Copy `packaging/winget/*.yaml` to `manifests/p/Perdeon/Perdeon/VERSION/` in a fork of `microsoft/winget-pkgs`, check with
    `winget validate` on Windows and open a pull request. An old WinGet warns about the schema line. With a local manifest Windows asks

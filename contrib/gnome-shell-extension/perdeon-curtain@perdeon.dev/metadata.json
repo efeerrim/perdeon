@@ -4,5 +4,5 @@
   "description": "Optional session D-Bus bridge (tr.perdeon.GnomeCurtain) allowing Perdeon to render non-focusing secondary display poster curtains on GNOME Wayland without bypassing GNOME's security model.",
   "shell-version": ["45", "46", "47", "48", "49", "50", "51"],
   "url": "https://github.com/efeerrim/perdeon",
-  "version": 4
+  "version": 5
 }

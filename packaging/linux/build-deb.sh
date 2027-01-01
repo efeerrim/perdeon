@@ -65,8 +65,8 @@ Section: utils
 Priority: optional
 Architecture: ${ARCH}
 Installed-Size: ${INSTALLED_KB}
-Depends: libc6 (>= ${MIN_GLIBC}), libgcc-s1
-Suggests: curl, ffmpeg
+Depends: libc6 (>= ${MIN_GLIBC}), libgcc-s1, ffmpeg
+Suggests: curl
 Recommends: libegl1, libgl1, libwayland-client0, libwayland-egl1, libx11-6, libx11-xcb1, libxcursor1, libxi6, libxkbcommon0, libxkbcommon-x11-0
 Maintainer: Perdeon Contributors <noreply@github.com>
 Homepage: https://github.com/efeerrim/perdeon

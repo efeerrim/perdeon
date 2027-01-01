@@ -9,6 +9,7 @@
 //!   reports `JailBackendKind::Unsupported` honestly.
 
 pub mod compositors;
+mod motion;
 pub mod protocol;
 
 use std::collections::{BTreeMap, HashMap};
@@ -526,6 +527,10 @@ pub fn check_layout(
 }
 
 impl DisplayBackend for WaylandBackend {
+    fn monitor_identity(&self, name: &str) -> Option<String> {
+        crate::platform::monitor::identity(name)
+    }
+
     fn query_topology(&mut self) -> Result<ScreenTopology> {
         // Keeps the list of visible curtains current, also while nothing is being painted.
         if let Some(mgr) = &mut self.layer_shell {
@@ -757,6 +762,10 @@ impl DisplayBackend for WaylandBackend {
 
     fn supports_video_frames(&self) -> bool {
         self.layer_shell.is_some()
+            || self
+                .gnome_curtain
+                .as_ref()
+                .is_some_and(|ext| ext.streaming())
     }
 
     fn apply_composed_poster(&mut self, composed: ComposedPoster) -> Result<()> {
@@ -780,6 +789,8 @@ impl DisplayBackend for WaylandBackend {
                         &self.composed_cache,
                         &signature,
                     )?;
+                } else if let Some(ext) = &mut self.gnome_curtain {
+                    ext.present(composed)?;
                 }
             }
             return Ok(());

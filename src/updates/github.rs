@@ -1,4 +1,4 @@
-//! GitHub is the trust anchor. No URLs, commands or local paths come from release notes.
+//! GitHub provides metadata. Only the developer's build-time public key authorizes a package.
 use std::io::{BufReader, Read, Seek, SeekFrom};
 use std::path::Path;
 use std::process::Stdio;
@@ -14,6 +14,9 @@ const REPO: &str = "https://github.com/efeerrim/perdeon/releases";
 const FEED: &str = "https://api.github.com/repos/efeerrim/perdeon/releases";
 const FEED_LIMIT: u64 = 4 * 1024 * 1024;
 const MANIFEST: &str = "SHA256SUMS.txt";
+const SIGNATURE: &str = "SHA256SUMS.txt.minisig";
+const MAX_MANIFEST: u64 = 128 * 1024;
+const MAX_SIGNATURE: u64 = 4096;
 const MAX_PACKAGE: u64 = 256 * 1024 * 1024;
 
 #[derive(Deserialize)]
@@ -55,6 +58,7 @@ impl Asset {
         Ok(Package {
             digest: digest.to_ascii_lowercase(),
             size: self.size,
+            proof: None,
         })
     }
 }
@@ -176,7 +180,40 @@ pub(super) const GITHUB: Client = Client(fetch);
 
 pub(super) struct Candidate {
     pub release: Release,
-    package: Result<(Package, Package)>,
+    package: Result<(Package, Package, Package)>,
+}
+
+impl Package {
+    pub(super) fn authenticate(
+        &self,
+        public_key: Option<&str>,
+        v: &Version,
+        name: &str,
+    ) -> Result<()> {
+        use minisign_verify::{PublicKey, Signature};
+        let proof = self.proof.as_ref().ok_or(Failure::Verification)?;
+        if proof.sums.len() > MAX_MANIFEST as usize
+            || proof.signature.len() > MAX_SIGNATURE as usize
+        {
+            return Err(Failure::Verification);
+        }
+        let key = PublicKey::from_base64(public_key.ok_or(Failure::Verification)?)
+            .map_err(|_| Failure::Verification)?;
+        let signature = Signature::decode(&proof.signature).map_err(|_| Failure::Verification)?;
+        key.verify(proof.sums.as_bytes(), &signature, false)
+            .map_err(|_| Failure::Verification)?;
+        if signature.trusted_comment() != format!("perdeon v{v}") {
+            return Err(Failure::Verification);
+        }
+        let mut lines = proof.sums.lines().filter_map(|line| {
+            let (digest, path) = line.split_once(char::is_whitespace)?;
+            (path.trim_start().trim_start_matches('*') == name).then_some(digest)
+        });
+        if lines.next() != Some(self.digest.as_str()) || lines.next().is_some() {
+            return Err(Failure::Verification);
+        }
+        Ok(())
+    }
 }
 
 impl Client {
@@ -214,7 +251,13 @@ impl Client {
         let package = channel
             .filename(&v)
             .ok_or(Failure::Unavailable)
-            .and_then(|name| Ok((asset(&name, MAX_PACKAGE)?, asset(MANIFEST, 128 * 1024)?)));
+            .and_then(|name| {
+                Ok((
+                    asset(&name, MAX_PACKAGE)?,
+                    asset(MANIFEST, MAX_MANIFEST)?,
+                    asset(SIGNATURE, MAX_SIGNATURE).map_err(|_| Failure::Verification)?,
+                ))
+            });
         // Render as inert, bounded plain text. Remove bidi overrides and controls.
         let notes = entry
             .body
@@ -243,8 +286,13 @@ impl Client {
         name: &str,
         v: &Version,
         requested: bool,
+        public_key: Option<&str>,
     ) -> Result<Package> {
-        let (package, manifest) = candidate.package.as_ref().map_err(|e| *e)?;
+        let (package, manifest, detached) = candidate.package.as_ref().map_err(|e| *e)?;
+        let mut package = package.clone();
+        if public_key.is_none() {
+            return Err(Failure::Verification);
+        }
         let checked = |filename, expected: &Package| {
             let mut tmp = tempfile::Builder::new()
                 .prefix(".perdeon-")
@@ -257,25 +305,22 @@ impl Client {
         let mut manifest_file = checked(MANIFEST, manifest)?;
         let mut sums = String::new();
         manifest_file.read_to_string(&mut sums)?;
-        let mut lines = sums.lines().filter_map(|line| {
-            let (digest, path) = line.split_once(char::is_whitespace)?;
-            (path.trim_start().trim_start_matches('*') == name).then_some(digest)
-        });
-        if lines.next() != Some(package.digest.as_str()) || lines.next().is_some() {
-            return Err(Failure::Verification);
-        }
+        let mut signature = String::new();
+        checked(SIGNATURE, detached)?.read_to_string(&mut signature)?;
+        package.proof = Some(super::SignedManifest { sums, signature });
+        package.authenticate(public_key, v, name)?;
         let path = dir.join(name);
-        if verify(&path, package).is_err() {
+        if verify(&path, &package).is_err() {
             if !requested {
                 return Err(Failure::Verification);
             }
-            let tmp = checked(name, package)?;
+            let tmp = checked(name, &package)?;
             #[cfg(any(target_os = "macos", target_os = "windows"))]
             mark_origin(tmp.path())?;
             tmp.as_file().sync_all()?;
             tmp.persist(&path).map_err(|_| Failure::Storage)?;
         }
-        Ok(package.clone())
+        Ok(package)
     }
 }
 

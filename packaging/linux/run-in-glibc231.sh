@@ -52,6 +52,7 @@ exec "$ENGINE" run --rm --name "${IMAGE_TAG%%:*}-$$" "${USER_ARGS[@]}" \
     -e HOME=/tmp \
     -e CARGO_HOME=/cargo-home \
     -e CARGO_TARGET_DIR=/target \
+    -e PERDEON_UPDATE_PUBLIC_KEY \
     ${JOB_ARGS[@]+"${JOB_ARGS[@]}"} \
     -e "PERDEON_GIT_COMMIT=$GIT_COMMIT" \
     -e "PERDEON_GIT_DIRTY=$GIT_DIRTY" \

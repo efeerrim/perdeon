@@ -33,7 +33,9 @@ Recommends:     libXcursor
 Recommends:     libXi
 Recommends:     libxkbcommon-x11
 Suggests:       curl
-Suggests:       ffmpeg
+Requires:       /usr/bin/ffmpeg
+Requires:       /usr/bin/ffprobe
+Requires:       /usr/bin/ffplay
 
 %description
 Perdeon shows a poster on the screen that faces other people and shares your

@@ -38,7 +38,8 @@ perdeon_check_macho "$STAGE_DIR/perdeon" arm64 x86_64
 
 VOLUME_DIR="$STAGE_DIR/volume"
 mkdir "$VOLUME_DIR"
-packaging/macos/make-app.sh "$STAGE_DIR/perdeon" "$VOLUME_DIR" "$VERSION"
+packaging/media/build.sh "$STAGE_DIR/media" "${PERDEON_MEDIA_SOURCE_DIR:-}"
+packaging/macos/make-app.sh "$STAGE_DIR/perdeon" "$VOLUME_DIR" "$VERSION" "$STAGE_DIR/media"
 packaging/macos/make-dmg.sh "$VOLUME_DIR/Perdeon.app" "$DMG_PATH"
 
 if [[ -n "${CODESIGN_IDENTITY:-}" ]]; then

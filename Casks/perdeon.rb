@@ -25,9 +25,9 @@ cask "perdeon" do
       trash:     "~/Library/Application Support/Perdeon"
 
   caveats <<~EOS
-    Perdeon is not signed by Apple, so macOS refuses the first start. Open it once, then choose
-    "Open Anyway" in System Settings > Privacy & Security.
+    This build lacks Apple notarization. Keep Gatekeeper enabled and verify the source
+    before opening Perdeon. See https://github.com/efeerrim/perdeon/blob/main/docs/INSTALLATION.md#macos
 
-    An update ends Perdeon. Open it again afterwards.
+    Finish sharing and quit Perdeon before updating. Open it again afterwards.
   EOS
 end

@@ -26,5 +26,6 @@ pub mod triggers;
 #[cfg(feature = "gui")]
 mod updates;
 pub mod video;
+mod watchdog;
 #[cfg(target_os = "linux")]
 pub mod x11;

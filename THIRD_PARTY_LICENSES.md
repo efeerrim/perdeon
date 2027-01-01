@@ -2,7 +2,7 @@
 
 Perdeon itself is under **GPL-3.0-or-later** (see [`LICENSE`](LICENSE)). The parts listed here belong to other authors and stay under their own licenses.
 
-This notice covers all **443** direct and transitive Rust crate dependencies resolved by `cargo metadata --format-version 1 --all-features --locked` across Linux, Windows, and macOS (including optional `gui`, `tray`, `notify`, and `wayland` features), as well as all embedded default fonts bundled in GUI builds via `epaint_default_fonts`.
+This notice covers all **444** direct and transitive Rust crate dependencies resolved by `cargo metadata --format-version 1 --all-features --locked` across Linux, Windows, and macOS (including optional `gui`, `tray`, `notify`, and `wayland` features), as well as all embedded default fonts bundled in GUI builds via `epaint_default_fonts`.
 
 ## 1. Embedded Fonts (GUI Builds via `epaint_default_fonts`)
 
@@ -256,7 +256,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-## 2. Rust Crate Dependencies (443 crates)
+## 2. Rust Crate Dependencies (444 crates)
 
 | Crate | Version | SPDX License | Repository / Homepage |
 |---|---|---|---|
@@ -440,6 +440,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 | `memmap2` | `0.9.12` | `MIT OR Apache-2.0` | https://github.com/RazrFalcon/memmap2-rs |
 | `memoffset` | `0.9.1` | `MIT` | https://github.com/Gilnaa/memoffset |
 | `metal` | `0.29.0` | `MIT OR Apache-2.0` | https://github.com/gfx-rs/metal-rs |
+| `minisign-verify` | `0.3.2` | `MIT` | https://github.com/jedisct1/rust-minisign-verify |
 | `miniz_oxide` | `0.8.9` | `MIT OR Zlib OR Apache-2.0` | https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide |
 | `miniz_oxide` | `0.9.1` | `MIT OR Zlib OR Apache-2.0` | https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide |
 | `mio` | `1.2.6` | `MIT` | https://github.com/tokio-rs/mio |
@@ -864,6 +865,8 @@ memoffset 0.9.1
     Copyright (c) 2017 Gilad Naaman
 metal 0.29.0
     Copyright (c) 2010 The Rust Project Developers
+minisign-verify 0.3.2
+    Copyright (c) 2019-2026 Frank Denis
 miniz_oxide 0.8.9, miniz_oxide 0.9.1
     Copyright 2013-2014 RAD Game Tools and Valve Software
     Copyright 2010-2014 Rich Geldreich and Tenacious Software LLC

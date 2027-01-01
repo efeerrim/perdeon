@@ -18,9 +18,9 @@ komutları ile WinGet'in durumu [README](../README.tr.md#paket-yöneticisiyle-ku
 
 ## İlk Açılıştan Önce
 
-Bu paketleri Microsoft ve Apple imzalamadı, çünkü sertifikalar ücretli. Bu yüzden Windows ve macOS bir kez uyarır.
-Uyarı, yapımcının onlar için tanınmadığını söyler. Bir sorun bulduklarını söylemez. Yalnızca yukarıdaki indirme sayfasını
-kullanın. Dosyanın değişmeden geldiğinden emin olmak isterseniz [sağlama toplamını karşılaştırın](#indirilen-dosyayı-doğrulamak).
+Yayımlanmış beta paketlerinde işletim sisteminin doğruladığı bir yayıncı imzası yok. Yalnız projenin bağlantılarını
+kullanın ve dosya özetini karşılaştırın. 0.4.0-beta.1 için [imzalı listeyi](PACKAGING.md#developer-signature)
+ayrı bir kanaldan edindiğiniz açık anahtarla doğrulayın. Dosya özeti tek başına yayıncının kimliğini kanıtlamaz.
 
 ## Windows
 
@@ -38,9 +38,11 @@ Perdeon bundan sonra Başlat menüsündedir.
 ## macOS
 
 1. `Perdeon-0.3.0-beta.2-macos-universal.dmg` dosyasını açın ve **Perdeon**'u **Applications** (Uygulamalar) klasörüne sürükleyin.
-2. *Uygulamalar* klasöründen Perdeon'u açın. macOS ilk seferde izin vermez. İletiyi *Bitti* ile kapatın.
-3. *Sistem Ayarları*, *Gizlilik ve Güvenlik* sayfasını açın, *Güvenlik* bölümüne inin ve Perdeon'un yanındaki **Yine de Aç** düğmesine tıklayın.
-4. Perdeon açılır ve ekranlarınızı bulur.
+2. Kaynağı ve dosyayı doğrulayın. Yerel derlemelerde ve bağımsız imzasını kontrol ettiğiniz betalarda bile macOS
+   uyarı gösterebilir. [Apple’ın açıklamasını](https://support.apple.com/tr-tr/102445) okuyun. Kaynak belirsizse
+   veya macOS zararlı ya da hasarlı bir dosya bildirirse durun.
+3. Yalnızca güvendiğiniz, doğrulanmış bir kopya için ilk denemeden sonra *Gizlilik ve Güvenlik* bölümünde
+   **Yine de Aç** seçeneği çıkabilir. Gatekeeper’ı açık bırakın. Yönetilen Mac’ler bu istisnaya izin vermeyebilir.
 
 Perdeon başlangıçta hiçbir izin istemez. İzin gerektiren bir işlevi açtığınızda pencere bunu söyler:
 
@@ -76,15 +78,18 @@ Sonra Perdeon'u uygulama menüsünden açın. Ekranlarınızı bulur ve bilmesi 
 
 ## Video ve güncellemeler
 
-0.4.0-beta.1’de yedi hazır poster ek araç gerektirmez. Kendi MP4, M4V, MOV, WebM veya MKV dosyanız için güvenilir
-bir kaynaktan güncel FFmpeg kullanın. Uygulamanın PATH’inde `ffmpeg` ve `ffprobe`, ses için ayrıca `ffplay` bulunmalı.
-macOS’ta `/opt/homebrew/bin` ve `/usr/local/bin` de aranır. Ortam değişirse uygun olduğunda Perdeon’u yeniden başlatın.
-Biçim ve donanım hızlandırma desteği FFmpeg sürümüne ve sürücüye bağlıdır. GNOME Wayland sabit bir kare gösterir.
-Küçük bir videoyu ekrana büyütmek kaynakta eksik olan ayrıntıları geri getirmez.
+0.4.0-beta.1’de kendi MP4, M4V, MOV, WebM veya MKV dosyanızı seçebilirsiniz. Windows ve macOS paketleri ile
+taşınabilir Linux arşivi oynatma araçlarını içerir. Taşınabilir sürümü taşırken tüm klasörü birlikte taşıyın.
+Debian, Fedora ve Arch’ta paket yöneticisi bağımlılıkları kurar. Kodek desteği ve hızlandırma pakete ve sürücüye
+bağlıdır. Videoyu büyütmek kaynakta eksik olan ayrıntıları geri getirmez.
+
+GNOME Wayland’da Ayarlar’dan Perdeon Curtain Bridge 1.4’ü etkinleştirin. GNOME eski kopyayı yüklemişse
+uygun olduğunda oturumu kapatıp açın. Eski eklentiler ilk kareyi gösterir.
 
 İlk açılıştaki iki seçenek bağımsızdır ve varsayılan olarak kapalıdır. İkisini de Ayarlar’dan değiştirebilirsiniz.
 Otomatik kontrol yaklaşık günde bir kez çalışır. Yalnız otomatik indirmeyi açarsanız *Güncellemeleri kontrol et*
-düğmesi indirmeyi başlatabilir. Perdeon sistemdeki `curl` ile GitHub Releases’a bağlanır. İndirilen dosyayı çalıştırmaz.
+düğmesi indirmeyi başlatabilir. Perdeon sistemdeki `curl` ile GitHub Releases’a bağlanır. Doğrudan indirmelerde
+geliştirici imzasını ve dosya özetini doğrular. İndirdiği dosyayı çalıştırmaz.
 Dosya hazır olduğunda Ayarlar’daki *İndirilen dosyayı göster* düğmesini kullanın. Paylaşım bittikten sonra uygun zamanda
 Perdeon’dan çıkıp kurulumu başlatın. Paket yöneticisiyle kurduysanız yine onu kullanın. Bu sayfadaki yayımlanmış
 indirme örnekleri önceki sürüme aittir.

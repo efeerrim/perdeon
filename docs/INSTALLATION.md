@@ -18,9 +18,9 @@ DNF and the AUR recipe, and the state of WinGet, are in the [README](../README.m
 
 ## Before the First Start
 
-Microsoft and Apple have not signed these packages, because the certificates cost money. So Windows and macOS warn once.
-The warning means that the maker is unknown to them. It does not say that they found anything. Download only from the
-releases page above. If you want to be sure that the file arrived unchanged, [compare its checksum](#checking-a-download).
+The public beta lacks a verified platform publisher signature. Get it only from the linked project and
+[compare the checksum](#checking-a-download). For 0.4.0-beta.1, verify the [signed checksum list](PACKAGING.md#developer-signature)
+against the public key obtained separately. A checksum alone cannot establish the publisher’s identity.
 
 ## Windows
 
@@ -38,9 +38,11 @@ Perdeon is in the Start menu afterwards.
 ## macOS
 
 1. Open `Perdeon-0.3.0-beta.2-macos-universal.dmg` and drag **Perdeon** onto **Applications**.
-2. Open Perdeon from *Applications*. macOS refuses the first time. Close the message with *Done*.
-3. Open *System Settings*, *Privacy & Security*, scroll down to *Security* and choose **Open Anyway** next to Perdeon.
-4. Perdeon opens and finds your screens.
+2. Verify the source and the download before opening the app. A local build or an independently verified
+   beta can still trigger a macOS warning. Read [Apple’s guidance](https://support.apple.com/en-us/102445).
+   If you cannot establish the origin or macOS reports malware or a damaged file, stop.
+3. For a trusted, verified copy only, macOS may offer **Open Anyway** in *Privacy & Security* after the first attempt.
+   Leave Gatekeeper enabled. A managed Mac may disallow this exception.
 
 Perdeon asks for no permission in the beginning. Two functions need one, and the window says so when you switch them on:
 
@@ -76,15 +78,18 @@ Then open Perdeon from the application menu. It finds your screens and asks what
 
 ## Video and updates in 0.4.0-beta.1
 
-The seven built-in posters work immediately. For your own local MP4, M4V, MOV, WebM or MKV, use an up-to-date,
-trusted FFmpeg distribution. Put `ffmpeg` and `ffprobe` on the application's PATH. Playback with sound also
-requires `ffplay`. macOS also checks `/opt/homebrew/bin` and `/usr/local/bin`. Restart Perdeon when safe after
-changing the environment. The available codecs and hardware acceleration depend on your FFmpeg build and driver.
-GNOME on Wayland uses a still preview. Scaling a small video cannot recover missing detail.
+Perdeon plays your local MP4, M4V, MOV, WebM or MKV files. Windows and macOS packages and the portable
+Linux archive include the video tools. Keep the whole folder when moving a portable copy. On Debian, Fedora
+and Arch, install through the package manager so it resolves dependencies. Codec support and acceleration
+depend on the package and driver. Enlarging a video cannot recover missing detail.
+
+On GNOME Wayland, enable the bundled Curtain Bridge 1.4 in Settings. If GNOME has already loaded an older
+copy, sign out and back in when safe. Older copies show a still frame.
 
 The two first-run choices are independent and off by default. Change either in Settings. Automatic checks run
 about once a day. With only automatic downloads enabled, clicking *Check for updates* can start a download.
-Checks require the system `curl` and use GitHub Releases. Perdeon never runs the downloaded file. When the
+Checks use the system `curl` and GitHub Releases. Direct downloads require a signed checksum list.
+Perdeon verifies the developer signature and the package. It never runs the downloaded file. When the
 download is ready, use *Show downloaded file* in Settings. Finish sharing, then quit and install when it is safe.
 For managed installations, update with the package manager. Examples of published downloads on this page refer
 to the previous public release.
@@ -114,9 +119,9 @@ Use current stable Rust. The locked desktop dependencies need Rust 1.89 or later
 | Source archive | `packaging/linux/build-source.sh 0.4.0-beta.1` | any system with git |
 | `.rpm` | `packaging/repo/run.sh packaging/linux/build-rpm.sh VERSION BINARY SOURCE_TARBALL` | Linux with Docker or Podman |
 | AppImage | `packaging/linux/build-appimage.sh 0.4.0-beta.1 x86_64` | Linux |
-| Windows portable archive | `pwsh -File packaging\windows\build-portable.ps1 -Version 0.4.0-beta.1` | Windows |
+| Windows portable archive | `pwsh -File packaging\windows\build-portable.ps1 -Version 0.4.0-beta.1` | Windows with MSYS2 UCRT64, GCC, make and pkgconf |
 | Windows installer | `iscc packaging\windows\perdeon.iss`, after the portable archive | Windows with Inno Setup 6.3 or later |
-| macOS disk image | `packaging/macos/build-app-dmg.sh 0.4.0-beta.1` | macOS with both Rust targets |
+| macOS disk image | `packaging/macos/build-app-dmg.sh 0.4.0-beta.1` | macOS with both Rust targets and Xcode command line tools |
 
 `cargo build --release --locked` builds the program alone; `--no-default-features` leaves out the window and the tray icon.
 With `CODESIGN_IDENTITY` and `NOTARY_PROFILE` set, the macOS script signs and notarizes.

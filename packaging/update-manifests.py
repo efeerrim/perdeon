@@ -61,12 +61,14 @@ def main() -> None:
     arch = version.replace("-", "", 1)
     replace(
         "packaging/aur/PKGBUILD",
+        (r"^(depends=\()(?:'ffmpeg' )?", "'ffmpeg' "),
         (r"^(pkgver=).*", arch),
         (r"^(_tag=).*", version),
         (r"^(sha256sums=).*", f"('{source}')"),
     )
     replace(
         "packaging/aur/.SRCINFO",
+        (r"^(\tdepends = )(?:ffmpeg\n\tdepends = )?gcc-libs$", "ffmpeg\n\tdepends = gcc-libs"),
         (r"^(\tpkgver = ).*", arch),
         (r"^(\tsource = ).*", f"{download}/perdeon-{version}-source.tar.gz"),
         (r"^(\tsha256sums = ).*", source),

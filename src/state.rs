@@ -78,6 +78,9 @@ pub struct PersistedState {
     /// A panel that joined a running session is distinct from a lid closed at startup.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub joined_panel: Option<String>,
+    /// The external display used while a laptop panel was off. Never the raw serial.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dock_monitor: Option<(String, String)>,
     /// Desktop scales by output, on desktops where the layouts above cannot carry them.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub scales: BTreeMap<String, f64>,
@@ -102,6 +105,7 @@ impl PersistedState {
             original: None,
             known_primaries: Vec::new(),
             joined_panel: None,
+            dock_monitor: None,
             scales: BTreeMap::new(),
             updated_at_epoch_s,
         }

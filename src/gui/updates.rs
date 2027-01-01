@@ -314,8 +314,8 @@ impl SettingsApp {
             return;
         }
         if r.ready() {
-            note(ui,p,l.t("İndirme doğrulandı. Paylaşımınız bittiğinde Perdeon'u kapatıp yeni sürümü kurun.",
-                "Download verified. After sharing, quit Perdeon and install the new version."));
+            note(ui,p,l.t("İmza ve dosya doğrulandı. Paylaşımınız bittiğinde Perdeon'u kapatıp yeni sürümü kurun.",
+                "Signature and file verified. After sharing, quit Perdeon and install the new version."));
             if plain_button(ui, l.t("İndirilen dosyayı göster", "Show downloaded file")).clicked()
             {
                 let store = u.store.clone();
@@ -363,8 +363,8 @@ fn failure(lang: Lang, reason: Failure) -> &'static str {
             "Couldn't write to the update folder.",
         ),
         Failure::Verification => lang.t(
-            "Dosya veya sürüm bilgisi doğrulanamadı. Kuruluma devam etmeyin.",
-            "The file or release could not be verified. Do not install it.",
+            "İmza, dosya veya sürüm bilgisi doğrulanamadı. Kuruluma devam etmeyin.",
+            "The signature, file or release could not be verified. Do not install it.",
         ),
         Failure::Busy => lang.t(
             "Güncelleme denetimi sürüyor.",

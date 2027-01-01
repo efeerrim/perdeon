@@ -46,6 +46,14 @@ impl From<std::io::Error> for Failure {
 struct Package {
     digest: String,
     size: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    proof: Option<SignedManifest>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+struct SignedManifest {
+    sums: String,
+    signature: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -167,6 +175,7 @@ impl Channel {
 
 #[derive(Clone)]
 pub struct Store {
+    public_key: Option<&'static str>,
     dir: PathBuf,
     pub channel: Channel,
     current: Version,
@@ -181,6 +190,7 @@ pub enum Action {
 impl Store {
     pub fn local() -> Self {
         Self {
+            public_key: option_env!("PERDEON_UPDATE_PUBLIC_KEY"),
             dir: crate::state::default_state_dir().join("updates"),
             channel: Channel::current(),
             current: Version::parse(env!("CARGO_PKG_VERSION"))
@@ -243,7 +253,12 @@ impl Store {
                     .filename(&v)
                     .and_then(|name| self.dir.join(name).symlink_metadata().ok());
                 match file {
-                    Some(meta) if meta.is_file() && meta.len() == package.size => {}
+                    Some(meta)
+                        if meta.is_file()
+                            && meta.len() == package.size
+                            && self.channel.filename(&v).is_some_and(|name| {
+                                package.authenticate(self.public_key, &v, &name).is_ok()
+                            }) => {}
                     Some(_) => {
                         release.ready = None;
                         state.failure = Some(Failure::Verification);
@@ -271,7 +286,9 @@ impl Store {
             .as_mut()
             .filter(|r| r.tag == release.tag && r.ready == release.ready)
             .ok_or(Failure::Unavailable)?;
-        if github::verify(&self.dir.join(name), package).is_err() {
+        if package.authenticate(self.public_key, &v, &name).is_err()
+            || github::verify(&self.dir.join(name), package).is_err()
+        {
             active.ready = None;
             current.failure = Some(Failure::Verification);
             self.write(STATUS, &current)?;
@@ -349,7 +366,14 @@ impl Store {
                     state.last_attempt = None;
                     self.write(STATUS, &state)?;
                     state.last_attempt = Some(now);
-                    let package = client.download(&self.dir, &candidate, &name, &v, requested)?;
+                    let package = client.download(
+                        &self.dir,
+                        &candidate,
+                        &name,
+                        &v,
+                        requested,
+                        self.public_key,
+                    )?;
                     if let Some(release) = state.available.as_mut() {
                         release.ready = Some(package);
                     }

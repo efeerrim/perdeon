@@ -250,6 +250,33 @@ fn a_panel_resolution_change_on_the_same_desk_keeps_the_poster_on_the_panel() {
 }
 
 #[test]
+fn a_dock_that_moved_and_a_replacement_on_its_port_are_distinct() {
+    for (after, expected) in [
+        (Some("desk"), "eDP-1"),
+        (Some("projector"), "HDMI-1"),
+        (None, "HDMI-1"),
+    ] {
+        let mut fake = x11(closed_laptop());
+        unplug(&mut fake, "DP-3");
+        fake.out("eDP-1").is_primary = false;
+        fake.monitor_ids.insert("HDMI-1".into(), "desk".into());
+        let mut d = Daemon::start(fake);
+        d.server().arrange("eDP-1", 0, (0, 0));
+        d.server().arrange("HDMI-1", 0, (1920, 0));
+        d.server().monitor_ids.clear();
+        if let Some(id) = after {
+            d.server().monitor_ids.insert("HDMI-1".into(), id.into());
+        }
+        let d = restart(d, "");
+        assert_eq!(covered(&d), [expected]);
+        assert_eq!(
+            d.ctrl.status(d.ctrl.backend().now()).review_primary,
+            expected == "HDMI-1"
+        );
+    }
+}
+
+#[test]
 fn a_projector_is_not_the_main_monitor_because_a_desk_monitor_was() {
     let mut d = docked_with_closed_lid();
     d.server().arrange("eDP-1", 0, (0, 0));

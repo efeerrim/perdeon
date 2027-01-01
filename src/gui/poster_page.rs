@@ -68,8 +68,10 @@ impl SettingsApp {
             );
         } else if let Some(err) = &self.preview_error {
             let text = if self.config.poster.is_video() {
-                lang.t("Video açılamadı. Dosyayı ve FFmpeg ile ffprobe kurulumunu kontrol edin.",
-                       "Could not open this video. Check the file and your FFmpeg and ffprobe installation.")
+                lang.t(
+                    "Video açılamadı. Dosyayı ve video biçimini kontrol edin.",
+                    "Could not open this video. Check the file and its format.",
+                )
             } else {
                 lang.t("Bu resim açılamadı. Dosya taşınmış, silinmiş veya bozuk olabilir.",
                        "This picture could not be opened. The file may have been moved, deleted or damaged.")
@@ -295,12 +297,12 @@ impl SettingsApp {
         let problem = self.daemon_status.as_ref().and_then(|s| s.video_problem);
         let text = match problem {
             Some(Problem::Playback) => lang.t(
-                "Video oynatılamadı. Dosyayı, ekran boyutunu ve FFmpeg kurulumunu kontrol edin.",
-                "Playback failed. Check the file, display size and FFmpeg installation.",
+                "Video oynatılamadı. Dosyayı ve ekran boyutunu kontrol edin.",
+                "Playback failed. Check the file and display size.",
             ),
             Some(Problem::Audio) => lang.t(
-                "Ses çalınamadı. ffplay kurulumunu ve ses çıkışını kontrol edin.",
-                "No audio. Check ffplay and your audio output.",
+                "Ses çalınamadı. Ses çıkışını ve videonun ses kanalını kontrol edin.",
+                "No audio. Check your audio output and the video’s audio track.",
             ),
             Some(Problem::StillOnly) => lang.t(
                 "Bu masaüstü yalnızca ilk kareyi gösterebilir.",

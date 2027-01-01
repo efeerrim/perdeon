@@ -446,6 +446,9 @@ pub fn run_binary_entry() {
         .filter(|a| !a.to_str().is_some_and(|s| s.starts_with("-psn_")))
         .collect();
     let cli = Cli::parse_from(filtered_args);
+    if matches!(cli.command, Some(Commands::Daemon(_))) && !crate::watchdog::enter() {
+        return;
+    }
     let is_mcp = matches!(cli.command, Some(Commands::Mcp));
     let json_errors = cli.json && !is_mcp;
 

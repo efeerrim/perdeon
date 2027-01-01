@@ -375,6 +375,10 @@ fn solid_rgba(width: u16, height: u16, rgba_px: [u8; 4]) -> Vec<u8> {
 }
 
 impl DisplayBackend for X11Backend {
+    fn monitor_identity(&self, name: &str) -> Option<String> {
+        crate::platform::monitor::identity(name)
+    }
+
     fn query_topology(&mut self) -> Result<ScreenTopology> {
         query_topology(&self.conn, self.root).map_err(Into::into)
     }
@@ -736,6 +740,16 @@ impl DisplayBackend for X11Backend {
 
     fn has_active_poster_windows(&self) -> bool {
         !self.windows.is_empty()
+    }
+
+    fn backup_windows(&self) -> Vec<(u32, Rect)> {
+        let mut windows: Vec<_> = self
+            .windows
+            .values()
+            .map(|w| (w.window_id, w.geometry))
+            .collect();
+        windows.sort_unstable_by_key(|(id, _)| *id);
+        windows
     }
 
     fn poster_window_outputs(&self) -> Vec<String> {

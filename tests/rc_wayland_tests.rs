@@ -2293,10 +2293,10 @@ fn gnome_extension_older_than_the_program_still_works_and_is_pointed_out() {
     let source =
         include_str!("../contrib/gnome-shell-extension/perdeon-curtain@perdeon.dev/extension.js");
     assert!(source.contains(&format!("EXT_VERSION = '{GNOME_CURTAIN_VERSION}'")));
-    assert!(["1.0", "1.1", "1.2", "?"]
+    assert!(["1.0", "1.1", "1.2", "1.3", "1.3.1", "?"]
         .iter()
         .all(|v| is_outdated_curtain_extension(v)));
-    assert!(!["1.3", "1.3.1", "1.10", "2.0"]
+    assert!(!["1.4", "1.4.1", "1.10", "2.0"]
         .iter()
         .any(|v| is_outdated_curtain_extension(v)));
 

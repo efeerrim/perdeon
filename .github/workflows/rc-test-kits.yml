@@ -120,6 +120,7 @@ jobs:
       - name: Build the installer from the same binaries
         shell: pwsh
         run: |
+          ./packaging/windows/build-media.ps1
           $Iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
           if (-not $Iscc) { $Iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
           & $Iscc /Qp "/DPackageLabel=$(python packaging/rc/kit.py label)" packaging\windows\perdeon.iss

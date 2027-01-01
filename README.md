@@ -129,8 +129,8 @@ Microsoft and Apple have not signed these packages, so Windows and macOS warn on
 ### macOS
 
 [Download the DMG](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-macos-universal.dmg)
-and drag Perdeon onto *Applications*. When macOS refuses to open it, choose *Open Anyway* in *System Settings*,
-*Privacy & Security*. For macOS 12 or later, Apple Silicon and Intel. **Experimental.** [Steps](docs/INSTALLATION.md#macos)
+and verify its origin before opening it. This build lacks Apple notarization. Keep Gatekeeper enabled.
+For macOS 12 or later, Apple Silicon and Intel. **Experimental.** [Steps](docs/INSTALLATION.md#macos)
 
 ### Windows
 
@@ -176,7 +176,7 @@ brew tap efeerrim/perdeon https://github.com/efeerrim/perdeon
 brew install --cask efeerrim/perdeon/perdeon
 ```
 
-macOS refuses the first start here too: choose *Open Anyway* in *System Settings*, *Privacy & Security*. If Perdeon is already
+The tap distributes the same DMG. [Check its origin](docs/INSTALLATION.md#macos) first. If Perdeon is already
 in *Applications*, move it to the Trash first. Your settings stay.
 
 ### Debian, Ubuntu, Linux Mint: APT

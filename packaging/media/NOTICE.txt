@@ -1,0 +1,13 @@
+Perdeon runs FFmpeg 9.1 as separate, replaceable command line programs.
+Copyright (c) the FFmpeg developers. LGPL version 2.1 or later.
+See FFmpeg-LGPL.txt and https://ffmpeg.org/.
+ffplay also uses SDL 2.32.10 under the zlib license. See SDL2-LICENSE.txt.
+The upstream sources are unchanged. Networking, GPL, version3 and nonfree components are disabled.
+Obtain the matching media-source.tar.gz next to this Perdeon version at
+https://github.com/efeerrim/perdeon/releases. It contains both source tarballs
+and the exact build script. Extract the archive and run bash build.sh output .
+with a C compiler, make and the platform SDK. Linux builds use pkg-config and
+ALSA and PulseAudio development files, Windows uses MSYS2 UCRT64 and pkgconf.
+macOS uses Xcode command line tools. NASM is optional for x86 acceleration.
+The tools can be rebuilt and replaced.
+Replacing signed components on macOS requires re-signing the local app.

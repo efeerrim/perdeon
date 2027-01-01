@@ -16,7 +16,7 @@ for sh_file in \
     packaging/lib/*.sh packaging/linux/*.sh packaging/aur/PKGBUILD packaging/repo/*.sh packaging/macos/*.sh \
     packaging/rc/*.sh packaging/rc/linux/*.sh packaging/rc/linux/*.sh.in \
     packaging/rc/macos/*.command packaging/rc/macos/*.command.in \
-    scripts/privacy-scan.sh; do
+    packaging/media/*.sh packaging/sign-updates.sh scripts/privacy-scan.sh; do
     bash -n "$sh_file"
     echo "  [OK] bash -n $sh_file"
 done
@@ -172,6 +172,7 @@ if [[ -x "$BIN_PATH" ]] && command -v dpkg-deb >/dev/null 2>&1; then
     export PERDEON_DIST_DIR="$WORK/dist"
     ./packaging/linux/build-deb.sh "$CARGO_VER" amd64 "$BIN_PATH"
     dpkg-deb --info "$PERDEON_DIST_DIR/perdeon_${CARGO_VER}_amd64.deb" >/dev/null
+    dpkg-deb -f "$PERDEON_DIST_DIR/perdeon_${CARGO_VER}_amd64.deb" Depends | grep -qw ffmpeg
     CONTENTS="$(dpkg-deb --contents "$PERDEON_DIST_DIR/perdeon_${CARGO_VER}_amd64.deb")"
     for required in usr/bin/perdeon usr/lib/systemd/user/perdeon.service doc/perdeon/copyright THIRD_PARTY_LICENSES.md; do
         grep -q "$required" <<<"$CONTENTS" || { echo "Missing $required in .deb!" >&2; exit 1; }
@@ -179,7 +180,16 @@ if [[ -x "$BIN_PATH" ]] && command -v dpkg-deb >/dev/null 2>&1; then
     (cd "$PERDEON_DIST_DIR" && sha256sum -c "perdeon_${CARGO_VER}_amd64.deb.sha256")
     echo "  [OK] .deb build, contents, and SHA-256 verified"
 
+    # This check only stages files. Release builds compile and run the actual helpers.
+    if [[ -z "${PERDEON_MEDIA_DIR:-}" ]]; then
+        export PERDEON_MEDIA_DIR="$WORK/media"
+        mkdir -p "$PERDEON_MEDIA_DIR"
+        touch "$PERDEON_MEDIA_DIR"/{ffmpeg,ffprobe,ffplay,NOTICE.txt,FFmpeg-LGPL.txt,SDL2-LICENSE.txt}
+    fi
     ./packaging/linux/build-appimage.sh "$CARGO_VER" x86_64 "$BIN_PATH"
+    for tool in ffmpeg ffprobe ffplay; do
+        test -x "$PERDEON_DIST_DIR/Perdeon.AppDir/usr/bin/media/$tool"
+    done
     test -x "$PERDEON_DIST_DIR/Perdeon.AppDir/AppRun"
     test -x "$PERDEON_DIST_DIR/Perdeon.AppDir/usr/bin/perdeon"
     test -f "$PERDEON_DIST_DIR/Perdeon.AppDir/usr/share/doc/perdeon/LICENSE"

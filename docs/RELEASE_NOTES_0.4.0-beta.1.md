@@ -12,9 +12,9 @@ After an unexpected shutdown, Perdeon handles more changes to display connection
 
 ## Before presenting
 
-- Built-in scenes run locally. Local video needs ffmpeg and ffprobe. Sound also needs ffplay. In GNOME Wayland the extension displays a still frame.
-- Check both displays before sharing. Closing or killing the service removes its curtain. A mirror may survive a crash until the service restarts.
-- Managed installs use their package manager. Direct downloads are checked against GitHub release metadata and the checksum list. Wait until your display can be uncovered to quit and install.
+- Packages provide video playback automatically. GNOME Wayland needs the included Curtain Bridge 1.4 for motion.
+- Check both displays before sharing. After a crash the watchdog attempts to restore the poster with automation off. Recovery can leave the desktop visible or mirroring active.
+- Direct downloads require the developer’s signature and file checksums. Install when sharing has ended. Managed copies update through their package manager.
 - This beta needs more testing on physical displays. See [known limitations](KNOWN_LIMITATIONS.md).
 
 ## Türkçe
@@ -29,7 +29,7 @@ Beklenmedik kapanmadan sonra Perdeon daha fazla ekran değişikliğini tanır. A
 
 ### Paylaşımdan önce
 
-- Hazır sahneler bilgisayarınızda çalışır. Kendi videonuz için ffmpeg ve ffprobe, ses için ayrıca ffplay gerekir. GNOME Wayland eklentisi sabit bir kare gösterir.
-- Paylaşmadan önce iki ekranı da kontrol edin. Servis kapanır veya çökerse perde kalkar. Yansıtma, servis yeniden başlayana kadar sürebilir.
-- Paket yöneticisiyle kurduysanız güncellemeyi o yönetir. Doğrudan indirmelerde Perdeon, GitHub sürüm bilgilerini ve sağlama toplamlarını kontrol eder. Ekranın açılması güvenli olduğunda Perdeon’u kapatıp güncellemeyi kurun.
+- Paketler video oynatma araçlarını otomatik sağlar. GNOME Wayland’da hareket için birlikte gelen Curtain Bridge 1.4 gerekir.
+- Paylaşmadan önce iki ekranı da kontrol edin. Servis çökerse gözcü otomatik geçişi kapatarak posteri geri getirmeyi dener. Kurtarma sırasında masaüstü görünebilir veya yansıtma sürebilir.
+- Doğrudan indirmelerde geliştirici imzası ve dosya özeti gerekir. Paylaşım bittikten sonra kurulumu başlatın. Paket yöneticisiyle kurduysanız güncellemeyi o yönetir.
 - Bu beta fiziksel ekranlarda ek test gerektiriyor. [Bilinen sınırlamaları](KNOWN_LIMITATIONS.tr.md) inceleyin.

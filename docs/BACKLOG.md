@@ -30,8 +30,9 @@ can uncover the desktop or leave a mirror running.
   after quitting.
 - **Unmarked primary after a crash.** When both the laptop panel and a formerly primary external display move
   before a restart, connector names alone cannot distinguish the same desk from a new projector.
-  Model seeds 1127340, 1241308 and 1335608 keep the external as main. The projector regression requires covering it.
-  The current fallback covers the external and prompts for review. A stable display identity could resolve some cases.
+  Linux can now use a matching docked EDID in this case. Without reliable identifiers the external
+  stays covered pending review. Identical EDIDs remain ambiguous. Native Windows and macOS identity
+  providers would need testing with real docks and projectors.
 
 ## The window
 

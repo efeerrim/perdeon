@@ -6,6 +6,13 @@ use std::io::{Seek, Write};
 use tempfile::{NamedTempFile, TempDir};
 
 const ARTIFACT: &[u8] = b"the release";
+// Public test vector only. The disposable private key was destroyed after signing.
+const PUBLIC: &str = "RWQe7jCHMfjxETPkDTl6G09cBZUDCweMlFxXbDy/s+hP0BxFYg4kkAzy";
+const SIGNATURE: &str = "untrusted comment: signature from minisign secret key
+RUQe7jCHMfjxEfhNX+gWDxMiJVWM4+elb+TuhVplP41rqUcX5D5dY9IuPo1GSj7fwsWadQo0SPaiH1dRj/Vrs6TOXahIOiaPCQE=
+trusted comment: perdeon v0.4.0-beta.10
+YFd0oPYngjHuGmtT3bzMt6KpZnmymVEPd7GtyAdmnpRUD+IUQbOvwxRERMb5blHnnx6vXfgw1dOecSg2v0n5CQ==
+";
 const NAME: &str = "perdeon-0.4.0-beta.10-linux-x86_64.tar.gz";
 const TAG: &str = "v0.4.0-beta.10";
 const BASE: &str = "https://github.com/efeerrim/perdeon/releases";
@@ -13,6 +20,7 @@ const BASE: &str = "https://github.com/efeerrim/perdeon/releases";
 fn fixture() -> (TempDir, Store) {
     let dir = tempfile::tempdir().unwrap();
     let store = Store {
+        public_key: Some(PUBLIC),
         dir: dir.path().join("updates"),
         current: Version::parse("0.4.0-beta.2").unwrap(),
         channel: Channel::Linux,
@@ -31,6 +39,9 @@ fn body(url: &str, bad_manifest: bool) -> Vec<u8> {
         digest(ARTIFACT)
     };
     let manifest = format!("{checksum}  {NAME}\n");
+    if url.ends_with("/SHA256SUMS.txt.minisig") {
+        return SIGNATURE.as_bytes().to_vec();
+    }
     if url.ends_with("/SHA256SUMS.txt") {
         return manifest.into_bytes();
     }
@@ -49,7 +60,8 @@ fn body(url: &str, bad_manifest: bool) -> Vec<u8> {
     let entry = |tag: &str, draft: bool| {
         json!({"tag_name":tag, "draft":draft, "prerelease":true,
         "html_url":format!("{BASE}/tag/{tag}"),"body":"Test\n\u{202e}notes",
-        "assets":[asset(NAME, ARTIFACT),asset("SHA256SUMS.txt",manifest.as_bytes())]})
+        "assets":[asset(NAME, ARTIFACT),asset("SHA256SUMS.txt",manifest.as_bytes()),
+        asset("SHA256SUMS.txt.minisig", SIGNATURE.as_bytes())]})
     };
     serde_json::to_vec(&json!([
         entry("v0.4.0-beta.11", true),
@@ -223,6 +235,68 @@ fn tampering_and_interrupted_transfers_never_leave_an_installable_file() {
 }
 
 #[test]
+fn signatures_bind_the_release_filename_and_version_even_after_restart() {
+    let (_dir, mut store) = fixture();
+    let status = store
+        .check(Action::Download(TAG.into()), 100, &COMPLETE)
+        .unwrap();
+    let release = status.available.as_ref().unwrap();
+    let package = release.ready.as_ref().unwrap();
+    let v = Version::parse("0.4.0-beta.10").unwrap();
+    assert!(package
+        .authenticate(Some(PUBLIC), &Version::new(1, 0, 0), NAME)
+        .is_err());
+    assert!(package.authenticate(Some(PUBLIC), &v, "other.zip").is_err());
+    for key in [
+        None,
+        Some("RWQe7jCHMfjxETPkDTl6G09cBZUDCweMlFxXbDy/s+hP0BxFYg4kkAzz"),
+    ] {
+        store.public_key = key;
+        assert_eq!(store.status().failure, Some(Failure::Verification));
+        assert!(!store.status().available.unwrap().ready());
+    }
+    store.public_key = Some(PUBLIC);
+    for remove in [false, true] {
+        let mut cached = status.clone();
+        let forged = cached.available.as_mut().unwrap().ready.as_mut().unwrap();
+        if remove {
+            forged.proof = None;
+        } else {
+            forged.proof.as_mut().unwrap().signature = SIGNATURE.replace("RUQe", "RUQf");
+        }
+        store.write(STATUS, &cached).unwrap();
+        assert_eq!(store.status().failure, Some(Failure::Verification));
+        assert_eq!(
+            store.verified_directory(cached.available.as_ref().unwrap()),
+            Err(Failure::Verification)
+        );
+    }
+}
+
+#[test]
+fn missing_anchor_or_signature_stops_before_package_transfer() {
+    let no_signature = Client(|url, file, limit| {
+        assert!(url.ends_with("/releases"));
+        let mut feed: serde_json::Value = serde_json::from_slice(&body(url, false)).unwrap();
+        feed[1]["assets"].as_array_mut().unwrap().pop();
+        serve(file, &serde_json::to_vec(&feed).unwrap(), limit)
+    });
+    let only_feed = Client(|url, file, limit| {
+        assert!(url.ends_with("/releases"));
+        serve(file, &body(url, false), limit)
+    });
+    for (key, client) in [(Some(PUBLIC), no_signature), (None, only_feed)] {
+        let (_dir, mut store) = fixture();
+        store.public_key = key;
+        let state = store
+            .check(Action::Download(TAG.into()), 1, &client)
+            .unwrap();
+        assert_eq!(state.failure, Some(Failure::Verification));
+        assert!(!store.dir.join(NAME).exists());
+    }
+}
+
+#[test]
 fn offline_failure_preserves_the_last_success_and_backs_off() {
     let (_dir, store) = fixture();
     store
@@ -276,7 +350,29 @@ fn no_downgrades_unwanted_betas_or_offsite_redirects() {
 }
 
 #[test]
-#[ignore = "uses the public GitHub Releases API and a real disposable Linux download"]
+#[ignore = "requires signed local release assets and a build-time public key"]
+fn verify_signed_release_assets() {
+    let dir = PathBuf::from(std::env::var_os("PERDEON_SIGNED_TEST_DIR").unwrap());
+    let version = Version::parse(env!("CARGO_PKG_VERSION")).unwrap();
+    let name = Channel::Linux.filename(&version).unwrap();
+    let sums = fs::read_to_string(dir.join("SHA256SUMS.txt")).unwrap();
+    let signature = fs::read_to_string(dir.join("SHA256SUMS.txt.minisig")).unwrap();
+    let path = dir.join(&name);
+    let data = fs::read(&path).unwrap();
+    let package = Package {
+        digest: digest(&data),
+        size: data.len() as u64,
+        proof: Some(SignedManifest { sums, signature }),
+    };
+    package
+        .authenticate(Store::local().public_key, &version, &name)
+        .unwrap();
+    github::verify(&path, &package).unwrap();
+    assert!(package.authenticate(Some(PUBLIC), &version, &name).is_err());
+}
+
+#[test]
+#[ignore = "uses the public GitHub Releases API, checks that the unsigned legacy release is refused"]
 fn verify_official_public_release() {
     let (_dir, mut store) = fixture();
     store.current = Version::parse("0.3.0-beta.1").unwrap();
@@ -287,9 +383,8 @@ fn verify_official_public_release() {
         })
         .unwrap();
     let state = store.run(Action::Automatic).unwrap();
-    assert_eq!(state.failure, None);
+    assert_eq!(state.failure, Some(Failure::Verification));
     let release = state.available.unwrap();
-    assert!(release.ready());
-    assert_eq!(store.verified_directory(&release).unwrap(), store.dir);
-    println!("Verified {}", release.tag);
+    assert!(!release.ready());
+    println!("Refused unsigned or untrusted {}", release.tag);
 }

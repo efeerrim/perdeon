@@ -245,6 +245,7 @@ pub struct ModeController<B: DisplayBackend> {
     jail_override_disabled: bool,
     nonblocking_artwork: bool,
     playback: crate::video::Playback,
+    watchdog: crate::watchdog::Watchdog,
     pending_artwork_jobs: Vec<PendingArtworkJob>,
     control_mode: ControlMode,
     effective_mode: EffectiveMode,
@@ -299,6 +300,7 @@ impl<B: DisplayBackend> ModeController<B> {
             jail_override_disabled: no_jail,
             nonblocking_artwork: false,
             playback: crate::video::Playback::default(),
+            watchdog: Default::default(),
             pending_artwork_jobs: Vec::new(),
             control_mode: ControlMode::Auto,
             effective_mode: EffectiveMode::Poster,
@@ -327,6 +329,14 @@ impl<B: DisplayBackend> ModeController<B> {
             resync: RetryBackoff::default(),
             backoff: RetryBackoff::default(),
             mirror_attempts: MirrorAttempts::default(),
+        }
+    }
+
+    pub(crate) fn start_watchdog(&mut self) {
+        if self.watchdog.start() {
+            // A recovery must never resume a presentation on the strength of a still-running trigger.
+            self.control_mode = ControlMode::ManualPoster;
+            warn!("Daemon stopped unexpectedly. Restoring poster mode until the user resumes automation");
         }
     }
 
@@ -578,6 +588,11 @@ impl<B: DisplayBackend> ModeController<B> {
         if snapshot.is_none() && original.is_none() {
             return;
         }
+        // A service manager may beat the watchdog to the lock. A clean shutdown
+        // clears both layouts, so a surviving one must not auto-share either.
+        if self.watchdog.active() {
+            self.control_mode = ControlMode::ManualPoster;
+        }
         self.backend.recall_scales(&saved.scales);
         let recorded = || snapshot.iter().flat_map(|s| &s.outputs);
         self.known_primaries = saved.known_primaries;
@@ -662,10 +677,23 @@ impl<B: DisplayBackend> ModeController<B> {
                         .find_output(&o.name)
                         .is_some_and(|now| now.connected && o.describes(now))
             });
+            // The lid may have opened just before a crash, with no chance to process
+            // the layout event. Coordinates can then change for both outputs at once.
+            let same_monitor = saved.dock_monitor.as_ref().and_then(|(name, id)| {
+                if !recorded().any(|o| o.is_primary && o.name == *name)
+                    || topology.active_geometry(name).is_none()
+                {
+                    return None;
+                }
+                self.backend.monitor_identity(name).map(|now| &now == id)
+            });
+            let untouched = untouched && same_monitor != Some(false);
+            let same_desk = same_desk && same_monitor != Some(false);
             let took_part = |now: &OutputInfo| {
                 recorded().any(|o| o.name == now.name)
                     && (untouched
                         || !was_off(&now.name)
+                        || same_monitor == Some(true)
                         || (same_desk
                             && recorded().any(|o| {
                                 o.name == now.name
@@ -862,6 +890,7 @@ impl<B: DisplayBackend> ModeController<B> {
         scanner: &mut S,
         now: Instant,
     ) -> Result<bool> {
+        self.watchdog.check();
         if self.sleeping || self.locked {
             return Ok(false);
         }
@@ -1079,6 +1108,7 @@ impl<B: DisplayBackend> ModeController<B> {
     /// could not be put back, the recovery data stays there for the next run.
     /// Returns whether the layout is the original one again.
     pub fn shutdown(&mut self) -> bool {
+        self.watchdog.stop();
         self.drop_curtain();
         let restored = self.restore_original();
         if let Err(err) = &restored {
@@ -1183,6 +1213,14 @@ impl<B: DisplayBackend> ModeController<B> {
             bail!(reason);
         }
         let result = self.draw_poster_targets(targets, force_redraw);
+        if !targets.is_empty() {
+            let covers = if self.config.poster.is_strict() {
+                self.backend.backup_windows()
+            } else {
+                Vec::new()
+            };
+            self.watchdog.protect(covers);
+        }
         if result.is_err() {
             self.playback.stop();
         }
@@ -1213,6 +1251,7 @@ impl<B: DisplayBackend> ModeController<B> {
                         .sync(&self.config.poster, targets, force_redraw);
                     return Ok(());
                 }
+                self.playback.stop();
                 self.playback.problem = Some(crate::video::Problem::StillOnly);
             }
             for job in jobs {
@@ -2197,6 +2236,7 @@ impl<B: DisplayBackend> ModeController<B> {
     }
 
     fn drop_curtain(&mut self) {
+        self.watchdog.protect(Vec::new());
         self.playback.stop();
         self.poster_problem = None;
         self.backend.set_window_guard(false, false, None);
@@ -2640,6 +2680,23 @@ impl<B: DisplayBackend> ModeController<B> {
         let mut state = PersistedState::new(mode, self.control_mode, self.snapshot.clone());
         if self.snapshot.is_some() || original.is_some() {
             state.joined_panel = self.joined_panel.clone();
+            if mode == EffectiveMode::Poster
+                && original
+                    .as_ref()
+                    .is_some_and(|o| o.switched_off.iter().any(|name| is_laptop_panel(name)))
+            {
+                if let Some(main) = self
+                    .snapshot
+                    .iter()
+                    .flat_map(|s| &s.outputs)
+                    .find(|o| o.is_primary && !is_laptop_panel(&o.name))
+                {
+                    state.dock_monitor = self
+                        .backend
+                        .monitor_identity(&main.name)
+                        .map(|id| (main.name.clone(), id));
+                }
+            }
             state = state
                 .with_original(original)
                 .with_known_primaries(self.known_primaries.clone())

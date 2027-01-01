@@ -73,6 +73,7 @@ pub fn output(
 pub type Change = fn(&mut Fake);
 
 pub struct Fake {
+    pub monitor_ids: std::collections::BTreeMap<String, String>,
     pub topology: ScreenTopology,
     /// Every layout request that changed something.
     pub changes: usize,
@@ -127,6 +128,7 @@ impl Fake {
     pub fn new(mut outputs: Vec<OutputInfo>) -> Self {
         outputs[0].is_primary = true;
         let mut fake = Self {
+            monitor_ids: Default::default(),
             topology: ScreenTopology {
                 screen_width: 0,
                 screen_height: 0,
@@ -315,6 +317,10 @@ impl Fake {
 }
 
 impl DisplayBackend for Fake {
+    fn monitor_identity(&self, name: &str) -> Option<String> {
+        self.monitor_ids.get(name).cloned()
+    }
+
     fn query_topology(&mut self) -> Result<ScreenTopology> {
         if self.fail_queries > 0 {
             self.fail_queries -= 1;

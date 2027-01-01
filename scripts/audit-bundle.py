@@ -124,6 +124,17 @@ ALLOWED_EMAIL_DOMAINS = {
     "github.com", "users.noreply.github.com", "example.com", "example.org",
     "perdeon.tr", "perdeon.io", "perdeon.org", "perdeon.dev",
 }
+# Exact upstream license contacts. Other addresses on those domains are findings.
+UPSTREAM_CONTACTS = {("ffmpeg-devel", "ffmpeg.org"), ("slouken", "libsdl.org")}
+# A printable run inside the arm64 __TEXT,__text instructions of universal
+# ffplay 9.1 resembles an address. Match only the inspected machine code,
+# never its apparent domain, a whole binary, or any of the other text checks.
+FFPLAY_ARM64_CODE = bytes.fromhex("0c0a6f644039ce25cf9aad696e386e5840392e796ef86f0c40b9ec010c0a6f68")
+# Exactly the two upstream source archives shipped for rebuilding the standalone tools.
+MEDIA_SOURCES = {
+    "ffmpeg-9.1.tar.xz": "1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433",
+    "SDL2-2.32.10.tar.gz": "5f5993c530f084535c65a6879e9b26ad441169b3e25d789d83287040a9ca5165",
+}
 
 # What `strings` would print from a binary, extended to valid multi-byte UTF-8 (Turkish terms).
 UTF8_RUN = re.compile(
@@ -343,6 +354,12 @@ class Auditor:
         for pattern, encoding in ((UTF8_RUN, "utf-8"), (UTF16_RUN, "utf-16-le")):
             runs = [m.group().decode(encoding, "replace") for m in pattern.finditer(data)]
             hits = self.text_categories("\n".join(runs), binary)
+            if ("email" in hits and encoding == "utf-8" and label.endswith("/ffplay")
+                    and data.startswith(b"\xca\xfe\xba\xbe") and FFPLAY_ARM64_CODE in data):
+                other = data.replace(FFPLAY_ARM64_CODE, b"\0")
+                if not any(has_foreign_email(m.group().decode("utf-8", "replace"), True)
+                           for m in UTF8_RUN.finditer(other)):
+                    hits.discard("email")
             if packed and "email" in hits:
                 readable = "\n".join(run for run in runs if len(run) >= PACKED_TEXT_MIN)
                 if not has_foreign_email(readable, binary):
@@ -380,6 +397,10 @@ class Auditor:
         digest = hashlib.sha256(data).hexdigest()
         if digest in self.rejected_hashes:
             self.report("denylisted-file", label)
+        if path.name in MEDIA_SOURCES:
+            if digest != MEDIA_SOURCES[path.name]:
+                self.report("upstream-source-mismatch", label)
+            return
 
         if is_image(path.name, data) and digest not in ALLOWED_IMAGES:
             self.report("image-not-allowlisted", label)
@@ -627,7 +648,8 @@ def has_foreign_email(text: str, binary: bool) -> bool:
             continue
         if binary and not PLAUSIBLE_DOMAIN.fullmatch(domain):
             continue  # A versioned linker symbol, or neighbouring strings that run together.
-        if EMAIL_LOCAL.search(text, max(0, match.start() - 64), match.start()):
+        local = EMAIL_LOCAL.search(text, max(0, match.start() - 64), match.start())
+        if local and (local.group(), domain) not in UPSTREAM_CONTACTS:
             return True
     return False
 
@@ -684,6 +706,7 @@ def self_test() -> int:
         "kit/BENI-OKU.txt": "Ekran düzeni 192.0.2.1 noreply@github.com\n".encode(),
         "kit/config.example.toml": b"schema_version = 2\n",
         "kit/incomplete.bin": noise + split_scan + noise,
+        "kit/Helpers/ffplay": b"\xca\xfe\xba\xbe\0" + FFPLAY_ARM64_CODE,
     }
     # (expected category, member name, content)
     files = [
@@ -696,6 +719,10 @@ def self_test() -> int:
         ("build-identity", "a.txt", f"built by {planted_user}".encode()),
         ("build-identity", "a.bin", binary(planted_host.upper(), "utf-16-le")),
         ("email", "a.txt", mail.encode()),
+        ("email", "ffmpeg", b"unrelated" + b"@ffmpeg.org"),
+        ("email", "player.zip", make_zip({"Helpers/ffplay": b"\xca\xfe\xba\xbe\0" + FFPLAY_ARM64_CODE + b"\0" + mail.encode()})),
+        ("email", "altered.zip", make_zip({"Helpers/ffplay": b"\xca\xfe\xba\xbe\0" + FFPLAY_ARM64_CODE[:-1]})),
+        ("upstream-source-mismatch", "ffmpeg-9.1.tar.xz", noise),
         ("email", "a.bin", binary(mail, "utf-16-be")),
         ("private-ip", "a.txt", address.encode()),
         ("private-ip", "a.bin", binary(address, "utf-16-le")),

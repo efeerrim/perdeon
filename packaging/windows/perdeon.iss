@@ -67,6 +67,12 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 [Files]
 Source: "{#BinDir}\perdeon.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#BinDir}\perdeonw.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\..\dist\media\windows\ffmpeg.exe"; DestDir: "{app}\media"; Flags: ignoreversion
+Source: "..\..\dist\media\windows\ffprobe.exe"; DestDir: "{app}\media"; Flags: ignoreversion
+Source: "..\..\dist\media\windows\ffplay.exe"; DestDir: "{app}\media"; Flags: ignoreversion
+Source: "..\..\dist\media\windows\NOTICE.txt"; DestDir: "{app}\media"; Flags: ignoreversion
+Source: "..\..\dist\media\windows\FFmpeg-LGPL.txt"; DestDir: "{app}\media"; Flags: ignoreversion
+Source: "..\..\dist\media\windows\SDL2-LICENSE.txt"; DestDir: "{app}\media"; Flags: ignoreversion
 Source: "..\..\contrib\config.example.toml"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\THIRD_PARTY_LICENSES.md"; DestDir: "{app}"; Flags: ignoreversion

@@ -17,7 +17,7 @@ Perdeon defines two explicit curtain protection modes (`[poster].protection_mode
   - Uses `_NET_WM_STATE_ABOVE` (or `override` + `StackMode::ABOVE`) so the poster remains stacked above normal windows.
   - Subscribes to root `SUBSTRUCTURE_NOTIFY` events: when a foreign managed window is mapped or moved onto a poster display, Perdeon re-raises the poster window and (when `evacuate_windows = true`, default in `strict`) moves normal/dialog windows centered on a poster display back onto the primary monitor.
   - Immediately maps a solid `background_color` curtain on Mirror → Poster transitions before offloading 4K Lanczos3 image decoding to a background worker thread so underlying desktop content does not flash during transitions.
-  - Subscribes poster surfaces to `EnterNotify` so touchscreens, graphics tablets, and absolute pointer warps onto a poster monitor immediately clamp the cursor back to allowed displays at 0% idle CPU.
+  - Uses `EnterNotify` events to bring the pointer back after a touch, tablet event or absolute warp onto a poster.
 - **Wayland (wlroots / KDE KWin):** Uses `zwlr_layer_shell_v1` `Top` or `Overlay` layer per output (`Background`/`Bottom` in `standard`).
 - **Windows 10/11:** Uses `WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW` borderless native window (`HWND_TOPMOST` in `strict`, `HWND_BOTTOM` in `standard`).
 - **macOS:** Uses non-activating borderless `NSPanel` (just below `NSScreenSaverWindowLevel` in `strict`, which covers windows, the Dock, the menu bar and notifications; just above the desktop icons in `standard`).
@@ -44,18 +44,37 @@ Perdeon defines two explicit curtain protection modes (`[poster].protection_mode
 
 ## 5. Video and failure boundaries
 
-The decoder reads a local regular file and sends raw frames to the existing poster surface. Use trusted media
-and up-to-date tools on an absolute PATH. Perdeon chooses the container explicitly, permits only the file protocol
-and disables external QuickTime references. Do not select files on network mounts if your media must stay offline.
-Playback starts muted on source changes. The single audio sink receives a bounded lead over the video clock.
-Children used for media and releases are excluded from process triggers. External programs with those names
+The decoder reads a local regular file and sends raw frames to the poster surface. Use trusted media.
+Perdeon selects the container, allows only the file protocol for the input and disables external QuickTime
+references. A network mount can still transfer data. Direct desktop packages carry private tools and
+distribution packages use system tools. Keep these up to date. Playback starts muted on source changes.
+Perdeon excludes its own media and release helpers from process triggers. External programs with those names
 can still trigger a configured rule.
 
-The daemon keeps an opaque curtain when a decoder fails. It stops playback on mirror, sleep and lock transitions.
-A killed daemon loses its windows immediately and can leave the desktop visible. If it dies during sharing, the
-display server may keep mirroring until recovery. After a crash and a change of desk, a connector name alone
-cannot identify a monitor. Check the main display before sharing, especially when Perdeon flags an ambiguous
-choice. Use the operating system lock or disconnect the audience display when exposure would be unsafe.
+A decoder failure leaves the opaque poster in place. Mirror, sleep and lock transitions stop playback.
+The GNOME bridge accepts a bounded stream of sealed frame buffers over the session bus for the current
+owner and poster generation. It can drop frames under load. Older extensions retain a static fallback.
+
+A separate, unprivileged process waits on a private pipe. It receives window IDs and rectangles, never
+the media or its path. After an armed, unexpected EOF it attempts to become the daemon with the same
+state and exclusive lock. It requests manual poster mode and attempts to restore the saved layout.
+A clean quit disarms it. Rapid crashes are limited to three consecutive takeovers.
+
+- On strict X11, a second X client places a black window immediately underneath each curtain.
+  It may be obscured, fail to map or be stale during layout changes. It cannot cover a dead X server.
+- On strict GNOME, a live extension can retain black covers for up to two seconds after the bus owner
+  disappears. This depends on the compositor and extension remaining alive.
+- On other Wayland compositors, Windows and macOS the watchdog provides restart and recovery only.
+  [Wayland](https://wayland.freedesktop.org/docs/book/Protocol.html) and native windows are session resources.
+  [Job objects](https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects),
+  [service control groups](https://www.freedesktop.org/software/systemd/man/latest/systemd.kill.html)
+  or session termination can remove both processes.
+
+A hang with an open pipe cannot trigger EOF. No mechanism guarantees zero exposed frames, prevents
+other programs from capturing content, or stops hardware mirroring before recovery. Use the OS lock or
+disconnect the audience display if exposure would be unsafe. On Linux a reliable EDID can help distinguish
+an external primary from a replacement on the same connector. The saved docked state contains a digest,
+never the raw serial. Missing or cloned identities may require manual review before sharing.
 
 ## 6. Optional release checks
 
@@ -66,10 +85,12 @@ asset. Requests contain no poster, settings file, screen capture, process list o
 Consent is local to the user state directory and independent of imported configuration and MCP patches.
 
 The client limits transfer time and size, restricts redirects, requires exact repository, tag and asset URLs,
-and compares the SHA-256 and length of the checksum list and package with the API. It also checks the package
-against the list and rechecks it before revealing the download folder. A successful result trusts GitHub,
-the system TLS trust store, the repository and the local user account. The two hashes have the same publisher.
-If the publisher or account is compromised, these checks cannot prove independent authorship.
+and verifies lengths and SHA-256 digests supplied by the API. Before accepting a download, it also verifies
+the [developer's detached signature](PACKAGING.md#developer-signature) on the checksum list against the
+public key embedded at build time. The authenticated comment binds the release version, the manifest binds
+the file name and bytes, and cached downloads are rechecked. A missing key or proof blocks downloads.
+Release metadata and notes are still hosted by GitHub. This cannot protect a compromised signing key,
+untrusted initial installation or local account, or guarantee that a server advertises the latest version.
 
 The checker never runs installers, terminates the daemon or restarts Perdeon. The display can become visible
 when the user quits to install. Finish sharing first. The OS may still display notifications from other programs.

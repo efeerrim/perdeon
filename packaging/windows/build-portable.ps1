@@ -14,8 +14,14 @@ $ZipPath = "$Stage.zip"
 Push-Location $RepoRoot
 try {
     $BinDir = Build-PerdeonRelease $RepoRoot @("perdeon", "perdeonw")
+    & "$PSScriptRoot\build-media.ps1"
     if (Test-Path $Stage) { Remove-Item -Recurse -Force $Stage }
     New-Item -ItemType Directory -Force -Path $Stage | Out-Null
+    $Media = Join-Path $Stage "media"
+    New-Item -ItemType Directory -Path $Media | Out-Null
+    foreach ($File in 'ffmpeg.exe', 'ffprobe.exe', 'ffplay.exe', 'NOTICE.txt', 'FFmpeg-LGPL.txt', 'SDL2-LICENSE.txt') {
+        Copy-Item -LiteralPath (Join-Path "dist\media\windows" $File) -Destination $Media
+    }
 
     Copy-Item (Join-Path $BinDir "perdeon.exe") (Join-Path $Stage "perdeon.exe")
     Copy-Item (Join-Path $BinDir "perdeonw.exe") (Join-Path $Stage "perdeonw.exe")

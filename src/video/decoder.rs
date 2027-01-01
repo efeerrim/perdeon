@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::time::Duration;
 
-use anyhow::{anyhow, bail, ensure, Context, Result};
+use anyhow::{bail, ensure, Context, Result};
 use image::RgbaImage;
 use serde::Deserialize;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -64,24 +64,33 @@ pub(super) fn local_file(cfg: &PosterConfig) -> Result<PathBuf> {
 
 fn tool(name: &str) -> Result<Command> {
     let exe = format!("{name}{}", std::env::consts::EXE_SUFFIX);
-    let mut dirs: Vec<_> = std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default())
-        .filter(|dir| dir.is_absolute())
-        .collect();
-    if cfg!(target_os = "macos") {
-        dirs.extend([
-            PathBuf::from("/opt/homebrew/bin"),
-            PathBuf::from("/usr/local/bin"),
-        ]);
-    }
-    let path = dirs
-        .into_iter()
-        .map(|dir| dir.join(&exe))
-        .find(|p| p.is_file())
-        .ok_or_else(|| anyhow!("{exe} was not found"))?;
+    let current = std::env::current_exe()?;
+    let dir = current.parent().context("Missing application directory")?;
+    #[cfg(target_os = "macos")]
+    let bundled = dir.parent().context("Missing app bundle")?.join("Helpers");
+    #[cfg(not(target_os = "macos"))]
+    let bundled = dir.join("media");
+    // Never search PATH, a working directory or a user-selected file's neighbours.
+    // Linux packages depend on the distribution's media tools in /usr/bin.
+    let path = if bundled.is_dir() {
+        bundled.join(&exe)
+    } else if cfg!(target_os = "linux") {
+        PathBuf::from("/usr/bin").join(&exe)
+    } else if cfg!(target_os = "macos") && !dir.ends_with("Contents/MacOS") {
+        ["/opt/homebrew/bin", "/usr/local/bin"]
+            .iter()
+            .map(|d| Path::new(d).join(&exe))
+            .find(|p| p.is_file())
+            .context("Missing development video tools")?
+    } else {
+        bail!("Missing bundled video tools")
+    };
+    ensure!(path.is_file(), "Missing video component {exe}");
     let mut cmd = Command::new(path);
     #[cfg(windows)]
     cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
     cmd.kill_on_drop(true)
+        .env_remove("FFREPORT")
         .stdin(Stdio::null())
         .stderr(Stdio::null())
         .stdout(Stdio::piped())

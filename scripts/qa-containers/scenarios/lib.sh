@@ -70,6 +70,8 @@ sandbox() {
     export XDG_CONFIG_HOME=$HOME/.config XDG_STATE_HOME=$HOME/.local/state
     export XDG_DATA_HOME=$HOME/.local/share XDG_CACHE_HOME=$HOME/.cache
     export PERDEON_STATE_DIR=/tmp/perdeon-state PERDEON_IPC_ENDPOINT=/tmp/run/perdeon-qa.sock
+    # These scenarios own the manual restart after a crash.
+    export PERDEON_EXTERNAL_SUPERVISOR=1
     mkdir -p "$XDG_CONFIG_HOME" "$XDG_STATE_HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME"
     mkdir -p -m 0700 "$XDG_RUNTIME_DIR" "$PERDEON_STATE_DIR"
     unset DISPLAY WAYLAND_DISPLAY SWAYSOCK HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP

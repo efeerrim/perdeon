@@ -129,8 +129,8 @@ Paketlerde Microsoft veya Apple imzası yok, bu yüzden Windows ve macOS bir kez
 ### macOS
 
 [DMG dosyasını indirin](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-macos-universal.dmg)
-ve Perdeon'u *Uygulamalar* klasörüne sürükleyin. macOS açmayı reddederse *Sistem Ayarları*, *Gizlilik ve Güvenlik*
-bölümünde *Yine de Aç*'ı seçin. macOS 12 ve sonrası, Apple Silicon ve Intel. **Deneysel.** [Adımlar](docs/INSTALLATION.tr.md#macos)
+ve açmadan önce kaynağını doğrulayın. Bu sürüm Apple’ın noter onayından geçmedi. Gatekeeper’ı açık tutun.
+macOS 12 ve sonrası, Apple Silicon ve Intel. **Deneysel.** [Adımlar](docs/INSTALLATION.tr.md#macos)
 
 ### Windows
 
@@ -175,7 +175,7 @@ brew tap efeerrim/perdeon https://github.com/efeerrim/perdeon
 brew install --cask efeerrim/perdeon/perdeon
 ```
 
-macOS ilk açılışı burada da reddeder: *Sistem Ayarları*, *Gizlilik ve Güvenlik* bölümünde *Yine de Aç*'ı seçin. Perdeon zaten
+Homebrew aynı DMG’yi dağıtır. Önce [kaynağını doğrulayın](docs/INSTALLATION.tr.md#macos). Perdeon zaten
 *Uygulamalar* klasöründeyse önce onu Çöp Sepeti'ne taşıyın. Ayarlarınız kalır.
 
 ### Debian, Ubuntu, Linux Mint: APT

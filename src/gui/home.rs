@@ -367,8 +367,8 @@ impl SettingsApp {
             add(
                 if self.config.poster.is_video() {
                     lang.t(
-                        "Video önizlemesi açılamadı. Dosyayı ve FFmpeg kurulumunu kontrol edin.",
-                        "Cannot preview the video. Check the file and your FFmpeg installation.",
+                        "Video önizlemesi açılamadı. Dosyayı ve video biçimini kontrol edin.",
+                        "Cannot preview the video. Check the file and its format.",
                     )
                 } else {
                     lang.t(
