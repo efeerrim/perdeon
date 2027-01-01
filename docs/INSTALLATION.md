@@ -2,7 +2,8 @@
 
 [Türkçe](INSTALLATION.tr.md)
 
-No step on this page needs a terminal. Your settings and posters stay where they are when you update or remove Perdeon.
+The table lists public downloads. The verification steps below cover the first signed beta.
+Keep your configuration and original poster files when replacing an older copy.
 
 | System | Status | File on the [releases page](https://github.com/efeerrim/perdeon/releases) |
 |---|---|---|
@@ -18,14 +19,21 @@ DNF and the AUR recipe, and the state of WinGet, are in the [README](../README.m
 
 ## Before the First Start
 
-The public beta lacks a verified platform publisher signature. Get it only from the linked project and
-[compare the checksum](#checking-a-download). For 0.4.0-beta.1, verify the [signed checksum list](PACKAGING.md#developer-signature)
-against the public key obtained separately. A checksum alone cannot establish the publisher’s identity.
+**Moving from 0.3.0-beta.2 to 0.4.0-beta.1.** The old app has no updater or developer signature check.
+
+1. If your package manager installed Perdeon, wait for its update. For a direct install,
+   [verify the new package](#checking-a-download) yourself. The old beta cannot do it for you.
+2. Save your work and back up your settings and original poster files. End sharing, disconnect the
+   audience screen if needed and **quit Perdeon**. Closing just the settings window leaves the service running.
+3. Replace the app or the **whole** portable folder. Keep the previous version separately. Open Perdeon,
+   check the selected displays and poster, then choose automatic checks and downloads separately.
+   Confirm the audience display before opening private work. If the upgrade fails, keep it disconnected
+   while you restore the previous program and your backup.
 
 ## Windows
 
 1. Open `Perdeon-0.3.0-beta.2-windows-x64-setup.exe`.
-2. At *Windows protected your PC* choose **More info**, then **Run anyway**.
+2. Stop if Windows reports malware or you cannot verify the publisher and file. Follow your organization’s policy.
 3. Choose whether Perdeon starts with the computer, then **Install**. No administrator password is needed.
 4. Leave **Launch Perdeon** checked on the last page. Perdeon opens and finds your screens.
 
@@ -37,22 +45,25 @@ Perdeon is in the Start menu afterwards.
 
 ## macOS
 
-1. Open `Perdeon-0.3.0-beta.2-macos-universal.dmg` and drag **Perdeon** onto **Applications**.
-2. Verify the source and the download before opening the app. A local build or an independently verified
-   beta can still trigger a macOS warning. Read [Apple’s guidance](https://support.apple.com/en-us/102445).
-   If you cannot establish the origin or macOS reports malware or a damaged file, stop.
-3. For a trusted, verified copy only, macOS may offer **Open Anyway** in *Privacy & Security* after the first attempt.
-   Leave Gatekeeper enabled. A managed Mac may disallow this exception.
+1. [Check the DMG](#checking-a-download) **before mounting it**. In a private test, if you have no
+   Minisign, ask the developer for the exact DMG’s SHA-256 through a separate authenticated channel.
+   In Terminal, type `shasum -a 256 ` with a trailing space, drag the DMG in, press Return and compare all
+   64 characters. A hash from the same download page alone cannot establish who published the file.
+2. Open the verified DMG, drag **Perdeon** to **Applications**, eject the image and launch the installed
+   copy. For an update, first choose *Quit Perdeon* in the menu bar, then choose *Replace* when copying.
+3. This beta is signed ad hoc and lacks Developer ID and Apple notarization. Leave Gatekeeper enabled.
+   If the **only** issue is an unidentified developer and you trust this verified copy, macOS may offer
+   **Open Anyway** in *System Settings → Privacy & Security* after the first launch attempt. Use the
+   exception for Perdeon alone. Older systems use *System Preferences → Security & Privacy*.
+   Stop if the file is damaged, malware is reported, or policy blocks it. [Apple’s guidance](https://support.apple.com/en-us/102445)
 
-Perdeon asks for no permission in the beginning. Two functions need one, and the window says so when you switch them on:
+The standard pointer guard needs no Accessibility access. Only enable Accessibility if you choose
+the strict pointer guard. After replacing the beta, macOS may ask you to review permissions again.
+Check both screens, including the Dock and notifications, before sharing. Real dual-display mirroring
+on macOS remains unverified.
 
-- The **strict pointer guard** in the advanced settings needs *Accessibility*. macOS 27.3 calls it *System & App Protection Override*. The standard guard needs nothing.
-- Permissions belong to one version of Perdeon while it is not signed by Apple. After an update, grant them again.
-
-Put the poster screen beside or above yours in *System Settings*, *Displays*. macOS keeps the Dock on the lowest screen, so with the poster screen below yours the Dock would be behind the poster.
-
-- **Update:** close the window, choose *Quit Perdeon* in its menu bar item, then drag the new version onto *Applications* and choose *Replace*.
-- **Remove:** switch off *Start Perdeon with the computer* in its settings, choose *Quit Perdeon*, then move Perdeon from *Applications* to the Trash. Settings and posters stay in `~/Library/Application Support/Perdeon`.
+**Remove Perdeon** by disabling login launch, quitting from the menu bar and moving the app to the Trash.
+Settings and posters stay in `~/Library/Application Support/Perdeon`.
 
 ## Linux
 
@@ -70,11 +81,25 @@ Then open Perdeon from the application menu. It finds your screens and asks what
 
 ## Checking a Download
 
-`SHA256SUMS.txt` on the releases page lists the checksum of every file.
+For 0.4.0-beta.1 direct installations, save the package, `SHA256SUMS.txt` and `SHA256SUMS.txt.minisig`
+from the same release in one folder. Obtain the Perdeon Ed25519 verification file `perdeon.pub` separately
+from a trusted source. Check the full key with the developer over another channel. In that folder run
+[Minisign](https://jedisct1.github.io/minisign/).
 
-- Windows: `Get-FileHash .\Perdeon-0.3.0-beta.2-windows-x64-setup.exe`
-- macOS: `shasum -a 256 Perdeon-0.3.0-beta.2-macos-universal.dmg`
-- Linux: `sha256sum -c SHA256SUMS.txt --ignore-missing`
+```sh
+minisign -Vm SHA256SUMS.txt -p perdeon.pub -x SHA256SUMS.txt.minisig
+```
+
+Continue only if the signature is valid **and** the trusted comment is exactly `perdeon v0.4.0-beta.1`.
+Find exactly one line for your package in the authenticated list. Compare its entire hash with the output
+of the appropriate command. Use the exact name you downloaded. A missing file, unexpected name, duplicate,
+wrong version or mismatch means stop.
+
+- Windows PowerShell · `Get-FileHash .\Perdeon-0.4.0-beta.1-windows-x64-setup.exe`
+- macOS · `shasum -a 256 Perdeon-0.4.0-beta.1-macos-universal.dmg`
+- Linux · `sha256sum perdeon-0.4.0-beta.1-linux-x86_64.tar.gz`
+
+The 0.3.0-beta.2 list detects transfer errors only. It has no independent signature.
 
 ## Video and updates in 0.4.0-beta.1
 

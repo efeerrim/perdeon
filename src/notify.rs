@@ -12,8 +12,8 @@ use crate::ipc::DaemonCommand;
 /// What the other screen shows, for the notification and the icon beside the clock.
 pub fn state_text(turkish: bool, mode: EffectiveMode) -> &'static str {
     match (mode, turkish) {
-        (EffectiveMode::Poster, true) => "Poster görünüyor",
-        (EffectiveMode::Poster, false) => "The poster is showing",
+        (EffectiveMode::Poster, true) => "Poster modu açık",
+        (EffectiveMode::Poster, false) => "Poster mode is on",
         (EffectiveMode::Mirror, true) => "Ekranınız paylaşılıyor",
         (EffectiveMode::Mirror, false) => "Your screen is being shared",
     }
@@ -70,10 +70,10 @@ pub async fn send_mode_notification(
     let summary = state_text(turkish, mode);
     let body = match (mode, control.is_auto(), turkish) {
         (EffectiveMode::Poster, true, true) => {
-            "Uygulama kapandı. Karşı ekran yeniden posterinizi gösteriyor."
+            "Uygulama kapandı. Karşı ekranda posteri kontrol edin."
         }
         (EffectiveMode::Poster, true, false) => {
-            "The app was closed. The other screen shows your poster again."
+            "The app closed. Check the poster on the other screen."
         }
         (EffectiveMode::Mirror, true, true) => {
             "Seçtiğiniz bir uygulama açıldı. Karşı ekran sizin gördüğünüzü gösteriyor."
@@ -81,8 +81,8 @@ pub async fn send_mode_notification(
         (EffectiveMode::Mirror, true, false) => {
             "An app you chose has opened. The other screen shows what you see."
         }
-        (EffectiveMode::Poster, false, true) => "Karşı ekran posterinizi gösteriyor.",
-        (EffectiveMode::Poster, false, false) => "The other screen shows your poster.",
+        (EffectiveMode::Poster, false, true) => "Karşı ekranda posteri kontrol edin.",
+        (EffectiveMode::Poster, false, false) => "Check the poster on the other screen.",
         (EffectiveMode::Mirror, false, true) => "Karşı ekran sizin gördüğünüzü gösteriyor.",
         (EffectiveMode::Mirror, false, false) => "The other screen shows what you see.",
     };

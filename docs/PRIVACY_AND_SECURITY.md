@@ -16,13 +16,18 @@ Perdeon defines two explicit curtain protection modes (`[poster].protection_mode
 - **Linux X11 (`strict` / `strict-above`):**
   - Uses `_NET_WM_STATE_ABOVE` (or `override` + `StackMode::ABOVE`) so the poster remains stacked above normal windows.
   - Subscribes to root `SUBSTRUCTURE_NOTIFY` events: when a foreign managed window is mapped or moved onto a poster display, Perdeon re-raises the poster window and (when `evacuate_windows = true`, default in `strict`) moves normal/dialog windows centered on a poster display back onto the primary monitor.
-  - Immediately maps a solid `background_color` curtain on Mirror → Poster transitions before offloading 4K Lanczos3 image decoding to a background worker thread so underlying desktop content does not flash during transitions.
+  - Requests an opaque curtain during the transition from mirror to poster, before decoding the image. Display reconfiguration and compositor timing can still expose frames.
   - Uses `EnterNotify` events to bring the pointer back after a touch, tablet event or absolute warp onto a poster.
 - **Wayland (wlroots / KDE KWin):** Uses `zwlr_layer_shell_v1` `Top` or `Overlay` layer per output (`Background`/`Bottom` in `standard`).
 - **Windows 10/11:** Uses `WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW` borderless native window (`HWND_TOPMOST` in `strict`, `HWND_BOTTOM` in `standard`).
-- **macOS:** Uses non-activating borderless `NSPanel` (just below `NSScreenSaverWindowLevel` in `strict`, which covers windows, the Dock, the menu bar and notifications; just above the desktop icons in `standard`).
+- **macOS:** Uses a non-activating borderless `NSPanel` just below `NSScreenSaverWindowLevel` in `strict` and above desktop icons in `standard`. System windows, notifications and changes of Space can still expose information.
 
-## 2. Explicit Threat-Model Boundaries (Honesty Guarantee)
+## 2. What the poster can protect
+
+The status indicator reports the selected mode. It cannot verify the pixels a viewer sees. A poster does
+not lock the desktop or control what another app records. Mirroring shares every visible window and alert.
+For a confidential task, stop sharing and disconnect the audience display. Check it again after waking,
+reconnecting, changing the layout or updating. A clean quit intentionally removes the curtain.
 
 - **X11 is NOT a security boundary:** On X11, any application sharing the same `$DISPLAY` can query the root window pixels, capture screenshots, map an `override-redirect` window above Perdeon, or issue `XTest` / `WarpPointer` calls. Perdeon's `strict` mode and one-way `XFixes` pointer barriers are **accidental-exposure protections**, not adversarial isolation.
 - **Wayland security model:** Wayland compositors intentionally prevent ordinary clients from observing or warping global pointer coordinates or moving other clients' windows. Perdeon **never** tries to bypass compositor security, request root privileges, or claim XWayland as native Wayland. Unsupported controls are explicitly reported via `get_capabilities` as `unsupported` or `degraded`.

@@ -6,8 +6,8 @@ BAŞLAMADAN
   1. ZIP dosyasına sağ tıklayın, "Tümünü ayıkla" deyin. ZIP'in içinden çalıştırmayın.
   2. İkinci ekranı takın, ekran ayarlarında "Genişlet" seçili olsun.
   3. Açık belgelerinizi kaydedin. Çalışan bir Perdeon varsa kapatın.
-  4. Mavi "Windows kişisel bilgisayarınızı korudu" penceresi çıkarsa:
-     "Ek bilgi" > "Yine de çalıştır". Paket imzalı olmadığı için sorar.
+  4. ZIP'in SHA-256 özetini ayrı, güvenilir bir kanaldan doğrulayın.
+     Kaynak belirsizse, Windows engellerse veya zararlı yazılım uyarısı varsa durun.
 
 
 SIRAYLA ÇİFT TIKLAYIN
@@ -20,7 +20,7 @@ SIRAYLA ÇİFT TIKLAYIN
 
 
 EKRAN BOZUK KALIRSA
-  1. 20 saniye bekleyin. Güvenlik bekçisi düzeni kendiliğinden geri alır.
+  1. Özel bilgiler görünüyorsa ekranı hemen ayırın. Gözcü düzeni geri almayı dener.
   2. 0-KURTARMA dosyasını çift tıklayın. Test bitmiş ya da bilgisayar yeniden açılmış olsa da çalışır.
   3. Ekran görünmüyorsa: Windows tuşu + P, bir saniye bekleyin, P ile "Genişlet"e gelip Enter.
      Olmazsa Windows + Ctrl + Shift + B ekran kartını yeniler.

@@ -14,7 +14,9 @@ After an unexpected shutdown, Perdeon handles more changes to display connection
 
 - Packages provide video playback automatically. GNOME Wayland needs the included Curtain Bridge 1.4 for motion.
 - Check both displays before sharing. After a crash the watchdog attempts to restore the poster with automation off. Recovery can leave the desktop visible or mirroring active.
-- Direct downloads require the developer’s signature and file checksums. Install when sharing has ended. Managed copies update through their package manager.
+- Upgrading from 0.3.0-beta.2 requires a manual [signature and file check](https://github.com/efeerrim/perdeon/blob/v0.4.0-beta.1/docs/INSTALLATION.md#checking-a-download) for direct installs. The old app has no updater. End sharing before quitting. Use your package manager for managed copies.
+- On macOS, keep Gatekeeper enabled. The ad hoc signature and the independent download signature do not provide Apple notarization.
+- Bundles include FFmpeg 9.1 (LGPL 2.1+) and SDL 2.32.10 (zlib). Download the corresponding source archives and build script in `media-source.tar.gz` from this release.
 - This beta needs more testing on physical displays. See [known limitations](KNOWN_LIMITATIONS.md).
 
 ## Türkçe
@@ -31,5 +33,7 @@ Beklenmedik kapanmadan sonra Perdeon daha fazla ekran değişikliğini tanır. A
 
 - Paketler video oynatma araçlarını otomatik sağlar. GNOME Wayland’da hareket için birlikte gelen Curtain Bridge 1.4 gerekir.
 - Paylaşmadan önce iki ekranı da kontrol edin. Servis çökerse gözcü otomatik geçişi kapatarak posteri geri getirmeyi dener. Kurtarma sırasında masaüstü görünebilir veya yansıtma sürebilir.
-- Doğrudan indirmelerde geliştirici imzası ve dosya özeti gerekir. Paylaşım bittikten sonra kurulumu başlatın. Paket yöneticisiyle kurduysanız güncellemeyi o yönetir.
+- 0.3.0-beta.2’de güncelleyici yok. Doğrudan kurulumda [imzayı ve dosyayı elle doğrulayın](https://github.com/efeerrim/perdeon/blob/v0.4.0-beta.1/docs/INSTALLATION.tr.md#indirilen-dosyayı-doğrulamak). Çıkmadan önce paylaşımı bitirin. Paket yöneticisiyle kurduysanız yine onu kullanın.
+- macOS’ta Gatekeeper’ı açık tutun. Yerel uygulama imzası ve bağımsız indirme imzası Apple noter onayı sağlamaz.
+- FFmpeg 9.1 (LGPL 2.1+) ve SDL 2.32.10 (zlib) içeren paketlerin kaynakları ve derleme betiği bu sürümün `media-source.tar.gz` dosyasındadır.
 - Bu beta fiziksel ekranlarda ek test gerektiriyor. [Bilinen sınırlamaları](KNOWN_LIMITATIONS.tr.md) inceleyin.

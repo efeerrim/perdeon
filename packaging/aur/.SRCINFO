@@ -1,5 +1,5 @@
 pkgbase = perdeon
-	pkgdesc = Show a poster on your second screen and share your own screen only when you want to
+	pkgdesc = Switch between a poster and desktop mirroring on a second screen
 	pkgver = 0.3.0beta.2
 	pkgrel = 1
 	url = https://github.com/efeerrim/perdeon

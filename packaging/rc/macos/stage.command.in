@@ -6,12 +6,7 @@ printf '\n  Perdeon %s - %s\n  %s\n' '@LABEL@' '@TITLE@' '@NOTICE@'
 
 perdeon=Perdeon.app/Contents/MacOS/perdeon
 if [ -x bin/perdeon-qa ] && [ -x "$perdeon" ]; then
-    # Opening this file was approved by hand. macOS would ask again for each program inside the kit,
-    # so the download mark is removed from this folder, and only from this folder.
-    if xattr -p com.apple.quarantine bin/perdeon-qa >/dev/null 2>&1; then
-        echo '  İndirme işareti bu test klasöründen kaldırılıyor.'
-        xattr -dr com.apple.quarantine .
-    fi
+    # Each helper remains subject to Gatekeeper, independently of this launcher.
     bin/perdeon-qa @COMMAND@ --perdeon "$perdeon" @RESCUE_ARGS@--lang tr "$@"
     result=$?
 else

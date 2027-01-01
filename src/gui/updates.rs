@@ -314,8 +314,14 @@ impl SettingsApp {
             return;
         }
         if r.ready() {
-            note(ui,p,l.t("İmza ve dosya doğrulandı. Paylaşımınız bittiğinde Perdeon'u kapatıp yeni sürümü kurun.",
-                "Signature and file verified. After sharing, quit Perdeon and install the new version."));
+            note(
+                ui,
+                p,
+                l.t(
+                    "İmza ve dosya doğrulandı. Paylaşımı bitirin ve karşı ekranı kontrol edin. Perdeon'dan çıktığınızda poster kapanır. Ardından yeni sürümü kurun.",
+                    "Signature and file verified. End sharing and check the other screen. Quitting Perdeon removes the poster. Then install the update.",
+                ),
+            );
             if plain_button(ui, l.t("İndirilen dosyayı göster", "Show downloaded file")).clicked()
             {
                 let store = u.store.clone();

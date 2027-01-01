@@ -10,8 +10,8 @@
     <name>Perdeon Contributors</name>
   </developer>
   <description>
-    <p>Perdeon shows a poster of your choice on the screen that faces other people, and shares your own screen only when you want it to.</p>
-    <p xml:lang="tr">Perdeon, başkalarının gördüğü ekranda seçtiğiniz posteri gösterir. Kendi ekranınızı yalnızca siz istediğinizde paylaşır.</p>
+    <p>Show a poster on the second screen or mirror your desktop. If Perdeon crashes, the poster may disappear or sharing may continue.</p>
+    <p xml:lang="tr">İkinci ekranda bir poster gösterin veya masaüstünüzü yansıtın. Perdeon çökerse poster kaybolabilir veya paylaşım sürebilir.</p>
     <p>It can also share by itself while a program you picked is open, and bring the poster back when that program closes. It works offline and needs no account.</p>
     <p xml:lang="tr">Seçtiğiniz bir program açıkken paylaşımı kendisi başlatabilir, program kapanınca posteri geri getirir. İnternetsiz çalışır, hesap istemez.</p>
   </description>

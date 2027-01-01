@@ -7,7 +7,7 @@
   <g font-family="Noto Sans" fill="#fff" text-anchor="middle">
     <text x="320" y="292" font-size="17" font-weight="600">Drag Perdeon onto Applications</text>
     <text x="320" y="315" font-size="14">Perdeon’u Applications (Uygulamalar) klasörüne sürükleyin</text>
-    <text x="320" y="356" font-size="13">First start: System Settings, Privacy &amp; Security, Open Anyway</text>
-    <text x="320" y="377" font-size="13">İlk açılış: Sistem Ayarları, Gizlilik ve Güvenlik, Yine de Aç</text>
+    <text x="320" y="356" font-size="13">Verify the download before installing. Keep Gatekeeper on.</text>
+    <text x="320" y="377" font-size="13">Kurulumdan önce dosyayı doğrulayın. Gatekeeper’ı açık bırakın.</text>
   </g>
 </svg>

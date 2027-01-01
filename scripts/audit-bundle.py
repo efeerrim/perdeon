@@ -67,8 +67,8 @@ ALLOWED_IMAGES = {
     "f454b6d99af44b54a93513f3166473c4fec161a43512c3ecdf7eda9b1bc24eb5": "menu bar symbol",
     "d944bdddbe950c270e86465b4965b54d166e89325c9ae3e9cb5f6f1c1112b2d2": "menu bar symbol while the screen is shared",
     "31bbc7de655ccdf16efb6adb9959b5c6b9318befa0cdae88499b072549a55e3f": "eframe 0.30 default window icon",
-    "216cd907899e191539c7eabc3734e1cab671d04d2ea225dec0908a10a2392c6c": "window of the macOS disk image",
-    "b3c332ab8810ba148dd095cd4de785cea0eada94fbf3a9fcbe93b2e9bb81c90c": "drawing of that window",
+    "a78772f5f1e5927d976d36b5b217cd8fa309a110c5f10c11da43c805ec1f90c7": "window of the macOS disk image",
+    "af2d04b1458e5fb88622463950dde5b6177ffdb592eec9d5df7a391ec2f06fcd": "drawing of that window",
     "463eae02434b126bc01fc4aa5b1efd88fcb53313b05d180a199bfe064273cefd": "Inno Setup 6.7 wizard picture, light",
     "17977f77a0efda5a90042fd103ff7128601a02011eeac8a138c0e44fad2152ff": "Inno Setup 6.7 wizard picture, dark",
 }

@@ -4,8 +4,8 @@
 
 ## All systems
 
-- The packages are not signed by Microsoft or Apple. Windows and macOS warn before the first start;
-  [Installation](INSTALLATION.md#before-the-first-start) says what to do.
+- Windows may warn about an unknown publisher. The Mac app is ad hoc signed and has no Apple notarization.
+  Gatekeeper may block it. [Verify before opening](INSTALLATION.md#before-the-first-start).
 - Update checks need the system curl. Direct downloads require GitHub digests and a developer-signed
   checksum list. The installer only runs when you start it. Use your package manager for managed copies.
 - Packages include the video tools or require them through the package manager. Codecs vary by distribution.
@@ -17,7 +17,8 @@
 - After an unexpected restart, Linux can recognize a moved dock display by its EDID. A missing, ambiguous or
   reused serial can prevent reliable identification. Confirm which display is private before sharing.
 - Screen readers do not see the window yet. The keyboard works everywhere.
-- After a crash while the screen is shared, the screens can stay mirrored until Perdeon starts again.
+- Mirroring can persist after a crash, even during recovery. Confirm that sharing stopped on the real screen.
+  The poster cannot block recording, and system alerts can appear over it even in strict mode.
 
 ## Linux Wayland
 

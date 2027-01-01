@@ -16,8 +16,12 @@
 
 <p align="center">
 Perdeon, karşınızdakilere bakan ekranda sizin seçtiğiniz posteri gösterir.<br>
-Kendi ekranınızı yalnızca siz istediğinizde görürler.
+Paylaşım sırasında açık bildirimler dahil tüm masaüstünüz karşı ekranda görünür.
 </p>
+
+> **Özel bilgileri açmadan önce karşı ekranı kontrol edin.** Perdeon çökerse poster kaybolabilir veya
+> yansıtma sürebilir. Sıkı modda bile sistem uyarıları görünebilir. Bilgilerin görünmesi sakıncalıysa
+> karşı ekranın bağlantısını kesin. [Kurtarma nasıl çalışır?](docs/PRIVACY_AND_SECURITY.md#5-video-and-failure-boundaries)
 
 <p align="center">
   <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-macos-universal.dmg"><img src="docs/images/download-macos.tr.svg" width="256" height="64" alt="macOS için indir (DMG, Deneysel)"></a>
@@ -113,18 +117,19 @@ bakın. Aşağıdaki bağlantılar yayımlanmış sürüme gider.
   </tr>
 </table>
 
-- **Görüşme odaları ve ofisler:** planı, raporu veya teklifi sırası gelince gösterin, öncesinde hiçbir şey görünmesin.
+- **Toplantı odaları ve ofisler:** karşılama posterinden plana veya teklife geçin.
 - **Danışmalar ve bekleme salonları:** aynı bilgisayar iş görürken karşıda bir karşılama ekranı dursun.
 - **Sınıflar ve toplantı odaları:** sunum açılana kadar projeksiyonda kapak sayfası kalsın.
 - **Mağazalar ve tezgâhlar:** müşteri ekranında kampanyanız, sizin ekranınızda kasanız olsun.
 
 ## Kurulum
 
-İki ekran gerekir. Sisteminize uygun dosyayı indirip açın, sonra **Perdeon**'u diğer programlar gibi başlatın. Ekranlarınızı
-bulur ve posterin hangisinde duracağını sorar.
+İki ekran bağlayın. [İndirdiğiniz dosyayı doğruladıktan](docs/INSTALLATION.tr.md#indirilen-dosyayı-doğrulamak)
+sonra açın. Perdeon, posteri hangi ekranda göstermek istediğinizi sorar.
 
-Paketlerde Microsoft veya Apple imzası yok, bu yüzden Windows ve macOS bir kez uyarır.
-[Uyarı ne anlama geliyor?](docs/INSTALLATION.tr.md#ilk-açılıştan-önce)
+0.3.0-beta.2 sürümünde uygulama içi güncelleyici ve bağımsız paket imzası yok.
+İlk geçişte [0.4 betasını ayrıca doğrulayın](docs/INSTALLATION.tr.md#ilk-açılıştan-önce).
+Paket yöneticisiyle kurduysanız yine onu kullanın.
 
 ### macOS
 
@@ -135,7 +140,7 @@ macOS 12 ve sonrası, Apple Silicon ve Intel. **Deneysel.** [Adımlar](docs/INST
 ### Windows
 
 [Kurulum programını indirin](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-windows-x64-setup.exe)
-ve açın. *Windows kişisel bilgisayarınızı korudu* yazısında *Ek bilgi*, ardından *Yine de çalıştır*'ı seçin. Windows 11'de
+ve kaynağını kontrol edin. Windows zararlı yazılım bildirirse veya doğrulama başarısız olursa durun. Windows 11'de
 **Beta**, Windows 10'da **Deneysel**. [Adımlar](docs/INSTALLATION.tr.md#windows)
 
 Kurmadan kullanmak için
@@ -249,7 +254,7 @@ Sanal ekran gerçek monitörün yerini tutmaz. Tam test henüz hiçbir sistemde 
 - 0.4’te Ayarlar’dan otomatik kontrol ve indirmeyi ayrı ayrı seçebilirsiniz. Uygulamayı ne zaman kapatıp
   güncellemeyi kuracağınıza siz karar verirsiniz. Paket yöneticisiyle kurduysanız yine onu kullanın.
 - Ekran okuyucular pencereyi henüz görmüyor. Klavye her yerde çalışır.
-- Paylaşım sırasında çökerse ekranlar, Perdeon yeniden başlayana kadar aynı görüntüde kalabilir.
+- Çökme sonrası kurtarma başarısız olabilir. Ekranı yeniden bağladığınızda, uyandırdığınızda veya sistemi yeniden başlattığınızda iki ekranı da kontrol edin.
 - Windows'ta paylaşım, bağlı bütün ekranların katılmasını ister.
 - macOS'ta servis sürekli olarak bir işlemci çekirdeğinin yaklaşık %2-3'ünü kullanır.
 
@@ -285,8 +290,9 @@ Birlikte gelen MCP sunucusu bilgisayarınızda, standart girdi ve çıktı üzer
 ## Gizlilik
 
 Ekran denetimi çevrimdışı çalışır. Hesap, telemetri ve reklam yoktur. 0.4’ten itibaren elle kontrol ettiğinizde veya
-otomatik kontrolü açtığınızda Perdeon GitHub Releases’a bağlanır. Posterleriniz ve ayarlarınız bilgisayarınızda kalır.
-Servis durursa perde kalkabilir ve yansıtma açık kalabilir. [Gizlilik ve güvenlik](docs/PRIVACY_AND_SECURITY.md) (İngilizce)
+otomatik kontrolü açtığınızda Perdeon GitHub Releases’a bağlanır. Perdeon posterlerinizi ve ayarlarınızı yüklemez.
+Poster ekran kaydını engellemez. Standart modda pencereler posterin üstünde açılabilir. Perdeon’dan çıktığınızda
+poster kapanır. [Gizlilik ve güvenlik](docs/PRIVACY_AND_SECURITY.md) (İngilizce)
 
 ## Katkı ve lisans
 

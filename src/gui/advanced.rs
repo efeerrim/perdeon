@@ -9,7 +9,7 @@ use crate::config::{
 use crate::core::capabilities::DisplayServerKind;
 use crate::gui::app::SettingsApp;
 use crate::gui::theme::Palette;
-use crate::gui::widgets::{card, scroll_page, section_header, seg_button, text_field};
+use crate::gui::widgets::{card, note, scroll_page, section_header, seg_button, text_field};
 use crate::platform::list_running_processes_platform;
 
 const PRESET_PROCESSES: &[(&str, &str)] = &[
@@ -293,6 +293,14 @@ impl SettingsApp {
                     self.config.poster.protection_mode = ProtectionMode::Strict;
                 }
             });
+            note(
+                ui,
+                p,
+                lang.t(
+                    "Sıkı modda bile sistem uyarıları görünebilir. Poster ekranı kilitlemez.",
+                    "System alerts may appear even in strict mode. The poster does not lock the screen.",
+                ),
+            );
             if self.config.poster.protection_mode == ProtectionMode::Strict {
                 let mut evac = self.config.poster.evacuate_windows.unwrap_or(true);
                 if ui

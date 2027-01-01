@@ -71,8 +71,8 @@ Recommends: libegl1, libgl1, libwayland-client0, libwayland-egl1, libx11-6, libx
 Maintainer: Perdeon Contributors <noreply@github.com>
 Homepage: https://github.com/efeerrim/perdeon
 Description: show a poster on your second screen
- Perdeon shows a poster on the screen that faces other people and shares your
- own screen only when you want it to, by hand or while a chosen program is open.
+ Perdeon shows a poster on the second screen. It can mirror your desktop
+ on request or while a program you choose is open.
  It comes with a window, a command line and a local MCP server.
 EOF
 

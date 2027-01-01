@@ -189,8 +189,8 @@ impl SettingsApp {
             self,
             lang.t("Perdeon'a hoş geldiniz", "Welcome to Perdeon"),
             lang.t(
-                "Perdeon, karşınızdakilere bakan ekranda sizin seçtiğiniz bir poster gösterir. Kendi ekranınızı yalnızca siz istediğinizde görürler.",
-                "Perdeon shows a poster of your choice on the screen that faces other people. They see your own screen only when you want them to.",
+                "Karşı ekranda bir poster gösterin. Paylaşım başladığında masaüstünüzün tamamı o ekranda görünür.",
+                "Show a poster on the other screen. When sharing starts, that screen shows your entire desktop.",
             ),
         );
         let screens = self.screen_list();
@@ -202,14 +202,7 @@ impl SettingsApp {
         };
         stage(ui, p, lang, &screens, poster, 260.0);
         ui.add_space(12.0);
-        note(
-            ui,
-            p,
-            lang.t(
-                "Birkaç kısa adımda ekranlarınızı ve posterinizi ayarlayacağız. Hepsini sonradan değiştirebilirsiniz.",
-                "A few short steps set up your screens and your poster. You can change everything later.",
-            ),
-        );
+        note(ui, p, lang.exposure_warning());
         ui.add_space(8.0);
         if self.language_choice(ui) {
             self.apply_look(ctx);

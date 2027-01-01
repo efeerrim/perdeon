@@ -120,6 +120,9 @@ impl SettingsApp {
 
         let height = (ctx.screen_rect().height() * 0.38).clamp(190.0, 300.0);
         stage(ui, p, lang, &screens, self.other_screen(), height);
+        if screens.len() > 1 {
+            note(ui, p, lang.exposure_warning());
+        }
         ui.add_space(8.0);
         self.mode_tiles(ui, ctx);
         ui.add_space(8.0);
@@ -191,8 +194,8 @@ impl SettingsApp {
             return (
                 lang.t("Poster henüz görünmüyor", "The poster is not showing yet"),
                 lang.t(
-                    "Karşı ekran şu anda masaüstünüzün devamı. Paylaşmadığınız sürece kendi ekranınız görünmez.",
-                    "The other screen is still part of your desktop. Your own screen is not visible there until you share it.",
+                    "Karşı ekran masaüstünüzün devamı. Oradaki pencereler ve bildirimler görünebilir.",
+                    "The other screen extends your desktop. Windows and notifications on it may be visible.",
                 )
                 .to_owned(),
             );
@@ -201,8 +204,8 @@ impl SettingsApp {
         match status.mode {
             EffectiveMode::Poster => (
                 lang.t(
-                    "Karşı ekranda poster görünüyor",
-                    "The other screen shows your poster",
+                    "Poster modu açık",
+                    "Poster mode is on",
                 ),
                 if automatic {
                     let apps = self.app_sentence();
@@ -482,8 +485,8 @@ impl SettingsApp {
                 mode: RequestedMode::Poster,
                 title: lang.t("Poster göster", "Show poster"),
                 text: poster.unwrap_or(lang.t(
-                    "Karşı ekranda posteriniz durur, siz rahatça çalışırsınız.",
-                    "The other screen shows your poster while you work in private.",
+                    "Karşı ekrana poster koyar. Ekran kaydını engellemez.",
+                    "Shows a poster on the other screen. It cannot block screen capture.",
                 )),
                 enabled: poster.is_none(),
             },

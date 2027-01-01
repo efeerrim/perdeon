@@ -16,8 +16,12 @@
 
 <p align="center">
 Perdeon shows a poster of your choice on the screen that faces other people.<br>
-They see your own screen only when you want them to.
+Sharing mirrors your entire desktop, including any visible notifications.
 </p>
+
+> **Before opening sensitive information**, check the audience display. A crash can remove the poster or
+> leave mirroring on. System alerts may appear even in strict mode. Disconnect the display if disclosure
+> would be unsafe. [How recovery works](docs/PRIVACY_AND_SECURITY.md#5-video-and-failure-boundaries)
 
 <p align="center">
   <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-macos-universal.dmg"><img src="docs/images/download-macos.en.svg" width="256" height="64" alt="Download for macOS (DMG, Experimental)"></a>
@@ -113,18 +117,19 @@ The links below still point to the published version.
   </tr>
 </table>
 
-- **Consulting rooms and offices:** show a plan, a report or an offer when you get to it, and nothing before that.
+- **Meetings and offices:** switch from a welcome poster to a plan or proposal.
 - **Receptions and waiting rooms:** a welcome screen, while the same computer does the work.
 - **Classrooms and meeting rooms:** a title page on the projector until the presentation opens.
 - **Shops and counters:** your offer on the customer screen, your till on yours.
 
 ## Installation
 
-You need two screens. Download the file for your system, open it, then open **Perdeon** like any other program. It finds
-your screens and asks which one should show the poster.
+Connect two screens. [Verify the download](docs/INSTALLATION.md#checking-a-download) before opening it.
+Perdeon asks which screen should show the poster.
 
-Microsoft and Apple have not signed these packages, so Windows and macOS warn once.
-[What the warning means](docs/INSTALLATION.md#before-the-first-start)
+Upgrading from 0.3.0-beta.2? That beta has no built-in updater or independent package signature.
+For the first upgrade, [verify the 0.4 beta separately](docs/INSTALLATION.md#before-the-first-start).
+Stay with your package manager if it installed Perdeon.
 
 ### macOS
 
@@ -135,7 +140,7 @@ For macOS 12 or later, Apple Silicon and Intel. **Experimental.** [Steps](docs/I
 ### Windows
 
 [Download the installer](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-windows-x64-setup.exe)
-and open it. At *Windows protected your PC* choose *More info*, then *Run anyway*. **Beta** on Windows 11, **Experimental**
+and check its origin. Stop if Windows reports malware or the file fails verification. **Beta** on Windows 11, **Experimental**
 on Windows 10. [Steps](docs/INSTALLATION.md#windows)
 
 To use Perdeon without installing it, unpack the
@@ -251,7 +256,7 @@ Virtual screens are not real monitors. No system has been through the complete t
 - In 0.4, choose automatic checks and downloads separately in Settings. You decide when to quit and install.
   If a package manager installed Perdeon, use it for upgrades.
 - Screen readers do not see the window yet. The keyboard works everywhere.
-- After a crash while sharing, the screens can stay mirrored until Perdeon starts again.
+- Recovery after a crash can fail. Check the actual displays after reconnecting, waking or restarting.
 - On Windows, sharing needs all connected screens to take part.
 - On macOS, the service uses about 2 to 3% of one processor core all the time.
 
@@ -287,8 +292,9 @@ The built-in MCP server runs on your computer over standard input and output. It
 ## Privacy
 
 Screen controls work offline, without accounts, telemetry or ads. Starting with 0.4, a manual or enabled automatic
-check contacts GitHub Releases. Your posters and settings stay on your computer. If the service stops, the curtain
-can disappear and a mirror can stay on. [Privacy and security in detail](docs/PRIVACY_AND_SECURITY.md)
+check contacts GitHub Releases. Perdeon does not upload posters or settings. A poster cannot prevent screen
+capture. Normal windows can cover it in standard mode. Quitting removes the poster.
+[Privacy and security in detail](docs/PRIVACY_AND_SECURITY.md)
 
 ## Contributing and License
 

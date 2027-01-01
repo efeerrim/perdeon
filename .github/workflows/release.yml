@@ -34,11 +34,14 @@ jobs:
             echo 'Configure PERDEON_UPDATE_PUBLIC_KEY with the public Ed25519 Minisign key before release.' >&2
             exit 1
           }
+          printf '%s\n' "$PERDEON_UPDATE_PUBLIC_KEY" | sha256sum --strict -c packaging/update-key.sha256
       # Debian 11 container: GUI & headless binaries (GLIBC floor checked), .deb & tarballs.
       - name: Build GLIBC 2.31-compatible Linux packages
         env:
           RELEASE_VERSION: ${{ inputs.version }}
         run: ./packaging/linux/build-glibc-compat.sh "$RELEASE_VERSION"
+      - name: Check that the release carries the exact media sources and recipe
+        run: ./packaging/media/verify-source.sh dist/linux/media-source.tar.gz
       # Not signed here: the key of the package repository stays outside GitHub.
       - name: Source archive and .rpm from the same program
         env:

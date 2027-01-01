@@ -4,6 +4,19 @@ Perdeon itself is under **GPL-3.0-or-later** (see [`LICENSE`](LICENSE)). The par
 
 This notice covers all **444** direct and transitive Rust crate dependencies resolved by `cargo metadata --format-version 1 --all-features --locked` across Linux, Windows, and macOS (including optional `gui`, `tray`, `notify`, and `wayland` features), as well as all embedded default fonts bundled in GUI builds via `epaint_default_fonts`.
 
+## Standalone video tools
+
+The portable archives, AppImages, Windows installer and macOS app use separate [FFmpeg](https://ffmpeg.org/)
+9.1 programs (`ffmpeg`, `ffprobe`, `ffplay`), copyright the FFmpeg developers, under LGPL-2.1-or-later.
+The player also uses [SDL](https://www.libsdl.org/license.php) 2.32.10 under the zlib license.
+Perdeon runs these tools as processes. Its executable does not link to their libraries.
+
+The `media` directory (`Contents/Resources/media` on macOS) contains `NOTICE.txt`, `FFmpeg-LGPL.txt`
+and `SDL2-LICENSE.txt`. The same [release](https://github.com/efeerrim/perdeon/releases) provides
+`media-source.tar.gz` with both unchanged source archives and the script to rebuild the tools, including
+their static libraries. You may modify, rebuild, replace and debug the tools under their licenses.
+The DEB, RPM and Arch recipes rely on distribution packages whose versions and build options can differ.
+
 ## 1. Embedded Fonts (GUI Builds via `epaint_default_fonts`)
 
 GUI builds (`--features gui`, enabled by default) embed four open-source fonts from `epaint_default_fonts`. Headless builds (`--no-default-features`) do not embed these fonts.

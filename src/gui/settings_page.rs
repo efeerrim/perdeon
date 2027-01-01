@@ -92,6 +92,14 @@ impl SettingsApp {
                 }
             });
             note(ui, p, removal_note(lang));
+            note(
+                ui,
+                p,
+                lang.t(
+                    "Video için FFmpeg kullanılır. Birlikte dağıtılan FFmpeg (LGPL 2.1+) ve SDL2 (zlib) kaynakları sürüm sayfasındaki media-source.tar.gz dosyasındadır.",
+                    "Video uses FFmpeg. For bundled FFmpeg (LGPL 2.1+) and SDL2 (zlib), see media-source.tar.gz on the release page.",
+                ),
+            );
         });
     }
 

@@ -3,15 +3,13 @@ macOS @MIN_MACOS@ ve üzeri. Kurulum yapmaz.
 
 
 BAŞLAMADAN
-  1. ZIP dosyasını çift tıklayın ve oluşan klasörü açın.
+  1. ZIP'in SHA-256 özetini ayrı, güvenilir bir kanaldan doğrulayın. Ardından arşivi açın.
   2. İkinci ekranı takın. Sistem Ayarları > Ekranlar bölümünde yansıtma kapalı olsun.
   3. Açık belgelerinizi kaydedin. Çalışan bir Perdeon varsa kapatın.
-  4. Paket Apple tarafından onaylı değildir, bu yüzden macOS ilk açılışta engeller.
-     Bir kez izin vermek için Terminal'i açın, şunu yazın (sonunda bir boşluk var):
-         xattr -dr com.apple.quarantine 
-     Bu klasörü Terminal penceresine sürükleyin ve Enter'a basın. İzin yalnızca bu klasör içindir.
-     Terminal kullanmadan: dosyayı çift tıklayın, uyarıyı kapatın, Sistem Ayarları >
-     Gizlilik ve Güvenlik > "Yine de Aç" deyin.
+  4. Paketin Apple noter onayı yok. Gatekeeper'ı açık tutun. Her araç ayrı denetlenebilir.
+     Yalnızca tanınmayan geliştirici uyarısında ve doğruladığınız dosyaya güveniyorsanız
+     Sistem Ayarları > Gizlilik ve Güvenlik altında o dosya için "Yine de Aç" çıkabilir.
+     Seçenek yoksa, dosya hasarlıysa veya zararlı yazılım uyarısı varsa testi bırakın.
 
 
 SIRAYLA ÇİFT TIKLAYIN
@@ -26,7 +24,7 @@ SIRAYLA ÇİFT TIKLAYIN
 
 
 EKRAN BOZUK KALIRSA
-  1. 20 saniye bekleyin. Güvenlik bekçisi düzeni kendiliğinden geri alır.
+  1. Özel bilgiler görünüyorsa ekranı hemen ayırın. Gözcü düzeni geri almayı dener.
   2. 0-KURTARMA dosyasını çift tıklayın. Test bitmiş ya da Mac yeniden açılmış olsa da çalışır.
   3. Ekran görünmüyorsa ikinci ekranın kablosunu çıkarın. Olmazsa oturumu kapatıp açın.
 

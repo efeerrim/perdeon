@@ -512,7 +512,7 @@ impl SettingsApp {
                 ok: result.is_ok(),
                 message: match (&result, mode) {
                     (Ok(()), RequestedMode::Poster) => {
-                        lang.t("Poster gösteriliyor.", "The poster is showing.")
+                        lang.t("Poster modu açık.", "Poster mode is on.")
                     }
                     (Ok(()), RequestedMode::Mirror) => {
                         lang.t("Ekranınız paylaşılıyor.", "Your screen is shared.")
