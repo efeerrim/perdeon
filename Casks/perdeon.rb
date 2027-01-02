@@ -1,6 +1,6 @@
 cask "perdeon" do
   version "0.4.0-beta.1"
-  sha256 "8b030d79a4a9ebbf76275a024c1690860d560c17734f67b152b4dabffec70415"
+  sha256 "f621301f886cfe763be5539c15617a95faefe0ec585216868ec8026a9342bf40"
 
   url "https://github.com/efeerrim/perdeon/releases/download/v#{version}/Perdeon-#{version}-macos-universal.dmg"
   name "Perdeon"
@@ -25,9 +25,6 @@ cask "perdeon" do
       trash:     "~/Library/Application Support/Perdeon"
 
   caveats <<~EOS
-    This build lacks Apple notarization. Keep Gatekeeper enabled and verify the source
-    before opening Perdeon. See https://github.com/efeerrim/perdeon/blob/main/docs/INSTALLATION.md#macos
-
     Finish sharing and quit Perdeon before updating. Open it again afterwards.
   EOS
 end
