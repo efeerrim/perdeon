@@ -4,7 +4,7 @@
 # Usage: build-glibc-compat.sh [VERSION] [DEB_ARCH]
 set -euo pipefail
 
-VERSION="${1:-0.3.0-beta.2}"
+VERSION="${1:-0.4.0-beta.1}"
 ARCH="${2:-amd64}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 

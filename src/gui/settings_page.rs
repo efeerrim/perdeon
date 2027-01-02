@@ -27,6 +27,8 @@ impl SettingsApp {
                 "Changes are saved automatically.",
             ),
         );
+        self.update_settings(ui, ctx);
+        ui.add_space(12.0);
         card(ui, p, |ui| {
             heading(ui, p, 15.0, lang.t("Ekranlar", "Screens"));
             let screens = self.screen_list();
@@ -90,8 +92,14 @@ impl SettingsApp {
                 }
             });
             note(ui, p, removal_note(lang));
-            let version = env!("CARGO_PKG_VERSION");
-            note(ui, p, &format!("{} {version}", lang.t("Sürüm", "Version")));
+            note(
+                ui,
+                p,
+                lang.t(
+                    "Video için FFmpeg kullanılır. Birlikte dağıtılan FFmpeg (LGPL 2.1+) ve SDL2 (zlib) kaynakları sürüm sayfasındaki media-source.tar.gz dosyasındadır.",
+                    "Video uses FFmpeg. For bundled FFmpeg (LGPL 2.1+) and SDL2 (zlib), see media-source.tar.gz on the release page.",
+                ),
+            );
         });
     }
 

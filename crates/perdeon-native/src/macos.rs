@@ -42,11 +42,11 @@ use objc2::runtime::AnyObject;
 use objc2::{declare_class, msg_send, msg_send_id, mutability, sel, ClassType, DeclaredClass};
 use objc2_app_kit::{
     NSApplication, NSApplicationActivationOptions, NSApplicationActivationPolicy,
-    NSBackingStoreType, NSCellImagePosition, NSColor, NSControlStateValueOff,
-    NSControlStateValueOn, NSEvent, NSEventMask, NSEventModifierFlags, NSEventType, NSImage,
-    NSImageScaling, NSImageView, NSMenu, NSMenuItem, NSPanel, NSRunningApplication, NSScreen,
-    NSStatusBar, NSStatusItem, NSVariableStatusItemLength, NSWindowCollectionBehavior,
-    NSWindowStyleMask, NSWorkspace, NSWorkspaceDidWakeNotification,
+    NSBackingStoreType, NSBitmapImageRep, NSCellImagePosition, NSColor, NSControlStateValueOff,
+    NSControlStateValueOn, NSDeviceRGBColorSpace, NSEvent, NSEventMask, NSEventModifierFlags,
+    NSEventType, NSImage, NSImageScaling, NSImageView, NSMenu, NSMenuItem, NSPanel,
+    NSRunningApplication, NSScreen, NSStatusBar, NSStatusItem, NSVariableStatusItemLength,
+    NSWindowCollectionBehavior, NSWindowStyleMask, NSWorkspace, NSWorkspaceDidWakeNotification,
     NSWorkspaceWillSleepNotification,
 };
 use objc2_foundation::{
@@ -915,7 +915,7 @@ pub enum PointerKeeper {
 /// Lists running processes owned by the current effective UID via `libproc` (`proc_listallpids` +
 /// `PROC_PIDTBSDINFO` + `proc_pidpath`/`proc_name`).
 #[allow(unsafe_code)]
-pub fn list_user_processes() -> Vec<String> {
+pub fn user_processes() -> Vec<(u32, u32, String)> {
     let my_uid = unsafe { libc::geteuid() };
     let self_pid = std::process::id() as c_int;
 
@@ -991,14 +991,9 @@ pub fn list_user_processes() -> Vec<String> {
         };
 
         if let Some(s) = proc_str {
-            if !s.is_empty() && !s.eq_ignore_ascii_case("perdeon") {
-                names.push(s);
-            }
+            names.push((pid as u32, bsd_info.pbi_ppid, s));
         }
     }
-
-    names.sort();
-    names.dedup();
     names
 }
 
@@ -1079,7 +1074,36 @@ pub struct MacOsPosterSpec {
     pub rect: NativeRect,
     pub strict_above: bool,
     pub background_rgba: [u8; 4],
-    pub png_bytes: Option<Vec<u8>>,
+    pub rgba: Option<Arc<Vec<u8>>>,
+}
+
+// AppKit allocates and owns the destination. Never lend it a pointer into a dropped frame.
+#[allow(unsafe_code)]
+fn poster_image(spec: &MacOsPosterSpec, size: NSSize) -> Option<Retained<NSImage>> {
+    let pixels = spec.rgba.as_ref()?;
+    let (width, height) = (spec.rect.width as usize, spec.rect.height as usize);
+    let row = width.checked_mul(4)?;
+    if pixels.is_empty() || row.checked_mul(height)? != pixels.len() {
+        return None;
+    }
+    // SAFETY: this is a single 8-bit RGBA plane owned by the retained representation.
+    // Check both the stride and the actual allocation before copying the exact-length slice.
+    unsafe {
+        let rep = NSBitmapImageRep::initWithBitmapDataPlanes_pixelsWide_pixelsHigh_bitsPerSample_samplesPerPixel_hasAlpha_isPlanar_colorSpaceName_bytesPerRow_bitsPerPixel(
+            NSBitmapImageRep::alloc(), std::ptr::null_mut(), width as isize, height as isize,
+            8, 4, true, false, NSDeviceRGBColorSpace, row as isize, 32)?;
+        let dst = rep.bitmapData();
+        if dst.is_null()
+            || rep.bytesPerRow() != row as isize
+            || rep.bytesPerPlane() < pixels.len() as isize
+        {
+            return None;
+        }
+        std::ptr::copy_nonoverlapping(pixels.as_ptr(), dst, pixels.len());
+        let image = NSImage::initWithSize(NSImage::alloc(), size);
+        image.addRepresentation(&rep);
+        Some(image)
+    }
 }
 
 /// The standard curtain lies just above the desktop icons. The strict one lies above all that belongs
@@ -1098,7 +1122,7 @@ fn curtain_level(strict_above: bool) -> isize {
 /// Manages borderless non-activating `NSPanel` poster surfaces across macOS Spaces on the main thread.
 #[derive(Default)]
 pub struct MacOsPosterHost {
-    panels: HashMap<String, Retained<NSPanel>>,
+    panels: HashMap<String, (Retained<NSPanel>, Retained<NSImageView>)>,
 }
 
 impl MacOsPosterHost {
@@ -1120,7 +1144,7 @@ impl MacOsPosterHost {
             return;
         }
         autoreleasepool(|_| {
-            for (_, panel) in self.panels.drain() {
+            for (_, (panel, _)) in self.panels.drain() {
                 panel.orderOut(None);
                 panel.close();
             }
@@ -1137,8 +1161,10 @@ impl MacOsPosterHost {
         };
 
         autoreleasepool(|_| {
-            let app = NSApplication::sharedApplication(mtm);
-            app.setActivationPolicy(NSApplicationActivationPolicy::Accessory);
+            if self.panels.is_empty() {
+                NSApplication::sharedApplication(mtm)
+                    .setActivationPolicy(NSApplicationActivationPolicy::Accessory);
+            }
 
             let target_names: Vec<&str> = specs.iter().map(|s| s.output_name.as_str()).collect();
             let stale: Vec<String> = self
@@ -1148,7 +1174,7 @@ impl MacOsPosterHost {
                 .cloned()
                 .collect();
             for name in stale {
-                if let Some(panel) = self.panels.remove(&name) {
+                if let Some((panel, _)) = self.panels.remove(&name) {
                     panel.orderOut(None);
                     panel.close();
                 }
@@ -1164,31 +1190,40 @@ impl MacOsPosterHost {
                 );
 
                 let style = NSWindowStyleMask::Borderless | NSWindowStyleMask::NonactivatingPanel;
-                let panel = self
-                    .panels
-                    .entry(spec.output_name.clone())
-                    .or_insert_with(|| unsafe {
-                        let p = NSPanel::initWithContentRect_styleMask_backing_defer(
-                            mtm.alloc::<NSPanel>(),
-                            frame,
-                            style,
-                            NSBackingStoreType::NSBackingStoreBuffered,
-                            false,
-                        );
-                        p.setOpaque(true);
-                        p.setHasShadow(false);
-                        p.setHidesOnDeactivate(false);
-                        p.setIgnoresMouseEvents(false);
-                        p.setCollectionBehavior(
-                            NSWindowCollectionBehavior::CanJoinAllSpaces
-                                | NSWindowCollectionBehavior::Stationary
-                                | NSWindowCollectionBehavior::IgnoresCycle
-                                | NSWindowCollectionBehavior::FullScreenAuxiliary,
-                        );
-                        p
-                    });
+                let (panel, view) =
+                    self.panels
+                        .entry(spec.output_name.clone())
+                        .or_insert_with(|| unsafe {
+                            let p = NSPanel::initWithContentRect_styleMask_backing_defer(
+                                mtm.alloc::<NSPanel>(),
+                                frame,
+                                style,
+                                NSBackingStoreType::NSBackingStoreBuffered,
+                                false,
+                            );
+                            p.setReleasedWhenClosed(false);
+                            p.setOpaque(true);
+                            p.setHasShadow(false);
+                            p.setHidesOnDeactivate(false);
+                            p.setIgnoresMouseEvents(false);
+                            p.setCollectionBehavior(
+                                NSWindowCollectionBehavior::CanJoinAllSpaces
+                                    | NSWindowCollectionBehavior::Stationary
+                                    | NSWindowCollectionBehavior::IgnoresCycle
+                                    | NSWindowCollectionBehavior::FullScreenAuxiliary,
+                            );
+                            let iv = NSImageView::initWithFrame(
+                                mtm.alloc::<NSImageView>(),
+                                NSRect::new(NSPoint::new(0.0, 0.0), frame.size),
+                            );
+                            iv.setImageScaling(NSImageScaling::NSImageScaleAxesIndependently);
+                            p.setContentView(Some(&iv));
+                            (p, iv)
+                        });
 
-                panel.setFrame_display(frame, true);
+                if panel.frame() != frame {
+                    panel.setFrame_display(frame, true);
+                }
                 panel.setLevel(curtain_level(spec.strict_above));
 
                 unsafe {
@@ -1200,21 +1235,8 @@ impl MacOsPosterHost {
                     );
                     panel.setBackgroundColor(Some(&bg));
 
-                    if let Some(png) = &spec.png_bytes {
-                        let data = NSData::with_bytes(png);
-                        if let Some(img) = NSImage::initWithData(NSImage::alloc(), &data) {
-                            let iv = NSImageView::initWithFrame(
-                                mtm.alloc::<NSImageView>(),
-                                NSRect::new(NSPoint::new(0.0, 0.0), frame.size),
-                            );
-                            iv.setImage(Some(&img));
-                            iv.setImageScaling(NSImageScaling::NSImageScaleProportionallyUpOrDown);
-                            panel.setContentView(Some(&iv));
-                        }
-                    } else {
-                        panel.setContentView(None);
-                    }
-
+                    let image = poster_image(spec, frame.size);
+                    view.setImage(image.as_deref());
                     panel.orderFrontRegardless();
                 }
             }
@@ -1294,6 +1316,14 @@ impl MacOsSharedBridge {
     #[allow(unsafe_code)]
     fn push(&self, cmd: MacOsMainCommand) {
         if let Ok(mut q) = self.commands.lock() {
+            // A busy main thread needs only the latest full frame. Never replay a stale
+            // frame after a clear, or keep queuing images while a menu is open.
+            if matches!(
+                cmd,
+                MacOsMainCommand::SyncPosters(_) | MacOsMainCommand::ClearPosters
+            ) {
+                q.retain(|pending| !matches!(pending, MacOsMainCommand::SyncPosters(_)));
+            }
             q.push_back(cmd);
         }
         unsafe {
@@ -1498,8 +1528,11 @@ impl MainThreadUiState {
             self.item_mirror
                 .setTitle(&NSString::from_str(labels.mirror));
             self.item_auto.setTitle(&NSString::from_str(labels.auto));
-            self.item_settings
-                .setTitle(&NSString::from_str(labels.settings));
+            let settings = match state.update {
+                Some(label) => format!("{} · {label}", labels.settings),
+                None => labels.settings.to_owned(),
+            };
+            self.item_settings.setTitle(&NSString::from_str(&settings));
             self.item_quit.setTitle(&NSString::from_str(labels.quit));
 
             self.item_poster
@@ -1524,7 +1557,13 @@ impl MainThreadUiState {
                 // Without the symbol the button keeps its title, "Perdeon".
                 if let Some(symbol) = menu_bar_symbol(state.is_mirror, &state.tooltip) {
                     btn.setImage(Some(&symbol));
-                    btn.setImagePosition(NSCellImagePosition::NSImageOnly);
+                    let marked = state.update.is_some();
+                    btn.setTitle(&NSString::from_str(if marked { "•" } else { "" }));
+                    btn.setImagePosition(if marked {
+                        NSCellImagePosition::NSImageLeft
+                    } else {
+                        NSCellImagePosition::NSImageOnly
+                    });
                 }
                 btn.setToolTip(Some(&NSString::from_str(&state.tooltip)));
             }
@@ -1915,6 +1954,35 @@ pub fn main_display_id() -> CGDirectDisplayID {
 #[allow(unsafe_code)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn appkit_keeps_its_own_video_frame_and_rejects_bad_strides() {
+        autoreleasepool(|_| {
+            let mut spec = MacOsPosterSpec {
+                output_name: "test".into(),
+                rect: NativeRect {
+                    x: 0,
+                    y: 0,
+                    width: 641,
+                    height: 360,
+                },
+                strict_above: true,
+                background_rgba: [0, 0, 0, 255],
+                rgba: Some(Arc::new(vec![255; 641 * 360 * 4])),
+            };
+            let size = NSSize::new(641., 360.);
+            let image = poster_image(&spec, size).expect("a full RGBA video frame");
+            let original = spec.rgba.take().unwrap();
+            assert_eq!(Arc::strong_count(&original), 1);
+            drop(original);
+            assert_eq!(unsafe { image.size() }, size);
+            spec.rgba = Some(Arc::new(vec![0; 640 * 360 * 4]));
+            assert!(poster_image(&spec, size).is_none());
+            spec.rect.width = u32::MAX;
+            spec.rect.height = u32::MAX;
+            assert!(poster_image(&spec, size).is_none());
+        });
+    }
 
     #[test]
     fn the_menu_bar_symbols_are_templates_in_menu_bar_size() {

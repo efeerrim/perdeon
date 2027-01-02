@@ -4,12 +4,15 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Release version tag (e.g. 0.3.0-beta.2)"
+        description: "Release version tag (e.g. 0.4.0-beta.1)"
         required: true
-        default: "0.3.0-beta.2"
+        default: "0.4.0-beta.1"
 
 permissions:
   contents: read
+
+env:
+  PERDEON_UPDATE_PUBLIC_KEY: ${{ vars.PERDEON_UPDATE_PUBLIC_KEY }}
 
 jobs:
   build-linux:
@@ -27,11 +30,18 @@ jobs:
             exit 1
           fi
           ./scripts/privacy-scan.sh
+          [[ "$PERDEON_UPDATE_PUBLIC_KEY" =~ ^RW[A-Za-z0-9+/]{54}$ ]] || {
+            echo 'Configure PERDEON_UPDATE_PUBLIC_KEY with the public Ed25519 Minisign key before release.' >&2
+            exit 1
+          }
+          printf '%s\n' "$PERDEON_UPDATE_PUBLIC_KEY" | sha256sum --strict -c packaging/update-key.sha256
       # Debian 11 container: GUI & headless binaries (GLIBC floor checked), .deb & tarballs.
       - name: Build GLIBC 2.31-compatible Linux packages
         env:
           RELEASE_VERSION: ${{ inputs.version }}
         run: ./packaging/linux/build-glibc-compat.sh "$RELEASE_VERSION"
+      - name: Check that the release carries the exact media sources and recipe
+        run: ./packaging/media/verify-source.sh dist/linux/media-source.tar.gz
       # Not signed here: the key of the package repository stays outside GitHub.
       - name: Source archive and .rpm from the same program
         env:
@@ -136,7 +146,7 @@ jobs:
           retention-days: 7
 
   checksums-and-provenance:
-    name: Unified SHA256SUMS & Build Provenance Attestation
+    name: Checksums and provenance for offline developer signing
     needs: [build-linux, build-windows, build-macos]
     runs-on: ubuntu-latest
     permissions:
@@ -155,7 +165,9 @@ jobs:
             sha256sum -c "$f"
           done
           sha256sum *.deb *.rpm *.tar.gz *.zip *.exe *.dmg | sort -k2 > SHA256SUMS.txt
+          test -s media-source.tar.gz
           cat SHA256SUMS.txt
+          echo 'Before distribution sign SHA256SUMS.txt offline using packaging/sign-updates.sh and include SHA256SUMS.txt.minisig.' >> "$GITHUB_STEP_SUMMARY"
       - name: Generate SLSA build provenance attestations
         uses: actions/attest-build-provenance@96b4a1ef7235a096b17240c259729fdd70c83d45 # v2
         with:

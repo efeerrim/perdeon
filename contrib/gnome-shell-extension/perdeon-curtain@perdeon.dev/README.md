@@ -8,13 +8,19 @@ If you want secondary display poster curtains on **GNOME Wayland (GNOME Shell 45
 
 ## Tested Versions
 
-GNOME Shell **48.7** and **51.2**, both headless with two virtual monitors (`scripts/qa-containers/run.sh gnome-extension gnome-arch-extension`). Versions 45–47, 49 and 50 were not run, and no version was tested on physical monitors.
+GNOME Shell **46.0** ran bridge 1.4 with two virtual monitors and software rendering. A local
+video and both animated presets changed the secondary pixels. Pausing held the image. Earlier
+static and mirroring tests used 48.7 and 51.2. Moving posters still need verification on those
+versions and on physical monitors.
 
 ## What It Does
 
 - Shows one curtain per connector and keeps it on its monitor when the layout or the scale changes.
 - Removes a curtain when its monitor is unplugged, switched off or mirrored onto the primary one.
-- Removes all curtains of a Perdeon daemon that exits or crashes.
+- Receives video frames as sealed memory files on the session bus. The sender must own the curtain
+  and present the active stream token. Older bridges show a still frame.
+- Clears the owner's curtains on clean exit. On an unexpected disconnect a strict secondary curtain
+  stays black until handoff or a two-second timeout. If recovery takes longer the desktop can appear.
 - Keeps the curtains of several Perdeon daemons apart: each one sees and removes only its own.
 - GNOME Shell switches extensions off while the screen is locked. The curtains disappear then and return after unlocking.
 

@@ -16,7 +16,7 @@ for sh_file in \
     packaging/lib/*.sh packaging/linux/*.sh packaging/aur/PKGBUILD packaging/repo/*.sh packaging/macos/*.sh \
     packaging/rc/*.sh packaging/rc/linux/*.sh packaging/rc/linux/*.sh.in \
     packaging/rc/macos/*.command packaging/rc/macos/*.command.in \
-    scripts/privacy-scan.sh; do
+    packaging/media/*.sh packaging/sign-updates.sh scripts/privacy-scan.sh; do
     bash -n "$sh_file"
     echo "  [OK] bash -n $sh_file"
 done
@@ -36,16 +36,28 @@ else
 fi
 
 # 2. Spec, PKGBUILD, Inno Setup, Info.plist, and Homebrew version & license notice checks
-python3 - "$CARGO_VER" <<'PY'
+source packaging/lib/release-env.sh
+[[ "$(perdeon_macos_build_number 0.4.0-beta.1)" == 400.1.1 ]]
+[[ "$(perdeon_macos_build_number 0.4.0-rc.2)" == 400.2.2 ]]
+[[ "$(perdeon_macos_build_number 0.4.0)" == 400.3.0 ]]
+[[ "$(perdeon_macos_build_number 0.4.1-beta.1)" == 401.1.1 ]]
+python3 - "$CARGO_VER" "$(perdeon_macos_build_number "$CARGO_VER")" <<'PY'
 import pathlib, re, sys, plistlib
 
-ver = sys.argv[1]
-rpm_ver = ver.replace("-", "~", 1)
+# The build and its metadata advance first. Recipes/download links stay on real assets
+# until packaging/update-manifests.py receives the new release checksums.
+build = sys.argv[1]
+rpm_ver = build.replace("-", "~", 1)
+ver = re.search(r'^  version "([0-9]+\.[0-9]+\.[0-9]+(?:-[\w.]+)?)"$',
+                pathlib.Path("Casks/perdeon.rb").read_text(), re.M).group(1)
+if ver != build:
+    assert "-" in build, "A final build must point to its published assets"
+    print(f"  [INFO] Building {build}, published downloads use {ver}")
 arch_ver = ver.replace("-", "", 1)
 checks = [
     ("packaging/linux/perdeon.spec", [
         f"Version:        {rpm_ver}",
-        f"%global tag {ver}",
+        f"%global tag {build}",
         "License:        GPL-3.0-or-later",
         "%license LICENSE THIRD_PARTY_LICENSES.md",
         "%prep", "%build", "%install", "%files",
@@ -57,7 +69,8 @@ checks = [
         "THIRD_PARTY_LICENSES.md",
     ]),
     ("packaging/windows/perdeon.iss", [
-        f'#define MyAppVersion "{ver}"',
+        f'#define MyAppVersion "{build}"',
+        "CloseApplications=no", "RestartApplications=no", "PerdeonManaged",
         "perdeon.exe",
         "perdeonw.exe",
         "LICENSE",
@@ -109,6 +122,9 @@ for pl in ["packaging/macos/Info.plist", "packaging/macos/io.perdeon.agent.plist
 
 # The app icon that Info.plist names, up to 1024 pixels
 info = plistlib.loads(pathlib.Path("packaging/macos/Info.plist").read_bytes())
+assert info["CFBundleShortVersionString"] == build.split("-")[0]
+assert re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", info["CFBundleVersion"])
+assert info["CFBundleVersion"] == sys.argv[2]
 icon = pathlib.Path("packaging/macos", info["CFBundleIconFile"] + ".icns")
 data = icon.read_bytes()
 assert data[:4] == b"icns" and b"ic10" in data, f"{icon} is not a complete icon"
@@ -156,6 +172,7 @@ if [[ -x "$BIN_PATH" ]] && command -v dpkg-deb >/dev/null 2>&1; then
     export PERDEON_DIST_DIR="$WORK/dist"
     ./packaging/linux/build-deb.sh "$CARGO_VER" amd64 "$BIN_PATH"
     dpkg-deb --info "$PERDEON_DIST_DIR/perdeon_${CARGO_VER}_amd64.deb" >/dev/null
+    dpkg-deb -f "$PERDEON_DIST_DIR/perdeon_${CARGO_VER}_amd64.deb" Depends | grep -qw ffmpeg
     CONTENTS="$(dpkg-deb --contents "$PERDEON_DIST_DIR/perdeon_${CARGO_VER}_amd64.deb")"
     for required in usr/bin/perdeon usr/lib/systemd/user/perdeon.service doc/perdeon/copyright THIRD_PARTY_LICENSES.md; do
         grep -q "$required" <<<"$CONTENTS" || { echo "Missing $required in .deb!" >&2; exit 1; }
@@ -163,7 +180,16 @@ if [[ -x "$BIN_PATH" ]] && command -v dpkg-deb >/dev/null 2>&1; then
     (cd "$PERDEON_DIST_DIR" && sha256sum -c "perdeon_${CARGO_VER}_amd64.deb.sha256")
     echo "  [OK] .deb build, contents, and SHA-256 verified"
 
+    # This check only stages files. Release builds compile and run the actual helpers.
+    if [[ -z "${PERDEON_MEDIA_DIR:-}" ]]; then
+        export PERDEON_MEDIA_DIR="$WORK/media"
+        mkdir -p "$PERDEON_MEDIA_DIR"
+        touch "$PERDEON_MEDIA_DIR"/{ffmpeg,ffprobe,ffplay,NOTICE.txt,FFmpeg-LGPL.txt,SDL2-LICENSE.txt}
+    fi
     ./packaging/linux/build-appimage.sh "$CARGO_VER" x86_64 "$BIN_PATH"
+    for tool in ffmpeg ffprobe ffplay; do
+        test -x "$PERDEON_DIST_DIR/Perdeon.AppDir/usr/bin/media/$tool"
+    done
     test -x "$PERDEON_DIST_DIR/Perdeon.AppDir/AppRun"
     test -x "$PERDEON_DIST_DIR/Perdeon.AppDir/usr/bin/perdeon"
     test -f "$PERDEON_DIST_DIR/Perdeon.AppDir/usr/share/doc/perdeon/LICENSE"

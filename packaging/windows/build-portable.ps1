@@ -1,7 +1,7 @@
 # Build a portable, self-contained Perdeon Windows x64 archive with SHA-256 verification.
-# Usage: pwsh -File packaging/windows/build-portable.ps1 [-Version 0.3.0-beta.2]
+# Usage: pwsh -File packaging/windows/build-portable.ps1 [-Version 0.4.0-beta.1]
 param(
-    [string]$Version = "0.3.0-beta.2"
+    [string]$Version = "0.4.0-beta.1"
 )
 
 $ErrorActionPreference = "Stop"
@@ -14,8 +14,14 @@ $ZipPath = "$Stage.zip"
 Push-Location $RepoRoot
 try {
     $BinDir = Build-PerdeonRelease $RepoRoot @("perdeon", "perdeonw")
+    & "$PSScriptRoot\build-media.ps1"
     if (Test-Path $Stage) { Remove-Item -Recurse -Force $Stage }
     New-Item -ItemType Directory -Force -Path $Stage | Out-Null
+    $Media = Join-Path $Stage "media"
+    New-Item -ItemType Directory -Path $Media | Out-Null
+    foreach ($File in 'ffmpeg.exe', 'ffprobe.exe', 'ffplay.exe', 'NOTICE.txt', 'FFmpeg-LGPL.txt', 'SDL2-LICENSE.txt') {
+        Copy-Item -LiteralPath (Join-Path "dist\media\windows" $File) -Destination $Media
+    }
 
     Copy-Item (Join-Path $BinDir "perdeon.exe") (Join-Path $Stage "perdeon.exe")
     Copy-Item (Join-Path $BinDir "perdeonw.exe") (Join-Path $Stage "perdeonw.exe")

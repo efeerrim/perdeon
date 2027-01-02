@@ -1,5 +1,23 @@
 # Manual Hardware Verification Matrix
 
+[Türkçe kısa kontrol listesi](BETA_CHECKLIST.tr.md)
+
+## Quick check for 0.4.0-beta.1
+
+Use two extended displays, a private room and sample documents. Disconnect the audience screen immediately
+if anything sensitive appears. Recovery can fail.
+
+- [ ] Verify the package. On Mac, use a browser download with Gatekeeper enabled. Record any block.
+- [ ] Back up settings, end sharing and quit 0.3.0-beta.2. Check the same poster, language and screens after upgrading.
+- [ ] Check the two independent opt-ins and reopen the app. A package manager should keep control of downloads.
+- [ ] Check both moving presets and a local video. Check mute, pause, looping, speed and full coverage.
+- [ ] Mirror a sample document, restore the poster and check alerts, pointer, panels, Dock and menu or tray controls.
+- [ ] Reconnect, sleep and wake. In a safe test account terminate just the service. Record any exposed frames,
+  lingering mirror and recovery. Confirm the layout after quitting.
+
+Record system, CPU, display link, resolution, scale and failing step. Distinguish Apple Silicon from Intel
+and Linux X11 from GNOME Wayland. Remove private details from reports.
+
 Cross-compilation (`cargo check --target ...`) and virtualized `Xvfb` / wire-socket tests verify compilation, protocol framing, state transitions, and X11 basics, **but are not equivalent to physical hardware execution**. Use this matrix together with the test kits built by `packaging/rc/`: they separate the read-only, layout and pointer stages, restore the layout with an independent rescue tool, and write a sanitized report ([`scripts/qa/README.md`](../scripts/qa/README.md)). Turkish step-by-step guide: [`TEST_REHBERI.tr.md`](TEST_REHBERI.tr.md).
 
 > **Important:** Never run experimental tests against production workstations or modify someone else's personal setup. Use dedicated test machines or clean user accounts.

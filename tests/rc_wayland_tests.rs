@@ -669,6 +669,38 @@ fn a_compositor_that_sends_the_size_late_is_waited_for() {
 }
 
 #[test]
+fn video_only_repaints_existing_layers_and_keeps_a_bounded_set_of_buffers() {
+    let area = Rect::new(0, 0, 320, 180);
+    let compositor = MockCompositor::start(true, &[("DP-2", area)]);
+    compositor.state.lock().unwrap().releases_at_once = true;
+    let _env = compositor.env("sway");
+    let mut curtains = LayerShellManager::connect().unwrap();
+    let targets = [("DP-2".to_string(), area)];
+    let cfg = PosterConfig::default();
+    let sig = ArtworkSignature::capture(&cfg);
+    let mut artwork = composed(&cfg, 320, 180);
+    curtains
+        .sync_targets(&targets, &cfg, &HashMap::new())
+        .unwrap();
+    for frame in 1..=16 {
+        artwork.get_mut(&(320, 180)).unwrap().frame = Some(frame);
+        curtains
+            .present_frame(&targets, &cfg, &artwork, &sig)
+            .unwrap();
+        curtains.read_events().unwrap();
+        assert!(compositor.buffers() <= 2);
+    }
+    assert_eq!(compositor.painted().len(), 17);
+    curtains.clear_all();
+    assert!(curtains
+        .present_frame(&targets, &cfg, &artwork, &sig)
+        .is_err());
+    curtains.read_events().unwrap();
+    assert_eq!(compositor.buffers(), 0);
+    assert!(curtains.active_outputs().is_empty());
+}
+
+#[test]
 fn replaced_buffers_are_freed_when_they_were_released_early() {
     let area = Rect::new(0, 0, 320, 180);
     let compositor = MockCompositor::start(true, &[("DP-2", area)]);
@@ -2261,10 +2293,10 @@ fn gnome_extension_older_than_the_program_still_works_and_is_pointed_out() {
     let source =
         include_str!("../contrib/gnome-shell-extension/perdeon-curtain@perdeon.dev/extension.js");
     assert!(source.contains(&format!("EXT_VERSION = '{GNOME_CURTAIN_VERSION}'")));
-    assert!(["1.0", "1.1", "1.2", "?"]
+    assert!(["1.0", "1.1", "1.2", "1.3", "1.3.1", "?"]
         .iter()
         .all(|v| is_outdated_curtain_extension(v)));
-    assert!(!["1.3", "1.3.1", "1.10", "2.0"]
+    assert!(!["1.4", "1.4.1", "1.10", "2.0"]
         .iter()
         .any(|v| is_outdated_curtain_extension(v)));
 

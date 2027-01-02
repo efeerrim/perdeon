@@ -4,7 +4,7 @@
 set -euo pipefail
 umask 022
 
-VERSION="${1:-0.3.0-beta.2}"
+VERSION="${1:-0.4.0-beta.1}"
 ARCH="${2:-amd64}"
 # "~" sorts a pre-release before the final version: 0.3.0 upgrades 0.3.0~beta.2. The file name keeps
 # the "-", because GitHub replaces "~" in the names of downloads.
@@ -65,13 +65,14 @@ Section: utils
 Priority: optional
 Architecture: ${ARCH}
 Installed-Size: ${INSTALLED_KB}
-Depends: libc6 (>= ${MIN_GLIBC}), libgcc-s1
+Depends: libc6 (>= ${MIN_GLIBC}), libgcc-s1, ffmpeg
+Suggests: curl
 Recommends: libegl1, libgl1, libwayland-client0, libwayland-egl1, libx11-6, libx11-xcb1, libxcursor1, libxi6, libxkbcommon0, libxkbcommon-x11-0
 Maintainer: Perdeon Contributors <noreply@github.com>
 Homepage: https://github.com/efeerrim/perdeon
 Description: show a poster on your second screen
- Perdeon shows a poster on the screen that faces other people and shares your
- own screen only when you want it to, by hand or while a chosen program is open.
+ Perdeon shows a poster on the second screen. It can mirror your desktop
+ on request or while a program you choose is open.
  It comes with a window, a command line and a local MCP server.
 EOF
 

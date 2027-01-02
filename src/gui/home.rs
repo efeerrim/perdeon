@@ -93,6 +93,7 @@ impl SettingsApp {
     }
 
     pub(super) fn home_page(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
+        self.initial_update_choices(ui, ctx);
         let (p, lang) = (self.palette, self.lang);
         let screens = self.screen_list();
         let (title, explanation) = self.headline(screens.len());
@@ -119,6 +120,9 @@ impl SettingsApp {
 
         let height = (ctx.screen_rect().height() * 0.38).clamp(190.0, 300.0);
         stage(ui, p, lang, &screens, self.other_screen(), height);
+        if screens.len() > 1 {
+            note(ui, p, lang.exposure_warning());
+        }
         ui.add_space(8.0);
         self.mode_tiles(ui, ctx);
         ui.add_space(8.0);
@@ -190,8 +194,8 @@ impl SettingsApp {
             return (
                 lang.t("Poster henüz görünmüyor", "The poster is not showing yet"),
                 lang.t(
-                    "Karşı ekran şu anda masaüstünüzün devamı. Paylaşmadığınız sürece kendi ekranınız görünmez.",
-                    "The other screen is still part of your desktop. Your own screen is not visible there until you share it.",
+                    "Karşı ekran masaüstünüzün devamı. Oradaki pencereler ve bildirimler görünebilir.",
+                    "The other screen extends your desktop. Windows and notifications on it may be visible.",
                 )
                 .to_owned(),
             );
@@ -200,8 +204,8 @@ impl SettingsApp {
         match status.mode {
             EffectiveMode::Poster => (
                 lang.t(
-                    "Karşı ekranda poster görünüyor",
-                    "The other screen shows your poster",
+                    "Poster modu açık",
+                    "Poster mode is on",
                 ),
                 if automatic {
                     let apps = self.app_sentence();
@@ -222,8 +226,8 @@ impl SettingsApp {
                     }
                 } else {
                     lang.t(
-                        "Siz paylaşana kadar kimse ekranınızı görmez.",
-                        "Nobody sees your screen until you share it.",
+                        "Paylaşmadan önce posterin doğru ekranda olduğunu kontrol edin.",
+                        "Check that the poster is on the right screen before sharing.",
                     )
                     .to_owned()
                 },
@@ -364,16 +368,33 @@ impl SettingsApp {
         }
         if self.preview_error.is_some() {
             add(
-                lang.t(
+                if self.config.poster.is_video() {
+                    lang.t(
+                        "Video önizlemesi açılamadı. Dosyayı ve video biçimini kontrol edin.",
+                        "Cannot preview the video. Check the file and its format.",
+                    )
+                } else {
+                    lang.t(
                     "Poster resminiz açılamıyor. Dosya taşınmış veya silinmiş olabilir.",
                     "Your poster picture cannot be opened. The file may have been moved or deleted.",
-                ),
+                )
+                },
                 Fix::ChoosePicture,
-                lang.t("Resim seç", "Choose a picture"),
+                lang.t("Dosya seç", "Choose a file"),
             );
         }
         let waits_for_extension = self.waits_for_extension();
         if let Some(status) = status {
+            if status.review_primary && screens.len() > 1 {
+                add(
+                    lang.t(
+                        "Ekran düzeni değişti ve sistem ana ekranı belirtmiyor. Paylaşmadan önce poster ekranını kontrol edin.",
+                        "The layout changed and the system has no primary display. Check the poster screen before sharing.",
+                    ),
+                    Fix::ChooseScreens,
+                    lang.t("Ekranları seç", "Choose screens"),
+                );
+            }
             if self.poster_screen_is_off() {
                 add(
                     lang.t(
@@ -464,8 +485,8 @@ impl SettingsApp {
                 mode: RequestedMode::Poster,
                 title: lang.t("Poster göster", "Show poster"),
                 text: poster.unwrap_or(lang.t(
-                    "Karşı ekranda posteriniz durur, siz rahatça çalışırsınız.",
-                    "The other screen shows your poster while you work in private.",
+                    "Karşı ekrana poster koyar. Ekran kaydını engellemez.",
+                    "Shows a poster on the other screen. It cannot block screen capture.",
                 )),
                 enabled: poster.is_none(),
             },

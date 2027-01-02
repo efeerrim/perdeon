@@ -149,6 +149,27 @@ if [ "$CURTAIN" = native ]; then
     write_config protection=strict
     daemon_start crash-curtain
     covered "the strict poster is up" crash-curtain-up
+    check "start motion" pd poster set --background perdeon:aurora
+    motion_ready() {
+        in_extension "[...e._curtains.values()].some(c => c.video?.content)" | grep -q "'true'"
+    }
+    check "GNOME received the frame buffer" wait_for 8 motion_ready
+    shot_output "$SECONDARY" "$OUT/moving-a.png"
+    sleep .4
+    shot_output "$SECONDARY" "$OUT/moving-b.png"
+    a=$(magick "$OUT/moving-a.png" -format '%#' info:)
+    b=$(magick "$OUT/moving-b.png" -format '%#' info:)
+    check "the secondary output changes" test "$a" != "$b"
+    check "pause motion" pd poster set --video-paused true
+    sleep .5
+    shot_output "$SECONDARY" "$OUT/paused-a.png"
+    sleep .4
+    shot_output "$SECONDARY" "$OUT/paused-b.png"
+    equal "paused pixels hold" "$(magick "$OUT/paused-a.png" -format '%#' info:)" \
+        "$(magick "$OUT/paused-b.png" -format '%#' info:)"
+    write_config protection=strict
+    pd reload
+    covered "still poster returns before the crash" crash-still
     kill -9 "$DAEMON_PID"
     wait "$DAEMON_PID" 2>/dev/null
     sleep 3

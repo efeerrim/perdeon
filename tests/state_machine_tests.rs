@@ -552,6 +552,26 @@ fn mirror_set_crtc_failure_leaves_primary_and_poster_state_safe() {
 }
 
 #[test]
+fn our_video_and_update_tools_do_not_trigger_screen_sharing() {
+    let fake_proc = TempDir::new().unwrap();
+    let process = |pid: u32, parent: u32, name: &str| {
+        let dir = fake_proc.path().join(pid.to_string());
+        fs::create_dir(&dir).unwrap();
+        fs::write(dir.join("comm"), format!("{name}\n")).unwrap();
+        fs::write(dir.join("stat"), format!("{pid} ({name}) S {parent}")).unwrap();
+    };
+    process(1001, 1, "perdeon");
+    let tools = ["ffmpeg", "ffprobe", "ffplay", "curl"];
+    let watched = tools.map(String::from);
+    for (i, tool) in tools.iter().enumerate() {
+        process(1010 + i as u32, 1001, tool);
+    }
+    assert!(scan_proc_dir(fake_proc.path(), &watched, None).is_empty());
+    process(1020, 1, "ffmpeg");
+    assert_eq!(scan_proc_dir(fake_proc.path(), &watched, None), ["ffmpeg"]);
+}
+
+#[test]
 fn procfs_scanner_matches_short_and_long_process_names_and_ignores_self() {
     let fake_proc = TempDir::new().unwrap();
 

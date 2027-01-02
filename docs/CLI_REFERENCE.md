@@ -76,6 +76,14 @@ perdeon poster set \
   --evacuate-windows true \
   [--dry-run] [--reload true|false] [--json]
 
+# Still and moving posters. Select a new file to reset pause and start muted.
+perdeon poster set --background perdeon:aurora --video-speed 75 --video-loop true
+perdeon poster set --background ~/Videos/welcome.mp4 --video-muted true
+perdeon poster set --video-paused true
+perdeon poster set --video-paused false --video-speed 125
+# There are seven IDs after perdeon: tide, cove, silk, atrium, oled, aurora, dusk.
+# Use 25 through 200 for speed. The default is 100. Files loop by default.
+
 # Pointer confinement policy (positional argument)
 perdeon pointer set <block_poster_outputs|primary_only|disabled> [--dry-run] [--reload true|false] [--json]
 perdeon pointer guard <auto|standard|strict> [--dry-run] [--reload true|false] [--json]   # macOS; only strict needs a permission

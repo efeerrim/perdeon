@@ -112,7 +112,7 @@ pub enum Commands {
     /// Query runtime OS/display-server capabilities and OS permission status
     Capabilities,
 
-    /// Configure poster outputs, background image, logo, fit, color, and curtain protection mode
+    /// Configure poster outputs, presets, pictures, video, logo and curtain protection
     Poster {
         #[command(subcommand)]
         action: PosterAction,
@@ -228,9 +228,18 @@ pub enum PosterAction {
         /// Poster outputs: "auto" or comma-separated connector names (e.g. "HDMI-2,DP-1")
         #[arg(long)]
         outputs: Option<String>,
-        /// Background image path ("" for solid color)
+        /// Local image or video, perdeon:tide|cove|silk|atrium|oled|aurora|dusk, or "" for color
         #[arg(long)]
         background: Option<String>,
+        /// Video speed in percent (25 to 200)
+        #[arg(long)]
+        video_speed: Option<u16>,
+        #[arg(long)]
+        video_muted: Option<bool>,
+        #[arg(long)]
+        video_paused: Option<bool>,
+        #[arg(long)]
+        video_loop: Option<bool>,
         /// Transparent PNG logo path
         #[arg(long)]
         logo: Option<String>,
@@ -437,6 +446,9 @@ pub fn run_binary_entry() {
         .filter(|a| !a.to_str().is_some_and(|s| s.starts_with("-psn_")))
         .collect();
     let cli = Cli::parse_from(filtered_args);
+    if matches!(cli.command, Some(Commands::Daemon(_))) && !crate::watchdog::enter() {
+        return;
+    }
     let is_mcp = matches!(cli.command, Some(Commands::Mcp));
     let json_errors = cli.json && !is_mcp;
 
@@ -809,6 +821,10 @@ pub async fn dispatch(cli: Cli) -> Result<(), ApiError> {
             PosterAction::Set {
                 outputs,
                 background,
+                video_speed,
+                video_muted,
+                video_paused,
+                video_loop,
                 logo,
                 clear_logo,
                 logo_width,
@@ -823,6 +839,10 @@ pub async fn dispatch(cli: Cli) -> Result<(), ApiError> {
             } => {
                 let mut patch = ConfigPatch {
                     background,
+                    video_speed,
+                    video_muted,
+                    video_paused,
+                    video_loop,
                     logo_width,
                     background_color,
                     evacuate_windows: evacuate_windows.map(Some),
@@ -1647,6 +1667,14 @@ fn print_status_table(r: &StatusReport) {
     }
     if let Some(problem) = &r.poster_error {
         println!("  Problem        : {problem}");
+    }
+    if r.review_primary {
+        println!("  Check screens  : Layout changed without a system primary. Confirm outputs before sharing.");
+    }
+    if let Some(problem) = r.video_problem {
+        println!("  Video          : {problem:?}");
+    } else if r.video_ended {
+        println!("  Video          : Finished");
     }
     println!("  Protection     : {:?}", r.protection_mode);
     println!(

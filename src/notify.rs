@@ -12,11 +12,46 @@ use crate::ipc::DaemonCommand;
 /// What the other screen shows, for the notification and the icon beside the clock.
 pub fn state_text(turkish: bool, mode: EffectiveMode) -> &'static str {
     match (mode, turkish) {
-        (EffectiveMode::Poster, true) => "Poster görünüyor",
-        (EffectiveMode::Poster, false) => "The poster is showing",
+        (EffectiveMode::Poster, true) => "Poster modu açık",
+        (EffectiveMode::Poster, false) => "Poster mode is on",
         (EffectiveMode::Mirror, true) => "Ekranınız paylaşılıyor",
         (EffectiveMode::Mirror, false) => "Your screen is being shared",
     }
+}
+
+#[cfg(feature = "gui")]
+pub fn update_label(turkish: bool) -> Option<&'static str> {
+    Some(match (turkish, crate::updates::badge()?) {
+        (true, false) => "Yeni sürüm var",
+        (true, true) => "Güncelleme hazır",
+        (false, false) => "Update available",
+        (false, true) => "Update ready",
+    })
+}
+
+pub fn tray_title(turkish: bool, mode: EffectiveMode) -> String {
+    let title = format!("Perdeon: {}", state_text(turkish, mode));
+    #[cfg(feature = "gui")]
+    if mode == EffectiveMode::Poster {
+        if let Some(update) = update_label(turkish) {
+            return format!("{title} · {update}");
+        }
+    }
+    title
+}
+
+#[cfg(all(feature = "gui", target_os = "linux"))]
+pub fn announce_update(conn: Option<&zbus::Connection>, ready: bool) {
+    let conn = conn.cloned();
+    let message = match (messages_in_turkish(), ready) {
+        (true, false) => "Yeni bir sürüm var. Değişiklikleri Ayarlar'da görebilirsiniz.",
+        (true, true) => "Güncelleme hazır. Paylaşım bitince dosyayı Ayarlar'dan açabilirsiniz.",
+        (false, false) => "An update is available. See what's new in Settings.",
+        (false, true) => "Your update is ready. Open Settings when you want to install.",
+    };
+    tokio::spawn(async move {
+        desktop_message(conn.as_ref(), "Perdeon", message).await;
+    });
 }
 
 /// Sends optional desktop notification on mode changes (`ui.notify = true`).
@@ -35,10 +70,10 @@ pub async fn send_mode_notification(
     let summary = state_text(turkish, mode);
     let body = match (mode, control.is_auto(), turkish) {
         (EffectiveMode::Poster, true, true) => {
-            "Uygulama kapandı. Karşı ekran yeniden posterinizi gösteriyor."
+            "Uygulama kapandı. Karşı ekranda posteri kontrol edin."
         }
         (EffectiveMode::Poster, true, false) => {
-            "The app was closed. The other screen shows your poster again."
+            "The app closed. Check the poster on the other screen."
         }
         (EffectiveMode::Mirror, true, true) => {
             "Seçtiğiniz bir uygulama açıldı. Karşı ekran sizin gördüğünüzü gösteriyor."
@@ -46,12 +81,17 @@ pub async fn send_mode_notification(
         (EffectiveMode::Mirror, true, false) => {
             "An app you chose has opened. The other screen shows what you see."
         }
-        (EffectiveMode::Poster, false, true) => "Karşı ekran posterinizi gösteriyor.",
-        (EffectiveMode::Poster, false, false) => "The other screen shows your poster.",
+        (EffectiveMode::Poster, false, true) => "Karşı ekranda posteri kontrol edin.",
+        (EffectiveMode::Poster, false, false) => "Check the poster on the other screen.",
         (EffectiveMode::Mirror, false, true) => "Karşı ekran sizin gördüğünüzü gösteriyor.",
         (EffectiveMode::Mirror, false, false) => "The other screen shows what you see.",
     };
 
+    desktop_message(conn, summary, body).await;
+}
+
+#[cfg(target_os = "linux")]
+async fn desktop_message(conn: Option<&zbus::Connection>, summary: &str, body: &str) {
     #[cfg(feature = "notify")]
     {
         let _ = conn;
@@ -209,7 +249,7 @@ impl ksni::Tray for PerdeonTray {
     }
 
     fn title(&self) -> String {
-        format!("Perdeon: {}", state_text(messages_in_turkish(), self.mode))
+        tray_title(messages_in_turkish(), self.mode)
     }
 
     /// A click on the icon. The menu is on the other mouse button.

@@ -25,6 +25,7 @@ fn base_poster_cfg(
         window_mode: WindowMode::EwmhBelow,
         protection_mode: ProtectionMode::Standard,
         evacuate_windows: None,
+        ..Default::default()
     }
 }
 
@@ -115,6 +116,7 @@ fn preview_renders_4k_png_cleanly_to_disk() {
         window_mode: WindowMode::EwmhBelow,
         protection_mode: ProtectionMode::Standard,
         evacuate_windows: None,
+        ..Default::default()
     };
 
     render_preview_to_file(&cfg, 3840, 2160, &out_path).unwrap();

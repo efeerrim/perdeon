@@ -4,7 +4,7 @@
 # glibc container (such as ubuntu:20.04 or manylinux_2_28).
 set -euo pipefail
 
-VERSION="${1:-0.3.0-beta.2}"
+VERSION="${1:-0.4.0-beta.1}"
 ARCH="${2:-x86_64}"
 BIN_PATH="${3:-target/release/perdeon}"
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -29,6 +29,18 @@ mkdir -p \
     "$APPDIR/usr/share/doc/perdeon"
 
 install -m 0755 "$BIN_PATH" "$APPDIR/usr/bin/perdeon"
+if [[ -n "${PERDEON_MEDIA_DIR:-}" ]]; then
+    mkdir -p "$APPDIR/usr/bin/media"
+    for tool in ffmpeg ffprobe ffplay; do
+        install -m 0755 "$PERDEON_MEDIA_DIR/$tool" "$APPDIR/usr/bin/media/"
+    done
+    for notice in NOTICE.txt FFmpeg-LGPL.txt SDL2-LICENSE.txt; do
+        install -m 0644 "$PERDEON_MEDIA_DIR/$notice" "$APPDIR/usr/bin/media/"
+    done
+else
+    PERDEON_MEDIA_SOURCE_ARCHIVE="$DIST_DIR/media-source.tar.gz" \
+        packaging/media/build.sh "$APPDIR/usr/bin/media" "${PERDEON_MEDIA_SOURCE_DIR:-}"
+fi
 sed 's|@PERDEON_BIN@|perdeon|g' contrib/perdeon.desktop > "$APPDIR/perdeon.desktop"
 cp "$APPDIR/perdeon.desktop" "$APPDIR/usr/share/applications/perdeon.desktop"
 install -m 0644 contrib/ekran-modu-simgesi.png "$APPDIR/perdeon.png"

@@ -1957,9 +1957,11 @@ pub const GNOME_CURTAIN_BUS_NAME: &str = "tr.perdeon.GnomeCurtain";
 pub const GNOME_CURTAIN_OBJECT_PATH: &str = "/tr/perdeon/GnomeCurtain";
 pub const GNOME_CURTAIN_INTERFACE: &str = "tr.perdeon.GnomeCurtain";
 /// Version of the extension that comes with this program.
-pub const GNOME_CURTAIN_VERSION: &str = "1.3";
+pub const GNOME_CURTAIN_VERSION: &str = "1.4";
 
-fn curtain_proxy(conn: &zbus::blocking::Connection) -> Result<zbus::blocking::Proxy<'static>> {
+pub(super) fn curtain_proxy(
+    conn: &zbus::blocking::Connection,
+) -> Result<zbus::blocking::Proxy<'static>> {
     Ok(zbus::blocking::Proxy::new(
         conn,
         GNOME_CURTAIN_BUS_NAME,
@@ -2015,6 +2017,8 @@ pub struct GnomeCurtainClient {
     cache_dir: PathBuf,
     /// Curtains the extension has confirmed, by connector.
     shown: BTreeMap<String, GnomeCurtain>,
+    streams: BTreeMap<String, String>,
+    frames: Option<super::motion::Frames>,
     /// Whether curtains a crashed daemon may have left behind were removed.
     cleaned: bool,
     /// The picture each connector had last, which GNOME Shell may still have in memory.
@@ -2031,6 +2035,7 @@ const CURTAIN_IS_UP: Duration = Duration::from_millis(500);
 
 #[derive(PartialEq)]
 struct GnomeCurtain {
+    motion: Option<ArtworkSignature>,
     rect: Rect,
     strict: bool,
     color: String,
@@ -2054,6 +2059,8 @@ impl GnomeCurtainClient {
             conn,
             cache_dir,
             shown: BTreeMap::new(),
+            streams: BTreeMap::new(),
+            frames: None,
             cleaned: false,
             pictures: BTreeMap::new(),
             write_again: BTreeMap::new(),
@@ -2070,6 +2077,44 @@ impl GnomeCurtainClient {
         self.shown.keys().cloned().collect()
     }
 
+    pub(super) fn streaming(&self) -> bool {
+        !self.shown.is_empty()
+            && self
+                .shown
+                .keys()
+                .all(|name| self.streams.contains_key(name))
+    }
+
+    pub(super) fn present(&mut self, frame: ComposedPoster) -> Result<()> {
+        let streams: Vec<_> = self
+            .shown
+            .iter()
+            .filter_map(|(name, curtain)| {
+                ((
+                    u32::from(curtain.rect.width),
+                    u32::from(curtain.rect.height),
+                ) == (frame.width, frame.height)
+                    && curtain.motion.as_ref() == Some(&frame.signature))
+                .then(|| self.streams.get(name).cloned())
+                .flatten()
+            })
+            .collect();
+        if streams.is_empty() {
+            return Ok(());
+        }
+        if self.frames.is_none() {
+            self.frames = Some(super::motion::Frames::new(self.conn.clone())?);
+        }
+        if let Some(frames) = &self.frames {
+            if let Err(err) = frames.submit(streams, frame) {
+                self.frames = None;
+                self.streams.clear();
+                return Err(err);
+            }
+        }
+        Ok(())
+    }
+
     /// Forgets curtains the extension has removed itself, for example with their monitor.
     pub fn refresh(&mut self) {
         if self.shown.is_empty() {
@@ -2081,6 +2126,10 @@ impl GnomeCurtainClient {
                 .unwrap_or_default()
         });
         self.shown.retain(|name, _| active.contains(name));
+        self.streams.retain(|name, _| active.contains(name));
+        if self.streams.is_empty() {
+            self.frames = None;
+        }
     }
 
     pub fn sync_targets(
@@ -2114,6 +2163,11 @@ impl GnomeCurtainClient {
             .call("ActiveConnectors", &())
             .context("GNOME Shell extension tr.perdeon.GnomeCurtain did not respond")?;
         self.shown.retain(|name, _| active.contains(name));
+        self.streams
+            .retain(|name, _| active.contains(name) && poster_cfg.is_video());
+        if self.streams.is_empty() {
+            self.frames = None;
+        }
         if !std::mem::replace(&mut self.version_checked, true) {
             let version = curtain_extension_version(&self.conn);
             if let Some(version) = version.filter(|v| is_outdated_curtain_extension(v)) {
@@ -2130,6 +2184,8 @@ impl GnomeCurtainClient {
         if stale || !self.cleaned {
             let _: bool = ext.call("ClearCurtains", &())?;
             self.shown.clear();
+            self.streams.clear();
+            self.frames = None;
             self.cleaned = true;
         }
 
@@ -2139,6 +2195,7 @@ impl GnomeCurtainClient {
                 .get(&(rect.width, rect.height))
                 .filter(|c| c.signature == signature && !c.rgba().is_empty());
             let wanted = GnomeCurtain {
+                motion: poster_cfg.is_video().then(|| signature.clone()),
                 rect: *rect,
                 strict: poster_cfg.protection_mode == ProtectionMode::Strict,
                 color: poster_cfg.background_color.to_string(),
@@ -2146,6 +2203,7 @@ impl GnomeCurtainClient {
             };
             if let Some(shown) = self.shown.get(name) {
                 let awaits_artwork = composed.is_none()
+                    && shown.motion == wanted.motion
                     && (shown.rect, shown.strict) == (wanted.rect, wanted.strict);
                 if shown == &wanted || awaits_artwork {
                     let set_at = self.write_again.get(name);
@@ -2170,6 +2228,7 @@ impl GnomeCurtainClient {
                 }
                 None => String::new(),
             };
+            self.streams.remove(name);
             let ok: bool = ext.call(
                 "SetCurtain",
                 &(
@@ -2184,6 +2243,14 @@ impl GnomeCurtainClient {
                 ),
             )?;
             if ok {
+                if wanted.motion.is_some() {
+                    // Older extensions still receive a composed first frame as a PNG.
+                    if let Ok(token) = ext.call::<_, _, String>("BeginMotion", &(name.as_str(),)) {
+                        if !token.is_empty() {
+                            self.streams.insert(name.clone(), token);
+                        }
+                    }
+                }
                 if let Some(set_at) = self.write_again.get_mut(name) {
                     *set_at = Instant::now();
                 }
@@ -2223,6 +2290,8 @@ impl GnomeCurtainClient {
     /// Removes the curtains and their pictures. The folder stays: GNOME Shell watches it to notice
     /// changed pictures, and takes seconds to find it again after it was gone.
     pub fn clear_all(&mut self) {
+        self.frames = None;
+        self.streams.clear();
         off_runtime(|| {
             if let Ok(ext) = curtain_proxy(&self.conn) {
                 self.cleaned |= ext.call::<_, _, bool>("ClearCurtains", &()).is_ok();

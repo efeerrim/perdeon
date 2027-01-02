@@ -371,7 +371,7 @@ impl OriginalLayout {
             unplaced_primary: topology
                 .outputs
                 .iter()
-                .find(|o| o.is_primary && o.geometry.is_none())
+                .find(|o| o.is_primary && (!o.connected || o.geometry.is_none()))
                 .map(|o| o.name.clone()),
         }
     }

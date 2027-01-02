@@ -8,6 +8,13 @@ pub enum Lang {
 }
 
 impl Lang {
+    pub(super) fn exposure_warning(self) -> &'static str {
+        self.t(
+            "Perdeon çökerse poster kaybolabilir veya paylaşım sürebilir. Özel bilgileri açmadan önce karşı ekranı kontrol edin.",
+            "If Perdeon crashes, the poster may disappear or sharing may continue. Check the other screen before opening private information.",
+        )
+    }
+
     pub fn resolve(pref: UiLanguage) -> Self {
         if pref.is_turkish() {
             Self::Tr

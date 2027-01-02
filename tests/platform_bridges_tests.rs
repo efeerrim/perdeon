@@ -152,17 +152,25 @@ fn native_process_listing_finds_a_live_child_process() {
         .stderr(Stdio::null())
         .spawn()
         .unwrap();
-    let names = list_running_processes_platform();
+    // At exec, procfs can briefly return an empty cmdline. Triggers poll too.
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(2);
+    let found = loop {
+        let names = list_running_processes_platform();
+        if names.iter().any(|name| {
+            let stem = name.to_ascii_lowercase();
+            stem.strip_suffix(".exe").unwrap_or(&stem) == program
+        }) {
+            break true;
+        }
+        if std::time::Instant::now() >= deadline {
+            break false;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(25));
+    };
     child.kill().unwrap();
     child.wait().unwrap();
 
-    assert!(
-        names.iter().any(|name| {
-            let stem = name.to_ascii_lowercase();
-            stem.strip_suffix(".exe").unwrap_or(&stem) == program
-        }),
-        "{program} is running but was not listed: {names:?}"
-    );
+    assert!(found, "{program} was not listed within two seconds");
 }
 
 /// A trigger process that started long before Perdeon must be seen as well, so the listing has to

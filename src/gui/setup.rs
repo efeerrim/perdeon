@@ -18,6 +18,7 @@ enum Step {
     Screens,
     Poster,
     Automatic,
+    Updates,
     Permissions,
     Finish,
 }
@@ -43,7 +44,13 @@ impl Setup {
     }
 
     fn steps(&self) -> Vec<Step> {
-        let mut steps = vec![Step::Welcome, Step::Screens, Step::Poster, Step::Automatic];
+        let mut steps = vec![
+            Step::Welcome,
+            Step::Screens,
+            Step::Poster,
+            Step::Automatic,
+            Step::Updates,
+        ];
         if self.asks_permissions {
             steps.push(Step::Permissions);
         }
@@ -80,6 +87,9 @@ impl SettingsApp {
                         _ => lang.t("Devam", "Continue"),
                     };
                     if primary_button(ui, p, next).clicked() {
+                        if setup.step == Step::Updates {
+                            self.save_update_choices(ctx);
+                        }
                         match steps.get(at + 1) {
                             Some(step) => setup.step = *step,
                             None => done = self.finish_setup(&setup, ctx),
@@ -124,6 +134,12 @@ impl SettingsApp {
                                     Step::Screens => self.setup_screens(ui),
                                     Step::Poster => self.setup_poster(ui, ctx),
                                     Step::Automatic => self.setup_automatic(ui, ctx),
+                                    Step::Updates => {
+                                        title(ui, self, lang.t("Güncellemeler", "Updates"),
+                                            lang.t("Bu iki seçimi daha sonra Ayarlar'dan değiştirebilirsiniz.",
+                                                "You can change both choices later in Settings."));
+                                        card(ui, p, |ui| self.update_choices(ui, true));
+                                    }
                                     Step::Permissions => self.setup_permissions(ui, ctx),
                                     Step::Finish => self.setup_finish(ui, &mut setup),
                                 }
@@ -173,8 +189,8 @@ impl SettingsApp {
             self,
             lang.t("Perdeon'a hoş geldiniz", "Welcome to Perdeon"),
             lang.t(
-                "Perdeon, karşınızdakilere bakan ekranda sizin seçtiğiniz bir poster gösterir. Kendi ekranınızı yalnızca siz istediğinizde görürler.",
-                "Perdeon shows a poster of your choice on the screen that faces other people. They see your own screen only when you want them to.",
+                "Karşı ekranda bir poster gösterin. Paylaşım başladığında masaüstünüzün tamamı o ekranda görünür.",
+                "Show a poster on the other screen. When sharing starts, that screen shows your entire desktop.",
             ),
         );
         let screens = self.screen_list();
@@ -186,14 +202,7 @@ impl SettingsApp {
         };
         stage(ui, p, lang, &screens, poster, 260.0);
         ui.add_space(12.0);
-        note(
-            ui,
-            p,
-            lang.t(
-                "Birkaç kısa adımda ekranlarınızı ve posterinizi ayarlayacağız. Hepsini sonradan değiştirebilirsiniz.",
-                "A few short steps set up your screens and your poster. You can change everything later.",
-            ),
-        );
+        note(ui, p, lang.exposure_warning());
         ui.add_space(8.0);
         if self.language_choice(ui) {
             self.apply_look(ctx);
@@ -250,13 +259,13 @@ impl SettingsApp {
             ),
             if !super::only_window::on_wayland() {
                 lang.t(
-                    "Bir resim seçin veya düz renkle devam edin. Resmi bu pencerenin üzerine de sürükleyebilirsiniz.",
-                    "Choose a picture or continue with a plain color. You can also drag a picture onto this window.",
+                    "Hazır posterlerden birini seçin veya bu pencereye bir resim ya da video sürükleyin.",
+                    "Choose a built-in poster or drag a picture or video onto this window.",
                 )
             } else {
                 lang.t(
-                    "Bir resim seçin veya düz renkle devam edin.",
-                    "Choose a picture or continue with a plain color.",
+                    "Hazır poster, resim, video veya düz renk seçin.",
+                    "Choose a built-in poster, picture, video or plain color.",
                 )
             },
         );

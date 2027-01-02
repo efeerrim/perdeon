@@ -316,6 +316,7 @@ mod linux {
             start_ipc_server(opts.ipc_endpoint, cmd_tx.clone(), event_tx.clone()).await?;
 
         let (art_tx, mut art_rx) = mpsc::channel::<Result<ComposedPoster, String>>(16);
+        controller.start_watchdog();
         if let Err(err) = controller.startup(&mut scanner, Instant::now()) {
             warn!(error = %err, "Wayland başlangıç düzeni uyarısı (döngüde yeniden denenecek)");
         }
@@ -354,6 +355,8 @@ mod linux {
         trigger_tick.set_missed_tick_behavior(MissedTickBehavior::Skip);
 
         let mut housekeep_tick = time::interval(Duration::from_secs(2));
+        #[cfg(feature = "gui")]
+        let mut updates = crate::updates::Monitor::new();
         housekeep_tick.set_missed_tick_behavior(MissedTickBehavior::Skip);
 
         let mut wake_reconcile_queue: VecDeque<(tokio::time::Instant, bool)> = VecDeque::new();
@@ -663,6 +666,13 @@ mod linux {
                     }
                 }
                 _ = housekeep_tick.tick() => {
+                    #[cfg(feature = "gui")]
+                    if updates.poll(controller.can_announce_updates()) {
+                        tray.update(controller.effective_mode(), controller.chosen_mode()).await;
+                        if let Some(ready) = crate::updates::badge() {
+                            crate::notify::announce_update(dbus_conn.as_ref(), ready);
+                        }
+                    }
                     if let Some(reason) = controller.backend().connection_lost() {
                         error!(reason = %reason, "Wayland bağlantısı koptu; servis hata ile çıkıyor");
                         break Err(anyhow::anyhow!("Wayland bağlantısı koptu: {reason}"));
@@ -716,6 +726,7 @@ mod linux {
                         tray.update(state.0, state.1).await;
                     }
                 }
+                _ = controller.next_video_frame() => {}
             }
         };
 
@@ -767,6 +778,7 @@ mod linux {
 
         let (art_tx, mut art_rx) = mpsc::channel::<Result<ComposedPoster, String>>(16);
 
+        controller.start_watchdog();
         if let Err(err) = controller.startup(&mut scanner, Instant::now()) {
             warn!(error = %err, "Başlangıç ekran düzeni uygulanırken uyarı (döngüde yeniden denenecek)");
         }
@@ -828,6 +840,8 @@ mod linux {
         trigger_tick.set_missed_tick_behavior(MissedTickBehavior::Skip);
 
         let mut housekeep_tick = time::interval(Duration::from_secs(2));
+        #[cfg(feature = "gui")]
+        let mut updates = crate::updates::Monitor::new();
         housekeep_tick.set_missed_tick_behavior(MissedTickBehavior::Skip);
 
         let mut jail_poll_tick = time::interval(Duration::from_millis(20));
@@ -1230,6 +1244,13 @@ mod linux {
                 }
 
                 _ = housekeep_tick.tick() => {
+                    #[cfg(feature = "gui")]
+                    if updates.poll(controller.can_announce_updates()) {
+                        tray.update(controller.effective_mode(), controller.chosen_mode()).await;
+                        if let Some(ready) = crate::updates::badge() {
+                            crate::notify::announce_update(dbus_conn.as_ref(), ready);
+                        }
+                    }
                     let now_wall = SystemTime::now();
                     let now_mono = Instant::now();
                     let wall_delta = now_wall.duration_since(last_wall).unwrap_or_default();
@@ -1282,6 +1303,7 @@ mod linux {
                 _ = jail_poll_fut => {
                     controller.backend_mut().poll_pointer_jail();
                 }
+                _ = controller.next_video_frame() => {}
             }
         };
 
@@ -1340,7 +1362,12 @@ mod generic {
             is_mirror: eff == EffectiveMode::Mirror,
             is_auto: ctrl.chosen_mode() == ControlMode::Auto,
             turkish,
-            tooltip: format!("Perdeon: {}", crate::notify::state_text(turkish, eff)),
+            tooltip: crate::notify::tray_title(turkish, eff),
+            #[cfg(feature = "gui")]
+            update: crate::notify::update_label(turkish).filter(|_| ctrl.can_announce_updates()),
+            #[cfg(not(feature = "gui"))]
+            update: None,
+            announce: false,
         }
     }
 
@@ -1516,6 +1543,7 @@ mod generic {
             start_ipc_server(opts.ipc_endpoint, cmd_tx.clone(), event_tx.clone()).await?;
 
         let (art_tx, mut art_rx) = mpsc::channel::<Result<ComposedPoster, String>>(16);
+        controller.start_watchdog();
         if let Err(err) = controller.startup(&mut scanner, Instant::now()) {
             warn!(error = %err, "Initial display layout setup warning");
         }
@@ -1532,6 +1560,8 @@ mod generic {
         trigger_tick.set_missed_tick_behavior(MissedTickBehavior::Skip);
 
         let mut housekeep_tick = time::interval(Duration::from_secs(2));
+        #[cfg(feature = "gui")]
+        let mut updates = crate::updates::Monitor::new();
         housekeep_tick.set_missed_tick_behavior(MissedTickBehavior::Skip);
 
         let mut native_poll_tick = time::interval(Duration::from_millis(250));
@@ -1775,6 +1805,12 @@ mod generic {
                     }
                 }
                 _ = housekeep_tick.tick() => {
+                    #[cfg(feature = "gui")]
+                    if updates.poll(controller.can_announce_updates()) {
+                        let mut state = build_tray_state(&controller);
+                        state.announce = state.update.is_some();
+                        controller.backend().update_native_tray(state);
+                    }
                     if let Some(reason) = controller.backend().connection_lost() {
                         break Err(anyhow::anyhow!("Display server connection lost: {reason}"));
                     }
@@ -1792,6 +1828,7 @@ mod generic {
                     dispatch_artwork_jobs(controller.take_pending_artwork_jobs(), &art_tx);
                     sync_native_tray(&controller);
                 }
+                _ = controller.next_video_frame() => {}
             }
         };
 

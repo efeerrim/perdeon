@@ -16,19 +16,23 @@
 
 <p align="center">
 Perdeon, karşınızdakilere bakan ekranda sizin seçtiğiniz posteri gösterir.<br>
-Kendi ekranınızı yalnızca siz istediğinizde görürler.
+Paylaşım sırasında açık bildirimler dahil tüm masaüstünüz karşı ekranda görünür.
 </p>
 
+> **Özel bilgileri açmadan önce karşı ekranı kontrol edin.** Perdeon çökerse poster kaybolabilir veya
+> yansıtma sürebilir. Sıkı modda bile sistem uyarıları görünebilir. Bilgilerin görünmesi sakıncalıysa
+> karşı ekranın bağlantısını kesin. [Kurtarma nasıl çalışır?](docs/PRIVACY_AND_SECURITY.md#5-video-and-failure-boundaries)
+
 <p align="center">
-  <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-macos-universal.dmg"><img src="docs/images/download-macos.tr.svg" width="256" height="64" alt="macOS için indir (DMG, Deneysel)"></a>
-  <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-windows-x64-setup.exe"><img src="docs/images/download-windows.tr.svg" width="256" height="64" alt="Windows için indir (kurulum programı, Windows 11'de Beta)"></a>
+  <a href="https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/Perdeon-0.4.0-beta.1-macos-universal.dmg"><img src="docs/images/download-macos.tr.svg" width="256" height="64" alt="macOS için indir (DMG, Deneysel)"></a>
+  <a href="https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/Perdeon-0.4.0-beta.1-windows-x64-setup.exe"><img src="docs/images/download-windows.tr.svg" width="256" height="64" alt="Windows için indir (kurulum programı, Windows 11'de Beta)"></a>
   <a href="#linux"><img src="docs/images/download-linux.tr.svg" width="256" height="64" alt="Linux için indir (DEB, RPM veya TAR.GZ, Beta)"></a>
 </p>
 
 <p align="center">
-  Linux: <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/perdeon_0.3.0-beta.2_amd64.deb">DEB</a> · <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/perdeon-0.3.0-beta.2-1.x86_64.rpm">RPM</a> · <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/perdeon-0.3.0-beta.2-linux-x86_64.tar.gz">TAR.GZ</a> &nbsp;|&nbsp;
-  Windows: <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-windows-x64-portable.zip">taşınabilir ZIP</a> &nbsp;|&nbsp;
-  <a href="https://github.com/efeerrim/perdeon/releases/tag/v0.3.0-beta.2">Bütün dosyalar ve sağlama toplamları</a>
+  Linux: <a href="https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/perdeon_0.4.0-beta.1_amd64.deb">DEB</a> · <a href="https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/perdeon-0.4.0-beta.1-1.x86_64.rpm">RPM</a> · <a href="https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/perdeon-0.4.0-beta.1-linux-x86_64.tar.gz">TAR.GZ</a> &nbsp;|&nbsp;
+  Windows: <a href="https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/Perdeon-0.4.0-beta.1-windows-x64-portable.zip">taşınabilir ZIP</a> &nbsp;|&nbsp;
+  <a href="https://github.com/efeerrim/perdeon/releases/tag/v0.4.0-beta.1">Bütün dosyalar ve sağlama toplamları</a>
 </p>
 
 <p align="center">Terminali mi seviyorsunuz? <a href="#paket-yöneticisiyle-kurulum">Homebrew, APT, DNF, AUR ve WinGet</a></p>
@@ -43,6 +47,13 @@ Kendi ekranınızı yalnızca siz istediğinizde görürler.
 </p>
 
 ## Özellikler
+
+**[0.4.0-beta.1 sürümündeki yenilikler](https://github.com/efeerrim/perdeon/releases/tag/v0.4.0-beta.1#türkçe)**
+
+Poster sayfasında tam siyah dahil beş sabit ve iki hareketli seçenek var. Kendi MP4, MOV, M4V, WebM veya MKV dosyanızı
+döngüye alabilir, duraklatabilir ve hızını %25–200 arasında ayarlayabilirsiniz. Ses başlangıçta kapalıdır.
+Hazır posterler ek araç gerektirmez. Kendi dosyalarınız için [oynatma gereksinimlerine](docs/INSTALLATION.tr.md#video-ve-güncellemeler)
+bakın. Bu betayı iki fiziksel monitörle denemedik. Paylaşıma başlamadan önce örnek bir belgeyle karşı ekranı kontrol edin.
 
 - **Karşı ekranda sizin posteriniz.** Bir resim veya düz renk, istediğiniz yerde logonuzla.
 - **Tek tıkla paylaşım.** Siz posteri geri getirene kadar karşı ekran sizinkinin aynısını gösterir.
@@ -107,42 +118,43 @@ Kendi ekranınızı yalnızca siz istediğinizde görürler.
   </tr>
 </table>
 
-- **Görüşme odaları ve ofisler:** planı, raporu veya teklifi sırası gelince gösterin, öncesinde hiçbir şey görünmesin.
+- **Toplantı odaları ve ofisler:** karşılama posterinden plana veya teklife geçin.
 - **Danışmalar ve bekleme salonları:** aynı bilgisayar iş görürken karşıda bir karşılama ekranı dursun.
 - **Sınıflar ve toplantı odaları:** sunum açılana kadar projeksiyonda kapak sayfası kalsın.
 - **Mağazalar ve tezgâhlar:** müşteri ekranında kampanyanız, sizin ekranınızda kasanız olsun.
 
 ## Kurulum
 
-İki ekran gerekir. Sisteminize uygun dosyayı indirip açın, sonra **Perdeon**'u diğer programlar gibi başlatın. Ekranlarınızı
-bulur ve posterin hangisinde duracağını sorar.
+İki ekran bağlayın. [İndirdiğiniz dosyayı doğruladıktan](docs/INSTALLATION.tr.md#indirilen-dosyayı-doğrulamak)
+sonra açın. Perdeon, posteri hangi ekranda göstermek istediğinizi sorar.
 
-Paketlerde Microsoft veya Apple imzası yok, bu yüzden Windows ve macOS bir kez uyarır.
-[Uyarı ne anlama geliyor?](docs/INSTALLATION.tr.md#ilk-açılıştan-önce)
+0.3.0-beta.2 sürümünde uygulama içi güncelleyici ve bağımsız paket imzası yok.
+İlk geçişte [0.4 betasını ayrıca doğrulayın](docs/INSTALLATION.tr.md#ilk-açılıştan-önce).
+Paket yöneticisiyle kurduysanız yine onu kullanın.
 
 ### macOS
 
-[DMG dosyasını indirin](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-macos-universal.dmg)
-ve Perdeon'u *Uygulamalar* klasörüne sürükleyin. macOS açmayı reddederse *Sistem Ayarları*, *Gizlilik ve Güvenlik*
-bölümünde *Yine de Aç*'ı seçin. macOS 12 ve sonrası, Apple Silicon ve Intel. **Deneysel.** [Adımlar](docs/INSTALLATION.tr.md#macos)
+[DMG dosyasını indirin](https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/Perdeon-0.4.0-beta.1-macos-universal.dmg)
+ve açmadan önce doğrulayın. DMG ve uygulama Developer ID ile imzalandı ve Apple’ın noter onayını aldı. Gatekeeper’ı açık tutun.
+macOS 12 ve sonrası, Apple Silicon ve Intel. **Deneysel.** [Adımlar](docs/INSTALLATION.tr.md#macos)
 
 ### Windows
 
-[Kurulum programını indirin](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-windows-x64-setup.exe)
-ve açın. *Windows kişisel bilgisayarınızı korudu* yazısında *Ek bilgi*, ardından *Yine de çalıştır*'ı seçin. Windows 11'de
+[Kurulum programını indirin](https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/Perdeon-0.4.0-beta.1-windows-x64-setup.exe)
+ve kaynağını kontrol edin. Windows zararlı yazılım bildirirse veya doğrulama başarısız olursa durun. Windows 11'de
 **Beta**, Windows 10'da **Deneysel**. [Adımlar](docs/INSTALLATION.tr.md#windows)
 
 Kurmadan kullanmak için
-[taşınabilir ZIP dosyasını](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-windows-x64-portable.zip)
+[taşınabilir ZIP dosyasını](https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/Perdeon-0.4.0-beta.1-windows-x64-portable.zip)
 bir klasöre çıkarıp `perdeonw.exe` dosyasını açın.
 
 ### Linux
 
 | Sisteminiz | Dosya |
 |---|---|
-| Debian, Ubuntu, Linux Mint | [DEB dosyasını indirin](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/perdeon_0.3.0-beta.2_amd64.deb) |
-| Fedora | [RPM dosyasını indirin](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/perdeon-0.3.0-beta.2-1.x86_64.rpm) |
-| Diğerleri | [TAR.GZ dosyasını indirin](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/perdeon-0.3.0-beta.2-linux-x86_64.tar.gz), klasöre çıkarıp `perdeon`'u açın |
+| Debian, Ubuntu, Linux Mint | [DEB dosyasını indirin](https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/perdeon_0.4.0-beta.1_amd64.deb) |
+| Fedora | [RPM dosyasını indirin](https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/perdeon-0.4.0-beta.1-1.x86_64.rpm) |
+| Diğerleri | [TAR.GZ dosyasını indirin](https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/perdeon-0.4.0-beta.1-linux-x86_64.tar.gz), klasöre çıkarıp `perdeon`'u açın |
 
 DEB veya RPM dosyasını açtığınızda sisteminizin yazılım merkezi kurar. Hepsi 64 bit Intel ve AMD bilgisayarlar içindir.
 **Beta.** [Adımlar](docs/INSTALLATION.tr.md#linux)
@@ -158,9 +170,10 @@ güncellemeleriyle getirir.
 | Debian, Ubuntu, Linux Mint | [APT](#debian-ubuntu-linux-mint-apt) | **Kullanılabilir** |
 | Fedora | [DNF](#fedora-dnf) | **Kullanılabilir** |
 | Arch, CachyOS, EndeavourOS | [Pacman ve AUR](#arch-cachyos-endeavouros-pacman-ve-aur) | Bu depodaki tarif: **kullanılabilir**. `yay` ve `paru`: **henüz değil** |
-| Windows | [WinGet](#windows-winget) | **Henüz değil**, [kurulum programını](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-windows-x64-setup.exe) kullanın |
+| Windows | [WinGet](#windows-winget) | Kurmadan önce katalogdaki sürümü kontrol edin. |
 
-26 Aralık 2026'da herkese açık adreslerinden kuruldu: macOS 27.3'te Homebrew, Debian 13 ve Ubuntu 22.04'te APT, Fedora 44'te DNF.
+Bu proje depoları beta sürümlerini sunar. 26 Aralık 2026’da önceki betayı herkese açık Homebrew, APT ve DNF kaynaklarından
+kurduk. 0.4.0-beta.1 için yerel APT ve DNF yükseltmelerini denedik. Homebrew tarifini kurulum yapmadan kontrol ettik.
 
 ### macOS: Homebrew
 
@@ -169,7 +182,7 @@ brew tap efeerrim/perdeon https://github.com/efeerrim/perdeon
 brew install --cask efeerrim/perdeon/perdeon
 ```
 
-macOS ilk açılışı burada da reddeder: *Sistem Ayarları*, *Gizlilik ve Güvenlik* bölümünde *Yine de Aç*'ı seçin. Perdeon zaten
+Homebrew aynı DMG’yi dağıtır. Önce [kaynağını doğrulayın](docs/INSTALLATION.tr.md#macos). Perdeon zaten
 *Uygulamalar* klasöründeyse önce onu Çöp Sepeti'ne taşıyın. Ayarlarınız kalır.
 
 ### Debian, Ubuntu, Linux Mint: APT
@@ -205,21 +218,17 @@ makepkg -si
 ```
 
 Yayımdan önce Arch Linux'ta derlenip kuruldu, CachyOS ve EndeavourOS'ta denenmedi. Derlemek istemezseniz
-[TAR.GZ dosyasını](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/perdeon-0.3.0-beta.2-linux-x86_64.tar.gz) indirin.
+[TAR.GZ dosyasını](https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/perdeon-0.4.0-beta.1-linux-x86_64.tar.gz) indirin.
 
-**Henüz kullanılamıyor:** AUR şu anda yeni hesap kabul etmediği için Perdeon orada değil. Eklendiğinde şu komutlardan biri yetecek:
-
-```bash
-yay -S perdeon
-paru -S perdeon
-```
+Perdeon’un herkese açık AUR kaydı yok. Bu depodaki tarifi kullanın.
 
 ### Windows: WinGet
 
-**Henüz kullanılamıyor:** Perdeon [Microsoft'un koleksiyonuna gönderildi](https://github.com/microsoft/winget-pkgs/pull/517962) ve
-inceleme bekliyor. O zamana kadar [kurulum programını](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-windows-x64-setup.exe) kullanın. Kabul edildiğinde şu komut yetecek:
+Microsoft [0.3.0-beta.2 sürümünü kabul etti](https://github.com/microsoft/winget-pkgs/pull/517962). Her yeni sürüm ayrıca incelenir.
+WinGet kullanıyorsanız güncelleme için istediğiniz sürümün kataloğa eklenmesini bekleyin.
 
 ```powershell
+winget show --id Perdeon.Perdeon --exact --versions
 winget install --id Perdeon.Perdeon --exact
 ```
 
@@ -240,9 +249,10 @@ Sanal ekran gerçek monitörün yerini tutmaz. Tam test henüz hiçbir sistemde 
 
 ### Bilinen sınırlamalar
 
-- Perdeon kendini güncellemez. Yeni sürümü eskisinin üzerine kurun, ayarlarınız kalır.
+- 0.4’te Ayarlar’dan otomatik kontrol ve indirmeyi ayrı ayrı seçebilirsiniz. Uygulamayı ne zaman kapatıp
+  güncellemeyi kuracağınıza siz karar verirsiniz. Paket yöneticisiyle kurduysanız yine onu kullanın.
 - Ekran okuyucular pencereyi henüz görmüyor. Klavye her yerde çalışır.
-- Paylaşım sırasında çökerse ekranlar, Perdeon yeniden başlayana kadar aynı görüntüde kalabilir.
+- Çökme sonrası kurtarma başarısız olabilir. Ekranı yeniden bağladığınızda, uyandırdığınızda veya sistemi yeniden başlattığınızda iki ekranı da kontrol edin.
 - Windows'ta paylaşım, bağlı bütün ekranların katılmasını ister.
 - macOS'ta servis sürekli olarak bir işlemci çekirdeğinin yaklaşık %2-3'ünü kullanır.
 
@@ -277,9 +287,10 @@ Birlikte gelen MCP sunucusu bilgisayarınızda, standart girdi ve çıktı üzer
 
 ## Gizlilik
 
-Perdeon yalnızca sizin bilgisayarınızda çalışır. Hesap, telemetri ve reklam yoktur, internete bağlanmaz. Posterleriniz ve
-ayarlarınız kullanıcı klasörünüzde kalır. Poster, ekranınızın yanlışlıkla görülmesini önler. Bilgisayarınızın başına oturan
-birine karşı kilit değildir. [Gizlilik ve güvenliğin ayrıntıları](docs/PRIVACY_AND_SECURITY.md) (İngilizce)
+Ekran denetimi çevrimdışı çalışır. Hesap, telemetri ve reklam yoktur. 0.4’ten itibaren elle kontrol ettiğinizde veya
+otomatik kontrolü açtığınızda Perdeon GitHub Releases’a bağlanır. Perdeon posterlerinizi ve ayarlarınızı yüklemez.
+Poster ekran kaydını engellemez. Standart modda pencereler posterin üstünde açılabilir. Perdeon’dan çıktığınızda
+poster kapanır. [Gizlilik ve güvenlik](docs/PRIVACY_AND_SECURITY.md) (İngilizce)
 
 ## Katkı ve lisans
 

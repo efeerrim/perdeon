@@ -23,7 +23,7 @@ SIRAYLA ÇALIŞTIRIN
 
 
 EKRAN BOZUK KALIRSA
-  1. 20 saniye bekleyin. Güvenlik bekçisi düzeni kendiliğinden geri alır.
+  1. Özel bilgiler görünüyorsa ekranı hemen ayırın. Gözcü düzeni geri almayı dener.
   2. 0-KURTARMA.sh dosyasını çalıştırın. Test bitmiş ya da bilgisayar yeniden açılmış olsa da çalışır.
   3. Ekran görünmüyorsa Ctrl + Alt + F3 ile metin ekranına geçip oturum açın, klasöre gidin ve
      ./0-KURTARMA.sh yazın. Masaüstüne dönmek için Ctrl + Alt + F1 ya da F2.

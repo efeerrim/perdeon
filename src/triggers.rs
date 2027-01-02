@@ -10,6 +10,88 @@ const SCRIPT_INTERPRETERS: &[&str] = &[
     "python", "python3", "bash", "sh", "dash", "zsh", "node", "ruby", "perl", "java",
 ];
 
+/// A pipe can take a moment to drain after a crash. A new daemon must still recognise
+/// the orphaned player or downloader, even though its parent PID is no longer ours.
+/// These empty, process-local markers contain neither arguments nor media paths.
+pub(crate) struct HelperPid(PathBuf);
+
+impl HelperPid {
+    fn directory() -> PathBuf {
+        crate::state::default_lock_path().with_file_name("perdeon-helpers")
+    }
+
+    pub fn register(pid: u32) -> std::io::Result<Self> {
+        Self::register_in(&Self::directory(), pid)
+    }
+
+    fn register_in(dir: &Path, pid: u32) -> std::io::Result<Self> {
+        let mut builder = fs::DirBuilder::new();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::DirBuilderExt;
+            builder.mode(0o700);
+        }
+        builder.recursive(true).create(dir)?;
+        if !dir.symlink_metadata()?.is_dir() {
+            return Err(std::io::ErrorKind::InvalidInput.into());
+        }
+        let path = dir.join(pid.to_string());
+        match fs::create_dir(&path) {
+            Ok(()) => {}
+            Err(e)
+                if e.kind() == std::io::ErrorKind::AlreadyExists
+                    && path.symlink_metadata()?.is_dir() => {}
+            Err(e) => return Err(e),
+        }
+        Ok(Self(path))
+    }
+
+    pub(crate) fn marked(pid: u32) -> bool {
+        Self::directory().join(pid.to_string()).is_dir()
+    }
+
+    /// Only remove stale empty markers for PIDs missing from a complete process list.
+    pub(crate) fn prune(live: impl Fn(u32) -> bool) {
+        static NEXT: std::sync::Mutex<Option<Instant>> = std::sync::Mutex::new(None);
+        let Ok(mut next) = NEXT.try_lock() else {
+            return;
+        };
+        if next.is_some_and(|at| at > Instant::now()) {
+            return;
+        }
+        *next = Some(Instant::now() + Duration::from_secs(60));
+        let dir = Self::directory();
+        if !dir.symlink_metadata().is_ok_and(|m| m.is_dir()) {
+            return;
+        }
+        let Ok(entries) = fs::read_dir(dir) else {
+            return;
+        };
+        for item in entries.flatten() {
+            let Ok(pid) = item.file_name().to_string_lossy().parse::<u32>() else {
+                continue;
+            };
+            // A new child can have appeared since the process list was read.
+            if !live(pid)
+                && item
+                    .metadata()
+                    .ok()
+                    .and_then(|m| m.modified().ok())
+                    .and_then(|t| t.elapsed().ok())
+                    .is_some_and(|age| age.as_secs() > 5)
+            {
+                let _ = fs::remove_dir(item.path());
+            }
+        }
+    }
+}
+
+impl Drop for HelperPid {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir(&self.0);
+    }
+}
+
 /// `/proc` tarayıcı soyutlaması (gerçek çalışma zamanında Linux `/proc`, testlerde bellek içi liste).
 pub trait ProcessScanner {
     fn running_matches(&mut self, watched: &[String]) -> Vec<String>;
@@ -180,7 +262,7 @@ impl CachedProcfsScanner {
         }
 
         if let Some(hit) = candidate {
-            if self.pid_matches_uid(pid) {
+            if self.pid_matches_uid(pid) && !our_helper(&self.proc_root, pid, &comm) {
                 return Some(Some(hit));
             }
         }
@@ -203,6 +285,9 @@ impl CachedProcfsScanner {
             }
         }
 
+        if self.proc_root == Path::new("/proc") {
+            HelperPid::prune(|pid| pids.contains(&pid));
+        }
         for pid in pids {
             if let Some(Some(target)) = self.probe_pid(pid, watched) {
                 self.matched_pids.insert(pid, target);
@@ -413,7 +498,7 @@ pub fn list_running_user_processes() -> Vec<String> {
             continue;
         };
         let comm = comm_raw.trim_end_matches(&['\n', '\r'][..]);
-        if comm.is_empty() || comm == "perdeon" {
+        if comm.is_empty() || comm == "perdeon" || our_helper(Path::new("/proc"), pid, comm) {
             continue;
         }
         // 15 baytta kesilmişse argv[0] taban adını tercih et.
@@ -434,6 +519,31 @@ pub fn list_running_user_processes() -> Vec<String> {
         names.insert(comm.to_string());
     }
     names.into_iter().collect()
+}
+
+fn our_helper(root: &Path, pid: u32, name: &str) -> bool {
+    if !perdeon_native::is_perdeon_tool(name) {
+        return false;
+    }
+    if root == Path::new("/proc") && HelperPid::marked(pid) {
+        return true;
+    }
+    let Ok(stat) = fs::read_to_string(root.join(pid.to_string()).join("stat")) else {
+        return false;
+    };
+    let Some((_, fields)) = stat.rsplit_once(')') else {
+        return false;
+    };
+    let mut fields = fields.split_whitespace();
+    if matches!(fields.next(), Some("Z" | "X")) {
+        return true;
+    }
+    let parent = fields.next().and_then(|s| s.parse::<u32>().ok());
+    parent.is_some_and(|parent| {
+        parent == std::process::id()
+            || fs::read_to_string(root.join(parent.to_string()).join("comm"))
+                .is_ok_and(|comm| perdeon_native::is_perdeon_process(comm.trim()))
+    })
 }
 
 /// Süreç tetikleyicileri + harici `SessionStarted`/`SessionEnded` + `grace_ms` gecikme

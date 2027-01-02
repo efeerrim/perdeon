@@ -1,21 +1,21 @@
 # Maintainer: Perdeon Contributors <noreply@github.com>
 pkgname=perdeon
 # pacman allows no "-" in a version; 0.3.0beta.2 sorts before 0.3.0.
-pkgver=0.3.0beta.2
-_tag=0.3.0-beta.2
+pkgver=0.4.0beta.1
+_tag=0.4.0-beta.1
 pkgrel=1
-pkgdesc="Show a poster on your second screen and share your own screen only when you want to"
+pkgdesc="Switch between a poster and desktop mirroring on a second screen"
 arch=('x86_64')
 url="https://github.com/efeerrim/perdeon"
 license=('GPL-3.0-or-later')
-depends=('gcc-libs' 'glibc' 'libglvnd' 'libx11' 'libxcursor' 'libxi' 'libxkbcommon-x11' 'wayland')
+depends=('ffmpeg' 'gcc-libs' 'glibc' 'libglvnd' 'libx11' 'libxcursor' 'libxi' 'libxkbcommon-x11' 'wayland')
 makedepends=('rust>=1:1.80')
 optdepends=(
     'dbus: D-Bus compatibility interface and systemd-logind sleep watcher'
     'kscreen: KDE Plasma Wayland layout control'
 )
 source=("$url/releases/download/v$_tag/$pkgname-$_tag-source.tar.gz")
-sha256sums=('012189bc37f54d78ed80d5868e5fa5fe0d1e129eb1ad2f3be8ee2fbdd1e71630')
+sha256sums=('598315a3ceb61769f948d7e4fc653880bf598baea2b977152d5af7a84545fad8')
 
 prepare() {
     cd "$pkgname-$_tag"

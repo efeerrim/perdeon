@@ -1,5 +1,7 @@
 # Perdeon 0.3.0-rc.1 — Gerçek cihaz test rehberi
 
+0.4.0-beta.1 için [iki ekranla kısa testi](BETA_CHECKLIST.tr.md) kullanın. Aşağıdaki rehber eski test paketleri içindir.
+
 Bu rehber, sürüm adayını gerçek bilgisayarlarda denemek içindir. Test paketleri kurulum yapmaz, yönetici izni istemez ve internete bir şey göndermez.
 
 ## Önce bilmeniz gerekenler
@@ -65,13 +67,13 @@ Yedek, geçici klasöre değil kullanıcı klasörünüze yazılır; bilgisayar 
 ### Windows
 
 1. ZIP'i "Tümünü ayıkla" ile bir klasöre çıkarın. ZIP'in içinden çalıştırmayın.
-2. Paket imzasızdır; "Windows kişisel bilgisayarınızı korudu" çıkarsa **Ek bilgi > Yine de çalıştır**.
+2. Arşivin SHA-256 özetini güvenilir ayrı bir kanaldan doğrulayın. Kaynak belirsizse veya Windows dosyayı engellerse durun.
 3. Mümkünse iki ekranda farklı ölçek kullanın (örneğin %100 ve %150). Poster ikinci ekranı kenarlarıyla tam kaplamalı.
 4. Aynalama bağlı ekranların hepsini birden aynalar. Bağlı ama kapalı bir ekran varsa Perdeon aynalamayı reddeder ve adını yazar; bu hata değildir. Dizüstünde kapak kapalıyken iki dış monitörle de deneyin ve sonucu rapora yazın, çünkü Windows'un kapalı paneli nasıl saydığını henüz bilmiyoruz.
 
 ### macOS
 
-1. Paket Apple onaylı değildir. İzin vermek için paketteki `BENI-OKU.txt` içindeki tek satırlık komutu kullanın; izin yalnızca o klasör içindir.
+1. Paketin Apple noter onayı yoktur. Arşivin SHA-256 özetini güvenilir ayrı bir kanaldan doğrulayın. Gatekeeper’ı açık tutun. Bir araca izin verilemiyorsa testi durdurun.
 2. İmleç testi izin istemez. İmlecin poster ekranında bir an görünüp hemen geri gelmesi normaldir; orada kalması veya kenarda titremesi hatadır.
 3. İkinci ekranın masaüstünde birkaç klasör varken posteri açın. Simgeler posterin üstünde görünmemeli.
 4. 3. aşamada imleci poster ekranının alt kenarına doğru da itin. Dock kendi ekranınızda kalmalı.

@@ -1,6 +1,6 @@
 [package]
 name = "perdeon-qa"
-version = "0.3.0-beta.2"
+version = "0.4.0-beta.1"
 edition = "2021"
 rust-version = "1.80"
 description = "Test-kit harness that drives the perdeon binary as a black box and restores the display layout with OS-native tools"

@@ -3,10 +3,10 @@
 %bcond_with prebuilt
 
 # rpm writes a pre-release with "~", the tag and the tarball with "-".
-%global tag 0.3.0-beta.2
+%global tag 0.4.0-beta.1
 
 Name:           perdeon
-Version:        0.3.0~beta.2
+Version:        0.4.0~beta.1
 Release:        1%{!?with_prebuilt:%{?dist}}
 Summary:        Show a poster on your second screen
 
@@ -18,8 +18,8 @@ Source1:        perdeon
 %global debug_package %{nil}
 %global __strip /usr/bin/true
 %else
-BuildRequires:  cargo >= 1.80
-BuildRequires:  rust >= 1.80
+BuildRequires:  cargo >= 1.89
+BuildRequires:  rust >= 1.89
 %endif
 BuildRequires:  systemd-rpm-macros
 
@@ -32,10 +32,14 @@ Recommends:     libX11-xcb
 Recommends:     libXcursor
 Recommends:     libXi
 Recommends:     libxkbcommon-x11
+Suggests:       curl
+Requires:       /usr/bin/ffmpeg
+Requires:       /usr/bin/ffprobe
+Requires:       /usr/bin/ffplay
 
 %description
-Perdeon shows a poster on the screen that faces other people and shares your
-own screen only when you want it to, by hand or while a chosen program is open.
+Perdeon shows a poster on the second screen. It can mirror your desktop
+on request or while a program you choose is open.
 It comes with a window, a command line and a local MCP server.
 
 %prep
@@ -72,6 +76,9 @@ install -Dm644 perdeon.desktop.out %{buildroot}%{_datadir}/applications/perdeon.
 %{_docdir}/%{name}/config.example.toml
 
 %changelog
+* Fri Jan 01 2027 Perdeon Contributors <noreply@github.com> - 0.4.0~beta.1-1
+- Presets, local video posters and optional update notifications.
+
 * Sat Dec 26 2026 Perdeon Contributors <noreply@github.com> - 0.3.0~beta.2-1
 - Perdeon is now under GPL-3.0-or-later. No change in what it does.
 

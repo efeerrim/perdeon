@@ -19,6 +19,12 @@ To run an isolated instance next to an installed one, set `PERDEON_STATE_DIR` to
 Existing Linux/X11 `config.toml` files without `schema_version`, `protection_mode`, `pointer_policy`, `profiles`, or `triggers.rules` load with **zero breaking changes**:
 
 - Missing `schema_version` defaults safely to `1`.
+- Version 0.4 keeps schema 1. In `[poster]`, missing `video_speed`, `video_loop`, `video_muted` and
+  `video_paused` mean `100`, `true`, `true` and `false` respectively. A different background resets
+  pause and mute to their defaults. Use a preset ID such as `perdeon:cove` or `perdeon:dusk` instead of a
+  path to keep a configuration portable. Older versions do not recognize those IDs.
+- Release checks and downloads have separate opt-ins in `updates/preferences.json` next to the daemon state.
+  Settings export, profile changes and MCP patches do not carry that consent.
 - Missing `poster.protection_mode` defaults to `standard` (matching prior `ewmh-below` behavior).
 - Missing `general.pointer_policy` respects existing `general.pointer_jail` (`true` -> `block_poster_outputs`, `false` -> `disabled`).
 - Missing `general.pointer_guard` (macOS only) means `auto`: the strict guard stays in use where the Accessibility permission was already given, everyone else gets the standard one. The key is written only after it has been chosen, because versions before it refuse unknown keys.

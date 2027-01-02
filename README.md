@@ -16,19 +16,23 @@
 
 <p align="center">
 Perdeon shows a poster of your choice on the screen that faces other people.<br>
-They see your own screen only when you want them to.
+Sharing mirrors your entire desktop, including any visible notifications.
 </p>
 
+> **Before opening sensitive information**, check the audience display. A crash can remove the poster or
+> leave mirroring on. System alerts may appear even in strict mode. Disconnect the display if disclosure
+> would be unsafe. [How recovery works](docs/PRIVACY_AND_SECURITY.md#5-video-and-failure-boundaries)
+
 <p align="center">
-  <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-macos-universal.dmg"><img src="docs/images/download-macos.en.svg" width="256" height="64" alt="Download for macOS (DMG, Experimental)"></a>
-  <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-windows-x64-setup.exe"><img src="docs/images/download-windows.en.svg" width="256" height="64" alt="Download for Windows (installer, Beta on Windows 11)"></a>
+  <a href="https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/Perdeon-0.4.0-beta.1-macos-universal.dmg"><img src="docs/images/download-macos.en.svg" width="256" height="64" alt="Download for macOS (DMG, Experimental)"></a>
+  <a href="https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/Perdeon-0.4.0-beta.1-windows-x64-setup.exe"><img src="docs/images/download-windows.en.svg" width="256" height="64" alt="Download for Windows (installer, Beta on Windows 11)"></a>
   <a href="#linux"><img src="docs/images/download-linux.en.svg" width="256" height="64" alt="Download for Linux (DEB, RPM or TAR.GZ, Beta)"></a>
 </p>
 
 <p align="center">
-  Linux: <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/perdeon_0.3.0-beta.2_amd64.deb">DEB</a> · <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/perdeon-0.3.0-beta.2-1.x86_64.rpm">RPM</a> · <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/perdeon-0.3.0-beta.2-linux-x86_64.tar.gz">TAR.GZ</a> &nbsp;|&nbsp;
-  Windows: <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-windows-x64-portable.zip">portable ZIP</a> &nbsp;|&nbsp;
-  <a href="https://github.com/efeerrim/perdeon/releases/tag/v0.3.0-beta.2">All files and checksums</a>
+  Linux: <a href="https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/perdeon_0.4.0-beta.1_amd64.deb">DEB</a> · <a href="https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/perdeon-0.4.0-beta.1-1.x86_64.rpm">RPM</a> · <a href="https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/perdeon-0.4.0-beta.1-linux-x86_64.tar.gz">TAR.GZ</a> &nbsp;|&nbsp;
+  Windows: <a href="https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/Perdeon-0.4.0-beta.1-windows-x64-portable.zip">portable ZIP</a> &nbsp;|&nbsp;
+  <a href="https://github.com/efeerrim/perdeon/releases/tag/v0.4.0-beta.1">All files and checksums</a>
 </p>
 
 <p align="center">Prefer a terminal? <a href="#install-with-a-package-manager">Homebrew, APT, DNF, AUR and WinGet</a></p>
@@ -43,6 +47,13 @@ They see your own screen only when you want them to.
 </p>
 
 ## Features
+
+**[What’s new in 0.4.0-beta.1](https://github.com/efeerrim/perdeon/releases/tag/v0.4.0-beta.1)**
+
+The Poster page has five stills, including pure black, and two moving scenes. A local MP4, MOV, M4V, WebM or MKV
+can loop, pause or play at 25–200% speed. Sound starts off. Built-in artwork works offline without extra tools.
+[Playback requirements](docs/INSTALLATION.md#video-and-updates-in-040-beta1) apply to your own files.
+We haven’t tested this beta with two physical monitors. Use a sample document to check the audience display before sharing.
 
 - **Your poster on the other screen.** A picture or a plain color, with your logo where you want it.
 - **Share with one click.** The other screen shows the same as yours, until you bring the poster back.
@@ -107,42 +118,43 @@ They see your own screen only when you want them to.
   </tr>
 </table>
 
-- **Consulting rooms and offices:** show a plan, a report or an offer when you get to it, and nothing before that.
+- **Meetings and offices:** switch from a welcome poster to a plan or proposal.
 - **Receptions and waiting rooms:** a welcome screen, while the same computer does the work.
 - **Classrooms and meeting rooms:** a title page on the projector until the presentation opens.
 - **Shops and counters:** your offer on the customer screen, your till on yours.
 
 ## Installation
 
-You need two screens. Download the file for your system, open it, then open **Perdeon** like any other program. It finds
-your screens and asks which one should show the poster.
+Connect two screens. [Verify the download](docs/INSTALLATION.md#checking-a-download) before opening it.
+Perdeon asks which screen should show the poster.
 
-Microsoft and Apple have not signed these packages, so Windows and macOS warn once.
-[What the warning means](docs/INSTALLATION.md#before-the-first-start)
+Upgrading from 0.3.0-beta.2? That beta has no built-in updater or independent package signature.
+For the first upgrade, [verify the 0.4 beta separately](docs/INSTALLATION.md#before-the-first-start).
+Stay with your package manager if it installed Perdeon.
 
 ### macOS
 
-[Download the DMG](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-macos-universal.dmg)
-and drag Perdeon onto *Applications*. When macOS refuses to open it, choose *Open Anyway* in *System Settings*,
-*Privacy & Security*. For macOS 12 or later, Apple Silicon and Intel. **Experimental.** [Steps](docs/INSTALLATION.md#macos)
+[Download the DMG](https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/Perdeon-0.4.0-beta.1-macos-universal.dmg)
+and verify it before opening. The DMG and app are signed with Developer ID and notarized by Apple. Keep Gatekeeper enabled.
+For macOS 12 or later, Apple Silicon and Intel. **Experimental.** [Steps](docs/INSTALLATION.md#macos)
 
 ### Windows
 
-[Download the installer](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-windows-x64-setup.exe)
-and open it. At *Windows protected your PC* choose *More info*, then *Run anyway*. **Beta** on Windows 11, **Experimental**
+[Download the installer](https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/Perdeon-0.4.0-beta.1-windows-x64-setup.exe)
+and check its origin. Stop if Windows reports malware or the file fails verification. **Beta** on Windows 11, **Experimental**
 on Windows 10. [Steps](docs/INSTALLATION.md#windows)
 
 To use Perdeon without installing it, unpack the
-[portable ZIP](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-windows-x64-portable.zip)
+[portable ZIP](https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/Perdeon-0.4.0-beta.1-windows-x64-portable.zip)
 and open `perdeonw.exe`.
 
 ### Linux
 
 | Your system | File |
 |---|---|
-| Debian, Ubuntu, Linux Mint | [Download the DEB](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/perdeon_0.3.0-beta.2_amd64.deb) |
-| Fedora | [Download the RPM](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/perdeon-0.3.0-beta.2-1.x86_64.rpm) |
-| Any other | [Download the TAR.GZ](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/perdeon-0.3.0-beta.2-linux-x86_64.tar.gz), unpack it and open `perdeon` |
+| Debian, Ubuntu, Linux Mint | [Download the DEB](https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/perdeon_0.4.0-beta.1_amd64.deb) |
+| Fedora | [Download the RPM](https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/perdeon-0.4.0-beta.1-1.x86_64.rpm) |
+| Any other | [Download the TAR.GZ](https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/perdeon-0.4.0-beta.1-linux-x86_64.tar.gz), unpack it and open `perdeon` |
 
 Open the DEB or RPM file, and the software center of your system installs it. All of them are for 64-bit Intel and AMD
 computers. **Beta.** [Steps](docs/INSTALLATION.md#linux)
@@ -158,10 +170,10 @@ with their normal updates.
 | Debian, Ubuntu, Linux Mint | [APT](#debian-ubuntu-linux-mint-apt) | **Available** |
 | Fedora | [DNF](#fedora-dnf) | **Available** |
 | Arch, CachyOS, EndeavourOS | [Pacman and AUR](#arch-cachyos-endeavouros-pacman-and-aur) | Recipe from this repository: **available**. `yay` and `paru`: **not yet** |
-| Windows | [WinGet](#windows-winget) | **Not yet**, use the [installer](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-windows-x64-setup.exe) |
+| Windows | [WinGet](#windows-winget) | Check the version available in the catalog before installing. |
 
-Installed from their public addresses on 26 December 2026: Homebrew on macOS 27.3, APT on Debian 13 and Ubuntu 22.04, DNF on
-Fedora 44.
+These project sources carry beta releases. We tested the previous beta from the public Homebrew, APT and DNF sources on
+26 December 2026. For 0.4.0-beta.1 we tested local APT and DNF upgrades and checked the Homebrew recipe without installing it.
 
 ### macOS: Homebrew
 
@@ -170,7 +182,7 @@ brew tap efeerrim/perdeon https://github.com/efeerrim/perdeon
 brew install --cask efeerrim/perdeon/perdeon
 ```
 
-macOS refuses the first start here too: choose *Open Anyway* in *System Settings*, *Privacy & Security*. If Perdeon is already
+The tap distributes the same DMG. [Check its origin](docs/INSTALLATION.md#macos) first. If Perdeon is already
 in *Applications*, move it to the Trash first. Your settings stay.
 
 ### Debian, Ubuntu, Linux Mint: APT
@@ -206,22 +218,17 @@ makepkg -si
 ```
 
 Built and installed on Arch Linux before the release, not tried on CachyOS and EndeavourOS. To avoid building, take the
-[TAR.GZ](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/perdeon-0.3.0-beta.2-linux-x86_64.tar.gz).
+[TAR.GZ](https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/perdeon-0.4.0-beta.1-linux-x86_64.tar.gz).
 
-**Not available yet:** Perdeon is not in the AUR, because the AUR accepts no new accounts at the moment. Once it is there, one of
-these will do:
-
-```bash
-yay -S perdeon
-paru -S perdeon
-```
+Perdeon has no public AUR entry. Use the recipe in this repository.
 
 ### Windows: WinGet
 
-**Not available yet:** Perdeon was [submitted to Microsoft's collection](https://github.com/microsoft/winget-pkgs/pull/517962) and
-waits for the review. Until then, use the [installer](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-windows-x64-setup.exe). Once it is accepted, this will do:
+Microsoft [accepted 0.3.0-beta.2](https://github.com/microsoft/winget-pkgs/pull/517962). New versions go through a separate review.
+If you already use WinGet, wait for the version you want in its catalog before upgrading.
 
 ```powershell
+winget show --id Perdeon.Perdeon --exact --versions
 winget install --id Perdeon.Perdeon --exact
 ```
 
@@ -242,9 +249,10 @@ Virtual screens are not real monitors. No system has been through the complete t
 
 ### Known Limitations
 
-- Perdeon does not update itself. Install the new version over the old one, your settings stay.
+- In 0.4, choose automatic checks and downloads separately in Settings. You decide when to quit and install.
+  If a package manager installed Perdeon, use it for upgrades.
 - Screen readers do not see the window yet. The keyboard works everywhere.
-- After a crash while sharing, the screens can stay mirrored until Perdeon starts again.
+- Recovery after a crash can fail. Check the actual displays after reconnecting, waking or restarting.
 - On Windows, sharing needs all connected screens to take part.
 - On macOS, the service uses about 2 to 3% of one processor core all the time.
 
@@ -279,9 +287,10 @@ The built-in MCP server runs on your computer over standard input and output. It
 
 ## Privacy
 
-Perdeon works on your computer alone. It has no account, no telemetry and no advertising, and it does not connect to the
-internet. Your posters and settings stay in your user folder. The poster keeps others from seeing your screen by accident;
-it is not a lock against someone who sits at your computer. [Privacy and security in detail](docs/PRIVACY_AND_SECURITY.md)
+Screen controls work offline, without accounts, telemetry or ads. Starting with 0.4, a manual or enabled automatic
+check contacts GitHub Releases. Perdeon does not upload posters or settings. A poster cannot prevent screen
+capture. Normal windows can cover it in standard mode. Quitting removes the poster.
+[Privacy and security in detail](docs/PRIVACY_AND_SECURITY.md)
 
 ## Contributing and License
 

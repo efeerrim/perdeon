@@ -10,10 +10,9 @@
 //! all execute natively without blocking the Tokio daemon loop.
 
 use std::collections::HashMap;
-use std::io::Cursor;
+use std::sync::Arc;
 
 use anyhow::{anyhow, Result};
-use image::{ImageFormat, RgbaImage};
 use tracing::{error, warn};
 
 use crate::config::{PointerGuard, PointerPolicy, PosterConfig, ProtectionMode};
@@ -30,13 +29,14 @@ use perdeon_native::{NativeRect, NativeSessionEvent, NativeTrayState};
 
 /// Curtain targets, artwork, protection mode and whether all artwork was final at the last sync.
 type SyncedState = (Vec<(String, Rect)>, ArtworkSignature, ProtectionMode, bool);
+type CachedFrame = (ArtworkSignature, Arc<Vec<u8>>);
 
 pub struct MacOsDisplayBackend {
     /// Layout to return to. Only set while a mirror started by this process is in effect.
     layout_before_mirror: Option<MacOsDisplaySnapshot>,
     main_host: Option<MacOsHostHandle>,
     fallback_poster_host: MacOsPosterHost,
-    composed_png_cache: HashMap<(u16, u16), (ArtworkSignature, Vec<u8>)>,
+    composed_cache: HashMap<(u16, u16), CachedFrame>,
     last_targets: Vec<(String, Rect)>,
     last_poster_cfg: Option<PosterConfig>,
     last_synced_state: Option<SyncedState>,
@@ -58,7 +58,7 @@ impl MacOsDisplayBackend {
             layout_before_mirror: None,
             main_host,
             fallback_poster_host: MacOsPosterHost::new(),
-            composed_png_cache: HashMap::new(),
+            composed_cache: HashMap::new(),
             last_targets: Vec::new(),
             last_poster_cfg: None,
             last_synced_state: None,
@@ -124,8 +124,8 @@ impl MacOsDisplayBackend {
                 rect: native_rect(rect),
                 strict_above: strict,
                 background_rgba: bg,
-                png_bytes: self
-                    .composed_png_cache
+                rgba: self
+                    .composed_cache
                     .get(&(rect.width, rect.height))
                     .map(|(_, bytes)| bytes.clone()),
             })
@@ -188,15 +188,6 @@ fn native_rect(rect: &Rect) -> NativeRect {
         width: u32::from(rect.width),
         height: u32::from(rect.height),
     }
-}
-
-fn encode_composed_to_png(composed: &ComposedPoster) -> Result<Vec<u8>> {
-    let img = RgbaImage::from_raw(composed.width, composed.height, composed.rgba().to_vec())
-        .ok_or_else(|| anyhow!("Invalid RGBA buffer dimensions"))?;
-    let mut bytes = Vec::new();
-    let mut cursor = Cursor::new(&mut bytes);
-    img.write_to(&mut cursor, ImageFormat::Png)?;
-    Ok(bytes)
 }
 
 impl DisplayBackend for MacOsDisplayBackend {
@@ -339,7 +330,7 @@ impl DisplayBackend for MacOsDisplayBackend {
             let dim = (rect.width, rect.height);
             let needs = force_redraw
                 || self
-                    .composed_png_cache
+                    .composed_cache
                     .get(&dim)
                     .map_or(true, |(s, _)| s != &sig);
             if needs {
@@ -349,8 +340,8 @@ impl DisplayBackend for MacOsDisplayBackend {
                     poster_cfg,
                     sig.clone(),
                 )?;
-                let png = encode_composed_to_png(&comp)?;
-                self.composed_png_cache.insert(dim, (sig.clone(), png));
+                self.composed_cache
+                    .insert(dim, (sig.clone(), Arc::new(comp.into_rgba())));
             }
         }
 
@@ -373,12 +364,15 @@ impl DisplayBackend for MacOsDisplayBackend {
         let mut jobs = Vec::new();
         let mut seen = Vec::new();
         let mut all_cached = true;
+        self.composed_cache.retain(|size, (s, _)| {
+            *s == sig && targets.iter().any(|(_, r)| *size == (r.width, r.height))
+        });
 
         for (_, rect) in targets {
             let dim = (rect.width, rect.height);
             let needs = force_redraw
                 || self
-                    .composed_png_cache
+                    .composed_cache
                     .get(&dim)
                     .map_or(true, |(s, _)| s != &sig);
             if needs {
@@ -421,15 +415,21 @@ impl DisplayBackend for MacOsDisplayBackend {
             composed.width.min(u32::from(u16::MAX)) as u16,
             composed.height.min(u32::from(u16::MAX)) as u16,
         );
-        let png = encode_composed_to_png(&composed)?;
-        self.composed_png_cache
-            .insert(dim, (composed.signature, png));
+        if !self
+            .last_targets
+            .iter()
+            .any(|(_, r)| dim == (r.width, r.height))
+        {
+            return Ok(());
+        }
+        let sig = composed.signature.clone();
+        self.composed_cache
+            .insert(dim, (sig.clone(), Arc::new(composed.into_rgba())));
         if let Some(cfg) = self.last_poster_cfg.clone() {
             let specs = self.build_specs(&self.last_targets, &cfg);
             if let Err(err) = self.sync_poster_specs(specs) {
                 warn!(error = %err, "macOS NSPanel artwork update notice");
             } else {
-                let sig = ArtworkSignature::capture(&cfg);
                 self.last_synced_state =
                     Some((self.last_targets.clone(), sig, cfg.protection_mode, true));
             }
@@ -444,6 +444,7 @@ impl DisplayBackend for MacOsDisplayBackend {
             self.fallback_poster_host.clear_all();
         }
         self.last_targets.clear();
+        self.composed_cache.clear();
         self.last_synced_state = None;
     }
 
@@ -547,7 +548,7 @@ impl DisplayBackend for MacOsDisplayBackend {
                 }
             }
         }
-        self.composed_png_cache.clear();
+        self.composed_cache.clear();
         if let Some(ref host) = self.main_host {
             host.request_stop();
         }

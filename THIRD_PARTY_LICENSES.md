@@ -2,7 +2,20 @@
 
 Perdeon itself is under **GPL-3.0-or-later** (see [`LICENSE`](LICENSE)). The parts listed here belong to other authors and stay under their own licenses.
 
-This notice covers all **436** direct and transitive Rust crate dependencies resolved by `cargo metadata --format-version 1 --all-features --locked` across Linux, Windows, and macOS (including optional `gui`, `tray`, `notify`, and `wayland` features), as well as all embedded default fonts bundled in GUI builds via `epaint_default_fonts`.
+This notice covers all **444** direct and transitive Rust crate dependencies resolved by `cargo metadata --format-version 1 --all-features --locked` across Linux, Windows, and macOS (including optional `gui`, `tray`, `notify`, and `wayland` features), as well as all embedded default fonts bundled in GUI builds via `epaint_default_fonts`.
+
+## Standalone video tools
+
+The portable archives, AppImages, Windows installer and macOS app use separate [FFmpeg](https://ffmpeg.org/)
+9.1 programs (`ffmpeg`, `ffprobe`, `ffplay`), copyright the FFmpeg developers, under LGPL-2.1-or-later.
+The player also uses [SDL](https://www.libsdl.org/license.php) 2.32.10 under the zlib license.
+Perdeon runs these tools as processes. Its executable does not link to their libraries.
+
+The `media` directory (`Contents/Resources/media` on macOS) contains `NOTICE.txt`, `FFmpeg-LGPL.txt`
+and `SDL2-LICENSE.txt`. The same [release](https://github.com/efeerrim/perdeon/releases) provides
+`media-source.tar.gz` with both unchanged source archives and the script to rebuild the tools, including
+their static libraries. You may modify, rebuild, replace and debug the tools under their licenses.
+The DEB, RPM and Arch recipes rely on distribution packages whose versions and build options can differ.
 
 ## 1. Embedded Fonts (GUI Builds via `epaint_default_fonts`)
 
@@ -256,7 +269,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-## 2. Rust Crate Dependencies (436 crates)
+## 2. Rust Crate Dependencies (444 crates)
 
 | Crate | Version | SPDX License | Repository / Homepage |
 |---|---|---|---|
@@ -298,6 +311,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 | `bitflags` | `1.3.2` | `MIT/Apache-2.0` | https://github.com/bitflags/bitflags |
 | `bitflags` | `2.13.2` | `MIT OR Apache-2.0` | https://github.com/bitflags/bitflags |
 | `block` | `0.1.6` | `MIT` | http://github.com/SSheldon/rust-block |
+| `block-buffer` | `0.10.4` | `MIT OR Apache-2.0` | https://github.com/RustCrypto/utils |
 | `block2` | `0.5.1` | `MIT` | https://github.com/madsmtm/objc2 |
 | `block2` | `0.6.2` | `MIT` | https://github.com/madsmtm/objc2 |
 | `blocking` | `1.7.0` | `Apache-2.0 OR MIT` | https://github.com/smol-rs/blocking |
@@ -327,11 +341,14 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 | `core-foundation-sys` | `0.8.7` | `MIT OR Apache-2.0` | https://github.com/servo/core-foundation-rs |
 | `core-graphics` | `0.23.2` | `MIT OR Apache-2.0` | https://github.com/servo/core-foundation-rs |
 | `core-graphics-types` | `0.1.3` | `MIT OR Apache-2.0` | https://github.com/servo/core-foundation-rs |
+| `cpufeatures` | `0.2.17` | `MIT OR Apache-2.0` | https://github.com/RustCrypto/utils |
 | `crc32fast` | `1.5.6` | `MIT OR Apache-2.0` | https://github.com/srijs/rust-crc32fast |
 | `crossbeam-queue` | `0.3.14` | `MIT OR Apache-2.0` | https://github.com/crossbeam-rs/crossbeam |
 | `crossbeam-utils` | `0.8.23` | `MIT OR Apache-2.0` | https://github.com/crossbeam-rs/crossbeam |
+| `crypto-common` | `0.1.7` | `MIT OR Apache-2.0` | https://github.com/RustCrypto/traits |
 | `cursor-icon` | `1.2.0` | `MIT OR Apache-2.0 OR Zlib` | https://github.com/rust-windowing/cursor-icon |
 | `deranged` | `0.5.9` | `MIT OR Apache-2.0` | https://github.com/jhpratt/deranged |
+| `digest` | `0.10.7` | `MIT OR Apache-2.0` | https://github.com/RustCrypto/traits |
 | `dispatch` | `0.2.0` | `MIT` | http://github.com/SSheldon/rust-dispatch |
 | `dispatch2` | `0.3.1` | `Zlib OR Apache-2.0 OR MIT` | https://github.com/madsmtm/objc2 |
 | `displaydoc` | `0.2.7` | `MIT OR Apache-2.0` | https://github.com/yaahc/displaydoc |
@@ -373,6 +390,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 | `futures-macro` | `0.3.34` | `MIT OR Apache-2.0` | https://github.com/rust-lang/futures-rs |
 | `futures-task` | `0.3.34` | `MIT OR Apache-2.0` | https://github.com/rust-lang/futures-rs |
 | `futures-util` | `0.3.34` | `MIT OR Apache-2.0` | https://github.com/rust-lang/futures-rs |
+| `generic-array` | `0.14.7` | `MIT` | https://github.com/fizyk20/generic-array.git |
 | `gethostname` | `1.1.0` | `Apache-2.0` | https://codeberg.org/swsnr/gethostname.rs.git |
 | `getrandom` | `0.3.4` | `MIT OR Apache-2.0` | https://github.com/rust-random/getrandom |
 | `getrandom` | `0.4.4` | `MIT OR Apache-2.0` | https://github.com/rust-random/getrandom |
@@ -435,6 +453,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 | `memmap2` | `0.9.12` | `MIT OR Apache-2.0` | https://github.com/RazrFalcon/memmap2-rs |
 | `memoffset` | `0.9.1` | `MIT` | https://github.com/Gilnaa/memoffset |
 | `metal` | `0.29.0` | `MIT OR Apache-2.0` | https://github.com/gfx-rs/metal-rs |
+| `minisign-verify` | `0.3.2` | `MIT` | https://github.com/jedisct1/rust-minisign-verify |
 | `miniz_oxide` | `0.8.9` | `MIT OR Zlib OR Apache-2.0` | https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide |
 | `miniz_oxide` | `0.9.1` | `MIT OR Zlib OR Apache-2.0` | https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide |
 | `mio` | `1.2.6` | `MIT` | https://github.com/tokio-rs/mio |
@@ -534,6 +553,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 | `serde_json` | `1.0.157` | `MIT OR Apache-2.0` | https://github.com/serde-rs/json |
 | `serde_repr` | `0.1.21` | `MIT OR Apache-2.0` | https://github.com/dtolnay/serde-repr |
 | `serde_spanned` | `0.6.9` | `MIT OR Apache-2.0` | https://github.com/toml-rs/toml |
+| `sha2` | `0.10.9` | `MIT OR Apache-2.0` | https://github.com/RustCrypto/hashes |
 | `sharded-slab` | `0.1.7` | `MIT` | https://github.com/hawkw/sharded-slab |
 | `shlex` | `2.0.1` | `MIT OR Apache-2.0` | https://github.com/comex/rust-shlex |
 | `signal-hook-registry` | `1.4.9` | `MIT OR Apache-2.0` | https://github.com/vorner/signal-hook |
@@ -583,6 +603,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 | `tracing-subscriber` | `0.3.24` | `MIT` | https://github.com/tokio-rs/tracing |
 | `ttf-parser` | `0.25.1` | `MIT OR Apache-2.0` | https://github.com/harfbuzz/ttf-parser |
 | `type-map` | `0.5.1` | `MIT/Apache-2.0` | https://github.com/kardeiz/type-map |
+| `typenum` | `1.20.1` | `MIT OR Apache-2.0` | https://github.com/paholg/typenum |
 | `uds_windows` | `1.2.1` | `MIT` | https://github.com/haraldh/rust_uds_windows |
 | `unicode-ident` | `1.0.27` | `(MIT OR Apache-2.0) AND Unicode-3.0` | https://github.com/dtolnay/unicode-ident |
 | `unicode-segmentation` | `1.14.0` | `MIT OR Apache-2.0` | https://github.com/unicode-rs/unicode-segmentation |
@@ -738,6 +759,8 @@ bit-set 0.8.0, bit-vec 0.8.0
     Copyright (c) 2023 The Rust Project Developers
 bitflags 1.3.2, bitflags 2.13.2, log 0.4.35, num-traits 0.2.19, regex-automata 0.4.19, regex-syntax 0.8.12
     Copyright (c) 2014 The Rust Project Developers
+block-buffer 0.10.4
+    Copyright (c) 2018-2019 The RustCrypto Project Developers
 bumpalo 3.20.4
     Copyright (c) 2019 Nick Fitzgerald
 bytemuck 1.25.2, bytemuck_derive 1.12.1
@@ -754,16 +777,22 @@ cfg_aliases 0.1.1, cfg_aliases 0.2.2
     Copyright (c) 2020 Katharos Technology
 cgl 0.3.2, core-foundation 0.9.4, core-foundation-sys 0.8.7, core-graphics 0.23.2, core-graphics-types 0.1.3
     Copyright (c) 2012-2013 Mozilla Foundation
+cpufeatures 0.2.17
+    Copyright (c) 2020-2025 The RustCrypto Project Developers
 crc32fast 1.5.6
     Copyright (c) 2018 Sam Rijs, Alex Crichton and contributors
 crossbeam-queue 0.3.14, crossbeam-utils 0.8.23
     Copyright (c) 2019 The Crossbeam Project Developers
+crypto-common 0.1.7
+    Copyright (c) 2021 RustCrypto Developers
 cursor-icon 1.2.0
     Copyright 2023 Kirill Chibisov
     Copyright (c) 2023 Kirill Chibisov
 deranged 0.5.9
     Copyright 2024 Jacob Pratt et al.
     Copyright (c) 2024 Jacob Pratt et al.
+digest 0.10.7
+    Copyright (c) 2017 Artyom Pavlov
 dlib 0.5.3
     Copyright (c) 2015 Victor Berger
 document-features 0.2.12
@@ -799,6 +828,8 @@ form_urlencoded 1.2.3
     Copyright (c) 2013-2016 The rust-url developers
 fs4 0.12.0, heck 0.5.0, unicode-segmentation 1.14.0, unicode-width 0.1.14, unicode-xid 0.2.6
     Copyright (c) 2015 The Rust Project Developers
+generic-array 0.14.7
+    Copyright (c) 2015 Bartłomiej Kamiński
 getrandom 0.3.4
     Copyright (c) 2018-2025 The rust-random Project Developers
     Copyright (c) 2014 The Rust Project Developers
@@ -847,6 +878,8 @@ memoffset 0.9.1
     Copyright (c) 2017 Gilad Naaman
 metal 0.29.0
     Copyright (c) 2010 The Rust Project Developers
+minisign-verify 0.3.2
+    Copyright (c) 2019-2026 Frank Denis
 miniz_oxide 0.8.9, miniz_oxide 0.9.1
     Copyright 2013-2014 RAD Game Tools and Valve Software
     Copyright 2010-2014 Rich Geldreich and Tenacious Software LLC
@@ -907,6 +940,10 @@ rfd 0.15.4
     Copyright (c) 2022 Bartłomiej Maryńczak
 scopeguard 1.2.0
     Copyright (c) 2016-2019 Ulrik Sverdrup "bluss" and scopeguard developers
+sha2 0.10.9
+    Copyright (c) 2006-2009 Graydon Hoare
+    Copyright (c) 2009-2013 Mozilla Foundation
+    Copyright (c) 2016 Artyom Pavlov
 shlex 2.0.1
     Copyright 2015 Nicholas Allegra (comex).
     Copyright (c) 2015 Nicholas Allegra (comex).
@@ -953,6 +990,8 @@ type-map 0.5.1
     Copyright 2017-NOW Actix Team
     Copyright (c) 2022 Jacob Brown
     Copyright (c) 2017-NOW Actix Team
+typenum 1.20.1
+    Copyright (c) 2014 Paho Lurie-Gregg
 uds_windows 1.2.1
     Copyright (c) Microsoft Corporation. All rights reserved.
 unicode-ident 1.0.27

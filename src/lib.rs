@@ -17,10 +17,15 @@ pub mod modes;
 pub mod notify;
 pub mod platform;
 pub mod poster;
+pub mod presets;
 pub mod service;
 #[cfg(target_os = "linux")]
 pub mod sleep;
 pub mod state;
 pub mod triggers;
+#[cfg(feature = "gui")]
+mod updates;
+pub mod video;
+mod watchdog;
 #[cfg(target_os = "linux")]
 pub mod x11;

@@ -51,6 +51,14 @@ MAX_TOTAL_BYTES = 4 * 1024**3
 # Images that may ship, by exact content. Everything else is rejected, including images compiled
 # into an executable.
 ALLOWED_IMAGES = {
+    "27f958f04d91875350072b331592060cf1219ce41b246f59698230d4529767ea": "assets/posters/atrium-small.jpg",
+    "3ca372f73a21d58e7faea1a411fded694cd9ff35c2f1dfbd4dff329d55728b90": "assets/posters/atrium.jpg",
+    "3213a9c71782797c973c1aac0bdf9b9e27385159b0a1a03217a15e4df5401609": "assets/posters/cove-small.jpg",
+    "f3d1c357896ccff2e9abf772b30f89ec1fd72d1a8b35df25bcf0e76a35af054d": "assets/posters/cove.jpg",
+    "8c2d69fb381f10cf58246ab5c7f4c16d2207b17ac3016a10fce79a47b69a3dbe": "assets/posters/silk-small.jpg",
+    "f6b56ff756f59fa96a9b2fbd278d0a28a15e377f0d605da8b32087524c794bf2": "assets/posters/silk.jpg",
+    "2f3d4202cf58390778d2a2d0c637304ccf8bfd96b65fc02df9ae5064980b4e7d": "assets/posters/tide-small.jpg",
+    "a96a810e57c8817a68a2dbd4e6c6447fa71da7a1505cf663f004de5e09296450": "assets/posters/tide.jpg",
     "35ed3a6314bfa4550a59d12886c7475ca0f8215033f28d6868f652268e9130ff": "Perdeon application icon",
     "ed061fb78aa906280c4d8992123f56f8321a50616e060fb868d63b00db244373": "the same icon in the Windows format",
     "8d352cb9b2ab243e184485f1fa493587dad40c08c8ba3749d023dd5e26ec2f4e": "its largest size, a PNG inside the Windows programs",
@@ -59,10 +67,25 @@ ALLOWED_IMAGES = {
     "f454b6d99af44b54a93513f3166473c4fec161a43512c3ecdf7eda9b1bc24eb5": "menu bar symbol",
     "d944bdddbe950c270e86465b4965b54d166e89325c9ae3e9cb5f6f1c1112b2d2": "menu bar symbol while the screen is shared",
     "31bbc7de655ccdf16efb6adb9959b5c6b9318befa0cdae88499b072549a55e3f": "eframe 0.30 default window icon",
-    "216cd907899e191539c7eabc3734e1cab671d04d2ea225dec0908a10a2392c6c": "window of the macOS disk image",
-    "b3c332ab8810ba148dd095cd4de785cea0eada94fbf3a9fcbe93b2e9bb81c90c": "drawing of that window",
+    "a78772f5f1e5927d976d36b5b217cd8fa309a110c5f10c11da43c805ec1f90c7": "window of the macOS disk image",
+    "af2d04b1458e5fb88622463950dde5b6177ffdb592eec9d5df7a391ec2f06fcd": "drawing of that window",
     "463eae02434b126bc01fc4aa5b1efd88fcb53313b05d180a199bfe064273cefd": "Inno Setup 6.7 wizard picture, light",
     "17977f77a0efda5a90042fd103ff7128601a02011eeac8a138c0e44fad2152ff": "Inno Setup 6.7 wizard picture, dark",
+}
+
+# Only the raw outer file can contain these compressed fragments. The extracted
+# executables must still contain the original, unmodified allowlisted JPEGs.
+PACKED_POSTERS = {
+    # Inno Setup's executable filter transforms four bytes after E9 in silk-small.jpg.
+    "3a35147f2e58118a5dd8da6bc890a81129b67d35c90b43458498c469487c37d9": "-setup.exe",
+    # A 12-byte zstd frame header splits atrium.jpg in the SquashFS stream.
+    "3527ba625415e4216dc99ec5aefc50cf347c5cb688c5d9c70365ff7fe9f15cff": ".AppImage",
+}
+
+# Preserve upstream copyright contacts only in these exact AppImage license files.
+RUNTIME_NOTICES = {
+    "squashfuse.txt": "9e909cc8a8ba27b1a649c964cf9eda37de911f3138c2b64e6d2f01703904ac13",
+    "zlib.txt": "845efc77857d485d91fb3e0b884aaa929368c717ae8186b66fe1ed2495753243",
 }
 
 SECRET_PATTERNS = [
@@ -115,6 +138,17 @@ PLAUSIBLE_DOMAIN = re.compile(
 ALLOWED_EMAIL_DOMAINS = {
     "github.com", "users.noreply.github.com", "example.com", "example.org",
     "perdeon.tr", "perdeon.io", "perdeon.org", "perdeon.dev",
+}
+# Exact upstream license contacts. Other addresses on those domains are findings.
+UPSTREAM_CONTACTS = {("ffmpeg-devel", "ffmpeg.org"), ("slouken", "libsdl.org")}
+# A printable run inside the arm64 __TEXT,__text instructions of universal
+# ffplay 9.1 resembles an address. Match only the inspected machine code,
+# never its apparent domain, a whole binary, or any of the other text checks.
+FFPLAY_ARM64_CODE = bytes.fromhex("0c0a6f644039ce25cf9aad696e386e5840392e796ef86f0c40b9ec010c0a6f68")
+# Exactly the two upstream source archives shipped for rebuilding the standalone tools.
+MEDIA_SOURCES = {
+    "ffmpeg-9.1.tar.xz": "1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433",
+    "SDL2-2.32.10.tar.gz": "5f5993c530f084535c65a6879e9b26ad441169b3e25d789d83287040a9ca5165",
 }
 
 # What `strings` would print from a binary, extended to valid multi-byte UTF-8 (Turkish terms).
@@ -207,9 +241,14 @@ def png_end(data: bytes, start: int) -> tuple[int, bool] | None:
 
 def jpeg_end(data: bytes, start: int) -> tuple[int, bool] | None:
     """(end offset, has metadata) of the plausible JPEG at `start`, or None."""
-    pos, metadata, frame = start + 2, False, False
+    pos, metadata, frame, scan = start + 2, False, False, False
     while pos + 4 <= len(data) and data[pos] == 0xFF:
         marker = data[pos + 1]
+        if marker == 0xFF:  # marker fill
+            pos += 1
+            continue
+        if scan and marker not in (0xC4, 0xCC, 0xDA, 0xDB, 0xDC, 0xDD, 0xFE) and not 0xE0 <= marker <= 0xEF:
+            return None
         length = struct.unpack_from(">H", data, pos + 2)[0]
         if length < 2 or marker in (0x00, 0xFF) or 0xD0 <= marker <= 0xD9:
             return None
@@ -217,8 +256,23 @@ def jpeg_end(data: bytes, start: int) -> tuple[int, bool] | None:
         frame |= marker in (0xC0, 0xC1, 0xC2)
         pos += 2 + length
         if marker == 0xDA:
-            end = data.find(b"\xff\xd9", pos)
-            return (end + 2, metadata) if frame and end != -1 else None
+            # A disk image can store one part of a JPEG verbatim and the next
+            # in a compressed extent. Never join a partial scan to a random EOI.
+            # Continue at a real marker, including the next progressive scan.
+            scan = True
+            while True:
+                pos = data.find(b"\xff", pos)
+                if pos < 0 or pos + 1 >= len(data):
+                    return None
+                code = data[pos + 1]
+                if code == 0xD9:
+                    return (pos + 2, metadata) if frame else None
+                if code == 0 or 0xD0 <= code <= 0xD7:
+                    pos += 2  # escaped FF or restart
+                elif code == 0xFF:
+                    pos += 1
+                else:
+                    break
     return None
 
 
@@ -315,6 +369,16 @@ class Auditor:
         for pattern, encoding in ((UTF8_RUN, "utf-8"), (UTF16_RUN, "utf-16-le")):
             runs = [m.group().decode(encoding, "replace") for m in pattern.finditer(data)]
             hits = self.text_categories("\n".join(runs), binary)
+            if "email" in hits and not binary:
+                notice = label.partition(".AppImage!AppDir/usr/share/doc/perdeon/runtime/")[2]
+                if notice in RUNTIME_NOTICES and hashlib.sha256(data).hexdigest() == RUNTIME_NOTICES[notice]:
+                    hits.discard("email")
+            if ("email" in hits and encoding == "utf-8" and label.endswith("/ffplay")
+                    and data.startswith(b"\xca\xfe\xba\xbe") and FFPLAY_ARM64_CODE in data):
+                other = data.replace(FFPLAY_ARM64_CODE, b"\0")
+                if not any(has_foreign_email(m.group().decode("utf-8", "replace"), True)
+                           for m in UTF8_RUN.finditer(other)):
+                    hits.discard("email")
             if packed and "email" in hits:
                 readable = "\n".join(run for run in runs if len(run) >= PACKED_TEXT_MIN)
                 if not has_foreign_email(readable, binary):
@@ -352,6 +416,10 @@ class Auditor:
         digest = hashlib.sha256(data).hexdigest()
         if digest in self.rejected_hashes:
             self.report("denylisted-file", label)
+        if path.name in MEDIA_SOURCES:
+            if digest != MEDIA_SOURCES[path.name]:
+                self.report("upstream-source-mismatch", label)
+            return
 
         if is_image(path.name, data) and digest not in ALLOWED_IMAGES:
             self.report("image-not-allowlisted", label)
@@ -362,7 +430,9 @@ class Auditor:
             if image_digest in self.rejected_hashes:
                 self.report("denylisted-file", label)
             elif image_digest not in ALLOWED_IMAGES and digest not in ALLOWED_IMAGES:
-                self.report("image-not-allowlisted", label)
+                outer = PACKED_POSTERS.get(image_digest)
+                if not (outer and label.endswith(outer) and data.startswith(b"MZ" if outer == "-setup.exe" else b"\x7fELF")):
+                    self.report("image-not-allowlisted", label)
 
         self.scan_text(data, label, packed=self.pick_unpacker(path, data) is not None)
         self.open_container(path, data, label, depth)
@@ -599,7 +669,8 @@ def has_foreign_email(text: str, binary: bool) -> bool:
             continue
         if binary and not PLAUSIBLE_DOMAIN.fullmatch(domain):
             continue  # A versioned linker symbol, or neighbouring strings that run together.
-        if EMAIL_LOCAL.search(text, max(0, match.start() - 64), match.start()):
+        local = EMAIL_LOCAL.search(text, max(0, match.start() - 64), match.start())
+        if local and (local.group(), domain) not in UPSTREAM_CONTACTS:
             return True
     return False
 
@@ -636,6 +707,8 @@ def self_test() -> int:
     tagged_png = make_png(b"Author\0nobody")
     jpeg = make_jpeg(b"\xff\xe0\x00\x10JFIF\0\1\1\0\0\1\0\1\0\0")
     exif_jpeg = make_jpeg(b"\xff\xe1\x00\x0eExif\0\0MM\0*\0\0")
+    split_scan = jpeg[:-2] + b"\xff\x07compressed" + jpeg[-2:]
+    progressive = jpeg[:-2] + b"\xff\x00\xff\xd0" + jpeg[jpeg.index(b"\xff\xda"):]
     rejected = b"a previously shipped private file"
 
     def new_auditor() -> Auditor:
@@ -653,6 +726,8 @@ def self_test() -> int:
         "kit/icon.png": icon,
         "kit/BENI-OKU.txt": "Ekran düzeni 192.0.2.1 noreply@github.com\n".encode(),
         "kit/config.example.toml": b"schema_version = 2\n",
+        "kit/incomplete.bin": noise + split_scan + noise,
+        "kit/Helpers/ffplay": b"\xca\xfe\xba\xbe\0" + FFPLAY_ARM64_CODE,
     }
     # (expected category, member name, content)
     files = [
@@ -665,6 +740,10 @@ def self_test() -> int:
         ("build-identity", "a.txt", f"built by {planted_user}".encode()),
         ("build-identity", "a.bin", binary(planted_host.upper(), "utf-16-le")),
         ("email", "a.txt", mail.encode()),
+        ("email", "ffmpeg", b"unrelated" + b"@ffmpeg.org"),
+        ("email", "player.zip", make_zip({"Helpers/ffplay": b"\xca\xfe\xba\xbe\0" + FFPLAY_ARM64_CODE + b"\0" + mail.encode()})),
+        ("email", "altered.zip", make_zip({"Helpers/ffplay": b"\xca\xfe\xba\xbe\0" + FFPLAY_ARM64_CODE[:-1]})),
+        ("upstream-source-mismatch", "ffmpeg-9.1.tar.xz", noise),
         ("email", "a.bin", binary(mail, "utf-16-be")),
         ("private-ip", "a.txt", address.encode()),
         ("private-ip", "a.bin", binary(address, "utf-16-le")),
@@ -677,6 +756,8 @@ def self_test() -> int:
         ("image-not-allowlisted", "a.dat", foreign_png),
         ("image-not-allowlisted", "a.bin", noise + foreign_png + noise),
         ("image-not-allowlisted", "a.bin", noise + jpeg + noise),
+        ("image-not-allowlisted", "a.bin", noise + progressive + noise),
+        ("image-metadata", "a.bin", split_scan + exif_jpeg),
         ("image-not-allowlisted", "a.svg", b"<svg xmlns='http://www.w3.org/2000/svg'/>"),
         ("image-metadata", "a.png", tagged_png),
         ("image-metadata", "a.jpg", exif_jpeg),

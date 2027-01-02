@@ -35,6 +35,11 @@ impl ScreensDisturbed {
 pub trait DisplayBackend {
     fn query_topology(&mut self) -> Result<ScreenTopology>;
 
+    /// Opaque monitor identity, independent of the connector and desktop coordinates.
+    fn monitor_identity(&self, _name: &str) -> Option<String> {
+        None
+    }
+
     fn apply_layout_for_mirror(
         &mut self,
         topology: &ScreenTopology,
@@ -66,6 +71,11 @@ pub trait DisplayBackend {
 
     fn apply_composed_poster(&mut self, _composed: ComposedPoster) -> Result<()> {
         Ok(())
+    }
+
+    /// File-based desktop extensions may only accept a still image.
+    fn supports_video_frames(&self) -> bool {
+        true
     }
 
     fn close_all_poster_windows(&mut self);
@@ -123,6 +133,10 @@ pub trait DisplayBackend {
     fn has_active_poster_windows(&self) -> bool;
 
     fn poster_window_outputs(&self) -> Vec<String>;
+
+    fn backup_windows(&self) -> Vec<(u32, Rect)> {
+        Vec::new()
+    }
 
     /// Why this backend cannot draw a poster curtain in the current session, if it cannot.
     fn poster_surface_unavailable(&self) -> Option<String> {

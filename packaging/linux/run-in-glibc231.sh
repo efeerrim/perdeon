@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run a command inside the Debian 11 (GLIBC 2.31) build container with the repository mounted.
 #
-#   packaging/linux/run-in-glibc231.sh packaging/linux/build-release.sh 0.3.0-beta.2 amd64
+#   packaging/linux/run-in-glibc231.sh packaging/linux/build-release.sh 0.4.0-beta.1 amd64
 #   packaging/linux/run-in-glibc231.sh packaging/rc/build-kit-unix.sh linux-x86_64
 #
 # The command runs as the calling user, so build output is never root-owned. Cargo's home stays in a
@@ -52,6 +52,7 @@ exec "$ENGINE" run --rm --name "${IMAGE_TAG%%:*}-$$" "${USER_ARGS[@]}" \
     -e HOME=/tmp \
     -e CARGO_HOME=/cargo-home \
     -e CARGO_TARGET_DIR=/target \
+    -e PERDEON_UPDATE_PUBLIC_KEY \
     ${JOB_ARGS[@]+"${JOB_ARGS[@]}"} \
     -e "PERDEON_GIT_COMMIT=$GIT_COMMIT" \
     -e "PERDEON_GIT_DIRTY=$GIT_DIRTY" \

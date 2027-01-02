@@ -3,13 +3,15 @@ Description=Perdeon — Your displays, your rules (multi-display curtain, mirror
 Documentation=https://github.com/efeerrim/perdeon
 PartOf=graphical-session.target
 After=graphical-session.target
+StartLimitIntervalSec=60
+StartLimitBurst=4
 
 [Service]
 Type=simple
 ExecStart=@PERDEON_BIN@ daemon
 ExecReload=/bin/kill -HUP $MAINPID
 Restart=on-failure
-RestartSec=2
+RestartSec=300ms
 # Stopping puts the display layout back first; killed halfway it would leave a mixed layout.
 TimeoutStopSec=15
 

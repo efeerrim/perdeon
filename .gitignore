@@ -21,6 +21,7 @@ state.json
 .env.*
 *.pem
 *.key
+*.minisign-secret
 *.p12
 *.mobileprovision
 

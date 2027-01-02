@@ -105,6 +105,40 @@ fn patch(value: Value) -> ConfigPatch {
     ConfigPatch::from_json_value(&value).unwrap()
 }
 
+#[test]
+fn video_controls_are_typed_and_switching_files_starts_muted() {
+    let current = Config::default();
+    assert!(current.poster.video_muted && current.poster.video_loop);
+    assert!(!current.poster.video_paused);
+    assert_eq!(current.poster.video_speed, 100);
+    let change = |cfg: &Config, v: Value| apply_patch_to_config(cfg, &patch(json!({"poster":v})));
+    let first = change(
+        &current,
+        json!({"background":"file.mov","video_speed":25,
+        "video_loop":false, "video_paused":true, "video_muted":false}),
+    )
+    .unwrap();
+    let kept = change(&first, json!({"video_speed":200})).unwrap();
+    assert!(kept.poster.video_paused && !kept.poster.video_muted && !kept.poster.video_loop);
+    let next = change(&kept, json!({"background":"other.mp4"})).unwrap();
+    assert!(next.poster.video_muted && !next.poster.video_paused);
+    for speed in [0, 24, 201, 65535] {
+        assert!(change(&next, json!({"video_speed":speed})).is_err());
+    }
+    for invalid in [
+        "perdeon:unknown",
+        "https://example.invalid/a.mp4",
+        "//host/movie.mkv",
+        r"\\host\file.mov",
+    ] {
+        assert!(change(&next, json!({"background":invalid})).is_err());
+    }
+    let builtin = change(&next, json!({"background":"perdeon:dusk"})).unwrap();
+    assert!(builtin.poster.is_video() && builtin.poster.background_path().is_none());
+    assert!(builtin.validate_files().is_ok());
+    assert!(ConfigPatch::from_json_value(&json!({"updates":{"auto_check":true}})).is_err());
+}
+
 fn read(path: &Path) -> String {
     fs::read_to_string(path).unwrap()
 }
@@ -770,7 +804,7 @@ fn every_advertised_patch_value_is_accepted_and_nothing_else() {
         .collect();
     advertised.sort();
     assert_eq!(accepted, advertised);
-    assert_eq!(flat, 30);
+    assert_eq!(flat, 34);
 }
 
 #[test]

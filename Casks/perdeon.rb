@@ -1,6 +1,6 @@
 cask "perdeon" do
-  version "0.3.0-beta.2"
-  sha256 "2a06b9d31e5c2d6d6d559a4f4c04ca51985fa9fd9a3f11acda5bc3ff5e536a7b"
+  version "0.4.0-beta.1"
+  sha256 "f621301f886cfe763be5539c15617a95faefe0ec585216868ec8026a9342bf40"
 
   url "https://github.com/efeerrim/perdeon/releases/download/v#{version}/Perdeon-#{version}-macos-universal.dmg"
   name "Perdeon"
@@ -25,9 +25,6 @@ cask "perdeon" do
       trash:     "~/Library/Application Support/Perdeon"
 
   caveats <<~EOS
-    Perdeon is not signed by Apple, so macOS refuses the first start. Open it once, then choose
-    "Open Anyway" in System Settings > Privacy & Security.
-
-    An update ends Perdeon. Open it again afterwards.
+    Finish sharing and quit Perdeon before updating. Open it again afterwards.
   EOS
 end

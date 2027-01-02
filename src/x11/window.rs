@@ -1,5 +1,5 @@
 use thiserror::Error;
-use tracing::{debug, warn};
+use tracing::debug;
 use x11rb::connection::{Connection, RequestConnection};
 use x11rb::protocol::xproto::{
     AtomEnum, ChangeWindowAttributesAux, ClientMessageData, ClientMessageEvent, ConfigureWindowAux,
@@ -240,6 +240,7 @@ pub struct PosterWindow {
     pub output_name: String,
     pub window_id: u32,
     pub pixmap_id: u32,
+    spare: Option<u32>,
     pub gc_id: u32,
     pub geometry: Rect,
     pub window_mode: WindowMode,
@@ -318,9 +319,9 @@ impl PosterWindow {
             window_id,
             gc_id,
             pixel_format,
-            geometry.width,
-            geometry.height,
+            (geometry.width, geometry.height),
             rgba,
+            None,
         )?;
 
         conn.change_window_attributes(
@@ -352,6 +353,7 @@ impl PosterWindow {
             output_name: output_name.to_string(),
             window_id,
             pixmap_id,
+            spare: None,
             gc_id,
             geometry,
             window_mode,
@@ -387,10 +389,6 @@ impl PosterWindow {
         let gc_id = conn
             .generate_id()
             .map_err(|e| WindowError::Protocol(e.to_string()))?;
-        let pixmap_id = conn
-            .generate_id()
-            .map_err(|e| WindowError::Protocol(e.to_string()))?;
-
         let override_redirect = matches!(window_mode, WindowMode::Override);
         let aux = CreateWindowAux::new()
             .background_pixel(bg_pixel)
@@ -417,8 +415,6 @@ impl PosterWindow {
 
         conn.create_gc(gc_id, window_id, &CreateGCAux::new())
             .map_err(|e| WindowError::Protocol(e.to_string()))?;
-        conn.create_pixmap(pixel_format.depth, pixmap_id, window_id, 1, 1)
-            .map_err(|e| WindowError::Protocol(e.to_string()))?;
 
         apply_window_properties(
             conn,
@@ -441,7 +437,8 @@ impl PosterWindow {
         Ok(Self {
             output_name: output_name.to_string(),
             window_id,
-            pixmap_id,
+            pixmap_id: 0,
+            spare: None,
             gc_id,
             geometry,
             window_mode,
@@ -452,6 +449,45 @@ impl PosterWindow {
     pub fn is_strict(&self) -> bool {
         self.protection_mode == ProtectionMode::Strict
             || self.window_mode == WindowMode::StrictAbove
+    }
+
+    pub fn update_solid(
+        &mut self,
+        conn: &RustConnection,
+        format: &X11PixelFormat,
+        color: [u8; 4],
+    ) -> Result<(), WindowError> {
+        let pixel = pack_single_pixel(format, color);
+        conn.change_window_attributes(
+            self.window_id,
+            &ChangeWindowAttributesAux::new().background_pixel(pixel),
+        )
+        .map_err(|e| WindowError::Protocol(e.to_string()))?;
+        conn.clear_area(
+            false,
+            self.window_id,
+            0,
+            0,
+            self.geometry.width,
+            self.geometry.height,
+        )
+        .map_err(|e| WindowError::Protocol(e.to_string()))?;
+        self.free_pixmaps(conn);
+        conn.flush()
+            .map_err(|e| WindowError::Protocol(e.to_string()))
+    }
+
+    fn free_pixmaps(&mut self, conn: &RustConnection) {
+        if self.pixmap_id != 0 {
+            let _ = conn.free_pixmap(std::mem::take(&mut self.pixmap_id));
+        }
+        self.free_spare(conn);
+    }
+
+    pub fn free_spare(&mut self, conn: &RustConnection) {
+        if let Some(spare) = self.spare.take() {
+            let _ = conn.free_pixmap(spare);
+        }
     }
 
     /// Yeni poster görüntüsünü yırtılmasız (atomik Pixmap değişimi) biçimde günceller.
@@ -466,9 +502,9 @@ impl PosterWindow {
             self.window_id,
             self.gc_id,
             pixel_format,
-            self.geometry.width,
-            self.geometry.height,
+            (self.geometry.width, self.geometry.height),
             rgba,
+            self.spare.take(),
         )?;
 
         conn.change_window_attributes(
@@ -489,9 +525,8 @@ impl PosterWindow {
 
         let old_pixmap = self.pixmap_id;
         self.pixmap_id = new_pixmap;
-        if let Err(err) = conn.free_pixmap(old_pixmap) {
-            warn!(pixmap = old_pixmap, error = %err, "Eski poster Pixmap serbest bırakılamadı");
-        }
+        // X11 processes the upload and swap in order. Never write into the displayed pixmap.
+        self.spare = (old_pixmap != 0).then_some(old_pixmap);
         conn.flush()
             .map_err(|e| WindowError::Protocol(e.to_string()))?;
         Ok(())
@@ -567,10 +602,10 @@ impl PosterWindow {
     }
 
     /// X11 pencere, Pixmap ve GC kaynaklarını sızıntısız kapatır.
-    pub fn destroy(self, conn: &RustConnection) {
+    pub fn destroy(mut self, conn: &RustConnection) {
         let _ = conn.unmap_window(self.window_id);
         let _ = conn.destroy_window(self.window_id);
-        let _ = conn.free_pixmap(self.pixmap_id);
+        self.free_pixmaps(conn);
         let _ = conn.free_gc(self.gc_id);
         let _ = conn.flush();
         debug!(
@@ -1028,18 +1063,22 @@ fn upload_pixmap(
     drawable: u32,
     gc_id: u32,
     pixel_format: &X11PixelFormat,
-    width: u16,
-    height: u16,
+    (width, height): (u16, u16),
     rgba: &[u8],
+    spare: Option<u32>,
 ) -> Result<u32, WindowError> {
-    let pixmap_id = conn
-        .generate_id()
-        .map_err(|e| WindowError::Protocol(e.to_string()))?;
+    let pixmap_id = if let Some(id) = spare {
+        id
+    } else {
+        let id = conn
+            .generate_id()
+            .map_err(|e| WindowError::Protocol(e.to_string()))?;
 
-    conn.create_pixmap(pixel_format.depth, pixmap_id, drawable, width, height)
-        .map_err(|e| WindowError::Protocol(e.to_string()))?;
+        conn.create_pixmap(pixel_format.depth, id, drawable, width, height)
+            .map_err(|e| WindowError::Protocol(e.to_string()))?;
+        id
+    };
 
-    let zpixmap = rgba_to_x11_zpixmap(rgba, pixel_format);
     let bpp = usize::from(pixel_format.bits_per_pixel / 8).max(1);
     let stride = usize::from(width) * bpp;
 
@@ -1051,8 +1090,10 @@ fn upload_pixmap(
     let total_h = usize::from(height);
     while y < total_h {
         let chunk_h = rows_per_chunk.min(total_h - y);
-        let start = y * stride;
-        let end = (y + chunk_h) * stride;
+        // Keep the staging allocation bounded even on a 4K display.
+        let start = y * usize::from(width) * 4;
+        let end = (y + chunk_h) * usize::from(width) * 4;
+        let zpixmap = rgba_to_x11_zpixmap(&rgba[start..end], pixel_format);
         if let Err(err) = conn.put_image(
             ImageFormat::Z_PIXMAP,
             pixmap_id,
@@ -1063,7 +1104,7 @@ fn upload_pixmap(
             y as i16,
             0,
             pixel_format.depth,
-            &zpixmap[start..end],
+            &zpixmap,
         ) {
             let _ = conn.free_pixmap(pixmap_id);
             return Err(WindowError::Protocol(format!(

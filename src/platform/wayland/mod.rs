@@ -9,6 +9,7 @@
 //!   reports `JailBackendKind::Unsupported` honestly.
 
 pub mod compositors;
+mod motion;
 pub mod protocol;
 
 use std::collections::{BTreeMap, HashMap};
@@ -526,6 +527,10 @@ pub fn check_layout(
 }
 
 impl DisplayBackend for WaylandBackend {
+    fn monitor_identity(&self, name: &str) -> Option<String> {
+        crate::platform::monitor::identity(name)
+    }
+
     fn query_topology(&mut self) -> Result<ScreenTopology> {
         // Keeps the list of visible curtains current, also while nothing is being painted.
         if let Some(mgr) = &mut self.layer_shell {
@@ -711,6 +716,9 @@ impl DisplayBackend for WaylandBackend {
         self.remember_targets(targets, poster_cfg);
         let sig = ArtworkSignature::capture(poster_cfg);
         let failure = self.collect_composed(&sig);
+        self.composed_cache.retain(|size, frame| {
+            frame.signature == sig && targets.iter().any(|(_, r)| *size == (r.width, r.height))
+        });
         let mut jobs = Vec::new();
         let mut seen_dims = Vec::new();
 
@@ -752,11 +760,41 @@ impl DisplayBackend for WaylandBackend {
         })
     }
 
+    fn supports_video_frames(&self) -> bool {
+        self.layer_shell.is_some()
+            || self
+                .gnome_curtain
+                .as_ref()
+                .is_some_and(|ext| ext.streaming())
+    }
+
     fn apply_composed_poster(&mut self, composed: ComposedPoster) -> Result<()> {
         let dim = (
             composed.width.min(u32::from(u16::MAX)) as u16,
             composed.height.min(u32::from(u16::MAX)) as u16,
         );
+        if composed.frame.is_some() {
+            if self.arrangement == self.targets_arrangement
+                && self
+                    .last_targets
+                    .iter()
+                    .any(|(_, r)| dim == (r.width, r.height))
+            {
+                if let (Some(layer), Some(cfg)) = (&mut self.layer_shell, &self.last_poster_cfg) {
+                    let signature = composed.signature.clone();
+                    self.composed_cache.insert(dim, composed);
+                    layer.present_frame(
+                        &self.last_targets,
+                        cfg,
+                        &self.composed_cache,
+                        &signature,
+                    )?;
+                } else if let Some(ext) = &mut self.gnome_curtain {
+                    ext.present(composed)?;
+                }
+            }
+            return Ok(());
+        }
         self.composed_cache.insert(dim, composed);
         let targets = self.last_targets.clone();
         match self.last_poster_cfg.clone() {
@@ -781,6 +819,7 @@ impl DisplayBackend for WaylandBackend {
             ext.clear_all();
         }
         self.last_targets.clear();
+        self.composed_cache.clear();
     }
 
     fn enable_pointer_jail(&mut self, _primary: Rect, _screen: (u16, u16)) -> Result<()> {

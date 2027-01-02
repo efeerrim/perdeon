@@ -18,6 +18,8 @@ use perdeon_native::placement::MirrorError;
 #[cfg(target_os = "macos")]
 pub mod macos_backend;
 #[cfg(target_os = "linux")]
+pub(crate) mod monitor;
+#[cfg(target_os = "linux")]
 pub mod wayland;
 #[cfg(target_os = "windows")]
 pub mod windows_backend;
@@ -185,6 +187,15 @@ pub fn query_monitors_platform() -> Result<ScreenTopology> {
     }
 }
 
+#[cfg(any(target_os = "macos", target_os = "windows"))]
+fn external_processes(entries: Vec<(u32, u32, String)>) -> Vec<String> {
+    use crate::triggers::HelperPid;
+    if !entries.is_empty() {
+        HelperPid::prune(|pid| entries.iter().any(|entry| entry.0 == pid));
+    }
+    perdeon_native::external_programs(entries, HelperPid::marked)
+}
+
 /// Lists running user-owned process names across Linux, Windows, and macOS.
 pub fn list_running_processes_platform() -> Vec<String> {
     #[cfg(target_os = "linux")]
@@ -193,11 +204,11 @@ pub fn list_running_processes_platform() -> Vec<String> {
     }
     #[cfg(target_os = "windows")]
     {
-        perdeon_native::win32::list_user_processes()
+        external_processes(perdeon_native::win32::user_processes())
     }
     #[cfg(target_os = "macos")]
     {
-        perdeon_native::macos::list_user_processes()
+        external_processes(perdeon_native::macos::user_processes())
     }
     #[cfg(not(any(target_os = "linux", target_os = "windows", target_os = "macos")))]
     {

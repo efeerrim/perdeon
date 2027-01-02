@@ -2,9 +2,18 @@
 
 Perdeon queries runtime capabilities on every launch (`perdeon capabilities --json` or GUI **Capabilities** tab) and never claims unsupported features work.
 
-**Status of 0.3.0-beta.2:** Linux X11 Beta, Linux Wayland Beta, Windows 11 Beta. Windows 10, macOS on Apple Silicon and
+**Status of 0.4.0-beta.1:** Linux X11 Beta, Linux Wayland Beta, Windows 11 Beta. Windows 10, macOS on Apple Silicon and
 macOS on Intel Experimental. *Supported* below says what the program can do on a system, not how well it was tested. What
 does not work is in the [known limitations](KNOWN_LIMITATIONS.md).
+
+The seven presets and update preferences are shared by all desktop builds with the GUI. X11, Wayland layer shell,
+AppKit and Win32 update the existing curtain in place. GNOME Wayland supports moving posters with the
+bundled Curtain Bridge 1.4 through anonymous, sealed frame buffers. Older bridges show a still frame.
+Media tools ship with direct downloads. Linux package managers resolve them as dependencies.
+The crash watchdog runs on all desktop backends. X11 and GNOME 1.4 have extra strict-mode cover
+during handoff. See [failure boundaries](PRIVACY_AND_SECURITY.md#5-video-and-failure-boundaries).
+The settings window displays release notifications on all platforms. Linux also uses desktop notifications,
+Windows a tray notification and macOS a menu-bar indicator. Package managers retain control of installation.
 
 ## 1. Verification Legend
 
@@ -44,11 +53,12 @@ Run on 25 December 2026 with `scripts/qa-containers/run.sh`: headless compositor
 | KDE KWin | 6.3.6 | Yes | Refused (`kscreen-doctor` cannot do it) | Screenshots; KWin's window list for the rotated output, which nested KWin does not draw |
 | KDE KWin | 6.8.4 | Yes | Yes | KWin's window list, no pixels |
 | GNOME Shell without the extension | 48.7, 51.2 | Refused | Yes | Screenshots, `DisplayConfig` |
-| GNOME Shell with the extension | 48.7, 51.2 | Yes | Yes | Screenshots, `DisplayConfig` |
+| GNOME Shell with bridge 1.4 | 46.0 | Yes, including video | Untested in this run | Two virtual Wayland outputs, software rendering, sampled pixels and crash recovery |
+| GNOME Shell with the earlier extension | 48.7, 51.2 | Static | Yes | Screenshots, `DisplayConfig` |
 | Hyprland | 0.57.2 | Yes | Yes | Screenshots; one-off run nested in KWin on a GPU render node, not part of `scripts/qa-containers` |
 | Weston | 14.0.2 | Refused | Refused | Shows that missing protocols are reported, not hidden |
 
-**Not run:** KDE Plasma 5.27, Hyprland versions with the older configuration format (their requests are only tested against an imitation), GNOME 45–47, 49 and 50, Cinnamon Wayland, river, Wayfire, niri, and every physical monitor. Color mode, RGB range and underscanning of GNOME monitors are repeated in every layout change, but virtual monitors do not have them, so only unit tests cover that.
+**Not run:** KDE Plasma 5.27, Hyprland versions with the older configuration format (their requests are only tested against an imitation), GNOME 45, 47, 49 and 50, Cinnamon Wayland, river, Wayfire, niri, and every physical monitor. Color mode, RGB range and underscanning of GNOME monitors are repeated in every layout change, but virtual monitors do not have them, so only unit tests cover that.
 
 **Known limits:**
 

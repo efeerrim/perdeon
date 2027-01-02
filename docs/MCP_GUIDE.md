@@ -91,7 +91,7 @@ args = ["mcp"]
 | **Live Mode** | `confirm_mirror` | Live display | Approve a pending mirror confirmation under `triggers.policy = "confirm"` while keeping `Auto` mode |
 | **Session** | `session_start` | Live display | Signal an external session start trigger |
 | **Session** | `session_end` | Live display | Signal an external session end trigger |
-| **Poster** | `set_poster` | Config (+ reload) | Update poster outputs, background, logo, position, width, color, fit, protection mode, `evacuate_windows` (`dry_run` supported) |
+| **Poster** | `set_poster` | Config (+ reload) | Update outputs, background (including preset IDs and local video), logo, position, width, color, fit, protection, `evacuate_windows`, `video_speed` (25–200), `video_loop`, `video_muted`, `video_paused` (`dry_run` supported) |
 | **Pointer** | `set_pointer_policy` | Config (+ reload) | Update pointer confinement policy (`block_poster_outputs`, `primary_only`, `disabled`) |
 | **Triggers** | `set_automation_policy` | Config (+ reload) | Update automation policy (`auto`, `confirm`, `disabled`), `grace_ms`, `poll_ms`, `session_timeout_min`, `match_current_user_only` |
 | **Triggers** | `list_triggers` | No | List watched processes, automation policy, poll interval, and structured rules |

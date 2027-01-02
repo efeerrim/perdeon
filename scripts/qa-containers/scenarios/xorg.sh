@@ -257,6 +257,35 @@ for sig in TERM INT; do
     same_layout "SIG$sig in mirror mode restores the layout" start "sig$sig"
 done
 
+begin watchdog
+daemon_reset
+two_outputs
+write_config protection=strict
+unset PERDEON_EXTERNAL_SUPERVISOR
+daemon_start watchdog
+check "strict poster is visible before a crash" wait_for 10 poster_painted 1920 200 1280 720 a
+guard=$(pgrep -P "$DAEMON_PID" -x perdeon | head -1)
+if [ -n "$guard" ]; then
+    # Freeze takeover to distinguish an already mapped background from a quick restart.
+    kill -STOP "$guard"
+    kill -KILL "$DAEMON_PID"
+    wait "$DAEMON_PID" 2>/dev/null
+    sleep .3
+    shot watchdog
+    kill -CONT "$guard"
+    equal "black fallback covers the entire poster" 0 \
+        "$(magick "$OUT/watchdog.png" -crop 1280x720+1920+200 -format '%[fx:maxima]' info:)"
+    check "watchdog takes over IPC" wait_for 10 daemon_ready
+    equal "automation stays off after a crash" false "$(status .data.auto)"
+    check "poster returns" wait_for 10 poster_painted 1920 200 1280 720 a
+    check "clean quit after takeover" pd quit
+    DAEMON_PID=
+else
+    fail "no independent watchdog"
+    pd quit
+fi
+export PERDEON_EXTERNAL_SUPERVISOR=1
+
 begin crash
 daemon_reset
 two_outputs

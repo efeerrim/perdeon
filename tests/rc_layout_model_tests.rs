@@ -439,6 +439,12 @@ impl World {
             output(3, "DP-3", &[(HD, 60.0), (FHD, 60.0)], None),
         ]);
         fake.topology.outputs.truncate(names.len());
+        // The model moves and reconnects the same physical monitors. Replacement on the
+        // same port and monitors without serials are exercised by rc_layout_sequence_tests.
+        for output in &fake.topology.outputs {
+            fake.monitor_ids
+                .insert(output.name.clone(), format!("monitor-{}", output.id));
+        }
         fake.clock = Some(Instant::now());
         fake.switches_off_others = setup.server == Server::X11;
         fake.hides_unplugged = setup.hides_unplugged;
@@ -1918,6 +1924,7 @@ fn play_all(seeds: std::ops::Range<u64>) {
                     return;
                 }
                 if let Some(broken) = verdict(&Case::random(seed)) {
+                    eprintln!("seed {seed}: {broken}");
                     let mut failures = failures.lock().unwrap();
                     let entry = failures.entry(rule(&broken).to_string()).or_insert((
                         0,

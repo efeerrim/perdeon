@@ -1,7 +1,7 @@
 ---
 name: perdeon
 description: "Manage multi-display curtains, mirroring, and automation."
-version: 0.3.0-beta.2
+version: 0.4.0-beta.1
 author: Perdeon Contributors
 license: GPL-3.0-or-later
 platforms: [linux, macos, windows]
@@ -79,6 +79,7 @@ Use MCP tools when Perdeon's MCP server is registered, or the equivalent `--json
 | Live-reload running daemon | `reload` | `perdeon --json reload` |
 | Signal external session | `session_start` / `session_end` | `perdeon --json session <start\|end>` |
 | Configure poster & protection | `set_poster` | `perdeon --json poster set --outputs ... --background ... --protection-mode <standard\|strict> [--evacuate-windows true\|false] [--dry-run]` |
+| Play or pause a video | `set_poster` | `perdeon --json poster set --background perdeon:aurora --video-paused false --video-speed 100 --video-loop true --video-muted true` |
 | Configure pointer policy | `set_pointer_policy` | `perdeon --json pointer set <block_poster_outputs\|primary_only\|disabled> [--dry-run]` |
 | List/add/remove triggers | `list_triggers`, `add_trigger`, `remove_trigger` | `perdeon --json trigger <list\|add\|remove> ...` |
 | Configure automation policy | `set_automation_policy` | `perdeon --json trigger policy --policy <auto\|confirm\|disabled> --grace-ms N --poll-ms N` |

@@ -4,7 +4,7 @@
 # Normally started by build-glibc-compat.sh, which provides that environment.
 set -euo pipefail
 
-VERSION="${1:-0.3.0-beta.2}"
+VERSION="${1:-0.4.0-beta.1}"
 ARCH="${2:-amd64}"
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 TARGET_DIR="${CARGO_TARGET_DIR:-$REPO_ROOT/target}"
@@ -18,12 +18,19 @@ cd "$REPO_ROOT"
 source packaging/lib/release-env.sh
 perdeon_release_env "$REPO_ROOT" "$TARGET_DIR"
 mkdir -p "$DIST_DIR"
+PERDEON_MEDIA_SOURCE_ARCHIVE="$DIST_DIR/media-source.tar.gz" \
+    packaging/media/build.sh "$STAGE/media" "${PERDEON_MEDIA_SOURCE_DIR:-}"
+(cd "$DIST_DIR" && sha256sum media-source.tar.gz > media-source.tar.gz.sha256)
+for tool in ffmpeg ffprobe ffplay; do
+    perdeon_check_glibc "$STAGE/media/$tool"
+done
 
 # pack_tarball SUFFIX — archive the binary built last together with licenses and docs.
 pack_tarball() {
     local name="perdeon-${VERSION}-linux-x86_64$1"
     mkdir "$STAGE/$name"
     install -m 0755 "$BIN_PATH" "$STAGE/$name/perdeon"
+    cp -R "$STAGE/media" "$STAGE/$name/"
     install -m 0644 LICENSE THIRD_PARTY_LICENSES.md README.md \
         contrib/config.example.toml "$STAGE/$name/"
     perdeon_tar_gz "$DIST_DIR/$name.tar.gz" "$STAGE" "$name"

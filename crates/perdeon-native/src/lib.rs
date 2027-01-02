@@ -10,6 +10,68 @@
 
 use serde::{Deserialize, Serialize};
 
+/// A tool launched to show or update a poster must never start sharing the screen.
+pub fn is_perdeon_tool(name: &str) -> bool {
+    let name = name.to_ascii_lowercase();
+    matches!(
+        name.strip_suffix(".exe").unwrap_or(&name),
+        "ffmpeg" | "ffplay" | "ffprobe" | "curl" | "xattr"
+    )
+}
+
+pub fn is_perdeon_process(name: &str) -> bool {
+    matches!(
+        name.to_ascii_lowercase().as_str(),
+        "perdeon" | "perdeon.exe" | "perdeonw.exe"
+    )
+}
+
+#[cfg(any(test, target_os = "windows", target_os = "macos"))]
+#[doc(hidden)]
+pub fn external_programs(
+    entries: Vec<(u32, u32, String)>,
+    marked: impl Fn(u32) -> bool,
+) -> Vec<String> {
+    let mut own = vec![std::process::id()];
+    own.extend(
+        entries
+            .iter()
+            .filter(|(_, _, name)| is_perdeon_process(name))
+            .map(|(pid, _, _)| *pid),
+    );
+    let mut names: Vec<_> = entries
+        .into_iter()
+        .filter(|(pid, parent, name)| {
+            !name.is_empty()
+                && !own.contains(pid)
+                && !(is_perdeon_tool(name) && (own.contains(parent) || marked(*pid)))
+        })
+        .map(|(_, _, name)| name)
+        .collect();
+    names.sort();
+    names.dedup();
+    names
+}
+
+#[test]
+fn only_our_helpers_are_ignored_by_automation() {
+    assert_eq!(
+        external_programs(
+            vec![
+                (700001, 0, "perdeonw.exe".into()),
+                (700002, 700001, "ffmpeg.exe".into()),
+                (700003, 700001, "curl.exe".into()),
+                (700004, 700000, "ffmpeg.exe".into()),
+                (700005, 700001, "meeting.exe".into()),
+                (700006, std::process::id(), "ffplay".into()),
+                (700007, 1, "ffplay".into()),
+            ],
+            |pid| pid == 700007
+        ),
+        ["ffmpeg.exe", "meeting.exe"]
+    );
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct NativeRect {
     pub x: i32,
@@ -58,6 +120,9 @@ pub struct NativeTrayState {
     pub is_auto: bool,
     pub turkish: bool,
     pub tooltip: String,
+    /// Localized, fixed text only. Never put remote release notes on the desktop.
+    pub update: Option<&'static str>,
+    pub announce: bool,
 }
 
 impl Default for NativeTrayState {
@@ -68,6 +133,8 @@ impl Default for NativeTrayState {
             is_auto: true,
             turkish: false,
             tooltip: "Perdeon".to_string(),
+            update: None,
+            announce: false,
         }
     }
 }
