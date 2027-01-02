@@ -1,11 +1,12 @@
 pkgbase = perdeon
 	pkgdesc = Switch between a poster and desktop mirroring on a second screen
-	pkgver = 0.3.0beta.2
+	pkgver = 0.4.0beta.1
 	pkgrel = 1
 	url = https://github.com/efeerrim/perdeon
 	arch = x86_64
 	license = GPL-3.0-or-later
 	makedepends = rust>=1:1.80
+	depends = ffmpeg
 	depends = gcc-libs
 	depends = glibc
 	depends = libglvnd
@@ -16,7 +17,7 @@ pkgbase = perdeon
 	depends = wayland
 	optdepends = dbus: D-Bus compatibility interface and systemd-logind sleep watcher
 	optdepends = kscreen: KDE Plasma Wayland layout control
-	source = https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/perdeon-0.3.0-beta.2-source.tar.gz
-	sha256sums = 012189bc37f54d78ed80d5868e5fa5fe0d1e129eb1ad2f3be8ee2fbdd1e71630
+	source = https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/perdeon-0.4.0-beta.1-source.tar.gz
+	sha256sums = 4bab2557b8642ca6730da5b4ef15e69c4df2c007723958e412be7e57214dca31
 
 pkgname = perdeon

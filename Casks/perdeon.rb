@@ -1,6 +1,6 @@
 cask "perdeon" do
-  version "0.3.0-beta.2"
-  sha256 "2a06b9d31e5c2d6d6d559a4f4c04ca51985fa9fd9a3f11acda5bc3ff5e536a7b"
+  version "0.4.0-beta.1"
+  sha256 "8b030d79a4a9ebbf76275a024c1690860d560c17734f67b152b4dabffec70415"
 
   url "https://github.com/efeerrim/perdeon/releases/download/v#{version}/Perdeon-#{version}-macos-universal.dmg"
   name "Perdeon"
