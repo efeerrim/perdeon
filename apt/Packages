@@ -1,20 +1,21 @@
 Package: perdeon
-Version: 0.3.0~beta.2
+Version: 0.4.0~beta.1
 Architecture: amd64
 Maintainer: Perdeon Contributors <noreply@github.com>
-Installed-Size: 15336
-Depends: libc6 (>= 2.30), libgcc-s1
+Installed-Size: 18060
+Depends: libc6 (>= 2.30), libgcc-s1, ffmpeg
 Recommends: libegl1, libgl1, libwayland-client0, libwayland-egl1, libx11-6, libx11-xcb1, libxcursor1, libxi6, libxkbcommon0, libxkbcommon-x11-0
-Filename: ./perdeon_0.3.0-beta.2_amd64.deb
-Size: 4757096
-MD5sum: 04861c5e74bc1be560c0499fb13be5f6
-SHA1: a0db3aba29f11f4c2af56c12d3cd0e9dfb136af7
-SHA256: 0649f5678b6dc07d26196b491c3d002969e74ae7fef45e1c9a27b180166a43bc
+Suggests: curl
+Filename: ./perdeon_0.4.0-beta.1_amd64.deb
+Size: 6870080
+MD5sum: 56108f8f44727801cc45b35e02f78833
+SHA1: 27185183bc801ff9120e47ec8fe9e7e94e5a82d2
+SHA256: 093dc6db76544c7b01d1e8888e8b661fea6a59e0b2db6934e840fd420bbbbcf4
 Section: utils
 Priority: optional
 Homepage: https://github.com/efeerrim/perdeon
 Description: show a poster on your second screen
- Perdeon shows a poster on the screen that faces other people and shares your
- own screen only when you want it to, by hand or while a chosen program is open.
+ Perdeon shows a poster on the second screen. It can mirror your desktop
+ on request or while a program you choose is open.
  It comes with a window, a command line and a local MCP server.
 
