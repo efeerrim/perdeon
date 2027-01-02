@@ -291,6 +291,6 @@ system and what happened, or read [how to contribute](CONTRIBUTING.md). Report a
 
 [Architecture](docs/ARCHITECTURE.md) · [Settings file and migration](docs/CONFIG_MIGRATION.md) · [Packages and releases](docs/PACKAGING.md) · [Changelog](CHANGELOG.md)
 
-Copyright (C) 2026 Efe Erim. Perdeon is free software under the [GNU General Public License](LICENSE), version 3 or any later
+Copyright (C) 2026-2027 Efe Erim. Perdeon is free software under the [GNU General Public License](LICENSE), version 3 or any later
 version, and comes without any warranty. Version 0.3.0-beta.1 was published under MIT or Apache-2.0 and keeps those licenses.
 [Licenses of the parts used](THIRD_PARTY_LICENSES.md)

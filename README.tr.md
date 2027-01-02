@@ -289,6 +289,6 @@ sorunlarını [SECURITY.md](SECURITY.md) dosyasında yazdığı gibi bildirin.
 
 [Mimari](docs/ARCHITECTURE.md) · [Ayar dosyası ve taşıma](docs/CONFIG_MIGRATION.md) · [Paketler ve sürümler](docs/PACKAGING.md) · [Değişiklik günlüğü](CHANGELOG.md)
 
-Copyright (C) 2026 Efe Erim. Perdeon, [GNU Genel Kamu Lisansı](LICENSE) (GPL) sürüm 3 veya sonrası ile sunulan özgür bir
+Copyright (C) 2026-2027 Efe Erim. Perdeon, [GNU Genel Kamu Lisansı](LICENSE) (GPL) sürüm 3 veya sonrası ile sunulan özgür bir
 yazılımdır ve hiçbir garanti vermez. 0.3.0-beta.1 sürümü MIT veya Apache-2.0 ile yayımlandı ve o lisanslarla kalır.
 [Kullanılan parçaların lisansları](THIRD_PARTY_LICENSES.md)
