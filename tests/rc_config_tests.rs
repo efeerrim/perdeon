@@ -128,10 +128,23 @@ fn video_controls_are_typed_and_switching_files_starts_muted() {
     for invalid in [
         "perdeon:unknown",
         "https://example.invalid/a.mp4",
-        "//host/movie.mkv",
-        r"\\host\file.mov",
+        "//host/share/movie.mkv",
+        r"\\host\share\file.mov",
     ] {
-        assert!(change(&next, json!({"background":invalid})).is_err());
+        assert!(
+            change(&next, json!({"background":invalid})).is_err(),
+            "{invalid}"
+        );
+    }
+    // On Windows a UNC prefix ends at the share name, even if it looks like a filename.
+    for root in ["//host/movie.mkv", r"\\host\file.mov"] {
+        let result = change(&next, json!({"background":root}));
+        if cfg!(windows) {
+            assert!(Path::new(root).file_name().is_none());
+            assert!(!result.is_ok_and(|cfg| cfg.poster.is_video()), "{root}");
+        } else {
+            assert!(result.is_err(), "{root}");
+        }
     }
     let builtin = change(&next, json!({"background":"perdeon:dusk"})).unwrap();
     assert!(builtin.poster.is_video() && builtin.poster.background_path().is_none());

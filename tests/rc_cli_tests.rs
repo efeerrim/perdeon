@@ -945,7 +945,11 @@ mod desktop_session {
                 .unwrap()
         };
         let ready = || perdeon(&["status"]).status.success();
-        let mut first = session.start_daemon(session.command(bin_path()), "first.log");
+        // This test edits the crash state and starts the replacement itself. A watchdog
+        // taking over in between would own the lock before the second process starts.
+        let mut command = session.command(bin_path());
+        command.env("PERDEON_EXTERNAL_SUPERVISOR", "1");
+        let mut first = session.start_daemon(command, "first.log");
         wait_until("first daemon", ready);
         let state = session.path(".local/state/perdeon/state.json");
         wait_until("state file", || state.exists());
