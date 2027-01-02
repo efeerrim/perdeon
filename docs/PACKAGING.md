@@ -9,7 +9,7 @@ The commands to copy are in the [README](../README.md#install-with-a-package-man
 
 | Package manager | State | Waiting for |
 |---|---|---|
-| Homebrew | **Works.** [Cask](../Casks/perdeon.rb) installed and removed on a Mac with macOS 27.3 | |
+| Homebrew | Homebrew 7.0.25 loaded the [Cask](../Casks/perdeon.rb) and matched the notarized 0.4.0-beta.1 DMG hash on macOS 27.3. | Test installation and removal of this beta. |
 | APT | **Works.** [Repository script](../packaging/repo/build-repo.sh); installed from the public address on Debian 13 and Ubuntu 22.04 | |
 | DNF | **Works.** The same script; installed from the public address on Fedora 44 | |
 | AUR | [PKGBUILD](../packaging/aur/PKGBUILD) works with `makepkg -si`, built and installed on Arch Linux. Not in the AUR | An AUR account; new registrations were closed in December 2026 |
@@ -17,8 +17,8 @@ The commands to copy are in the [README](../README.md#install-with-a-package-man
 | Flatpak | Not offered, reasons below | |
 
 The short forms `brew install --cask perdeon` without a tap, and `apt` or `dnf` without adding a repository, need Homebrew,
-Debian, Ubuntu or Fedora to take Perdeon into their own collections. Homebrew accepts only apps that pass Gatekeeper, so that
-way needs an Apple Developer ID first.
+Debian, Ubuntu or Fedora to take Perdeon into their own collections. Homebrew requires a Gatekeeper assessment for eligible Mac apps.
+The project tap is separate from Homebrew’s official collection.
 
 ## The APT and DNF Repository
 
@@ -84,6 +84,13 @@ the next release and checksum are approved. Do not submit a beta that fails Gate
 [Homebrew Cask](https://docs.brew.sh/Acceptable-Casks).
 
 ### Developer ID and Apple notarization
+
+For 0.4.0-beta.1, the app and each helper were signed with the hardened runtime and secure timestamps.
+The first accepted DMG passed Gatekeeper. To pass the standalone app check as well, we stapled the app
+ticket from that submission, verified that all four executables were unchanged, and created a new DMG.
+We signed and notarized that new disk image and stapled its ticket. Validate both tickets with
+`xcrun stapler validate` and run `syspolicy_check distribution` on the app inside the final image.
+Only then update the cask SHA-256 and sign the final DMG and checksum list with Minisign.
 
 For Apple-verified distribution, the team needs active Apple Developer Program membership
 (including an approved [fee waiver](https://developer.apple.com/help/account/membership/fee-waivers) if eligible),

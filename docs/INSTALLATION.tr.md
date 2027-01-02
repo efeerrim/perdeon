@@ -44,17 +44,15 @@ Perdeon bundan sonra Başlat menüsündedir.
 
 ## macOS
 
-1. [DMG dosyasını açmadan önce doğrulayın](#indirilen-dosyayı-doğrulamak). Kapalı betada Minisign yoksa
+1. [DMG dosyasını açmadan önce doğrulayın](#indirilen-dosyayı-doğrulamak). Minisign yoksa
    tam olarak bu DMG’nin SHA-256 özetini geliştiriciden, kimliğini doğrulayabildiğiniz ayrı bir kanaldan alın.
    Terminal’e `shasum -a 256` yazın, bir boşluk bırakın, DMG’yi pencereye sürükleyip Return’e basın.
    64 karakterin tamamını karşılaştırın. Aynı indirme sayfasındaki özet tek başına yayıncının kimliğini kanıtlamaz.
 2. Doğruladığınız DMG’yi açın. **Perdeon**’u **Uygulamalar**’a sürükleyin, disk görüntüsünü çıkarın ve
    uygulamayı bu klasörden açın. Güncellemede önce menü çubuğundan *Perdeon’dan Çık*’ı, kopyalarken de *Değiştir*’i seçin.
-3. Bu beta yerel (ad hoc) imzalıdır. Developer ID ve Apple noter onayı yoktur. Gatekeeper’ı açık bırakın.
-   **Tek uyarı geliştiricinin tanınmamasıysa** ve doğruladığınız kopyaya güveniyorsanız ilk denemeden sonra
-   *Sistem Ayarları → Gizlilik ve Güvenlik* bölümünde **Yine de Aç** görünebilir. Bu istisnayı yalnızca
-   Perdeon için kullanın. Eski sistemlerde bölüm *Sistem Tercihleri → Güvenlik ve Gizlilik* altındadır.
-   Hasar, zararlı yazılım veya kurum engeli varsa durun. [Apple’ın açıklaması](https://support.apple.com/tr-tr/102445)
+3. Gatekeeper’ı açık tutun. Hem DMG hem de uygulama Developer ID ile imzalandı ve Apple’ın
+   noter onayını aldı. macOS geliştiriciyi doğrulayamıyorsa, hasar veya zararlı yazılım bildiriyorsa
+   ya da kurumunuz uygulamayı engelliyorsa durun. [Apple’ın açıklaması](https://support.apple.com/tr-tr/102445)
 
 Standart imleç koruması Erişilebilirlik izni istemez. Yalnızca sıkı imleç korumasını seçtiyseniz bu izni
 açın. Sürüm değişince macOS izinleri yeniden değerlendirmenizi isteyebilir. Paylaşmadan önce Dock ve

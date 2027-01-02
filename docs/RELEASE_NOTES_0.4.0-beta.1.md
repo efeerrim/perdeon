@@ -17,7 +17,7 @@ Back up your settings and posters. End sharing, quit Perdeon when safe, then rep
 
 **A poster cannot lock the screen or block recording.** Sharing shows the entire desktop. Notifications and system windows can appear over a poster. Crashes, sleep or cable changes can expose the desktop or leave mirroring active. Lock the screen or disconnect it before handling sensitive content.
 
-- The Mac beta has an ad hoc signature and lacks Apple notarization. Gatekeeper may block it. Keep Gatekeeper on. [Mac installation steps](https://github.com/efeerrim/perdeon/blob/v0.4.0-beta.1/docs/INSTALLATION.md#macos)
+- The Universal DMG and Mac app are signed with Developer ID. Both include Apple notarization tickets. Keep Gatekeeper enabled. [Mac installation steps](https://github.com/efeerrim/perdeon/blob/v0.4.0-beta.1/docs/INSTALLATION.md#macos)
 - The Windows installer has no Authenticode signature. Minisign authenticates the checksum list. Windows may show a publisher warning.
 - Moving posters on GNOME Wayland require Curtain Bridge 1.4. Physical display testing remains incomplete. [Known limitations](https://github.com/efeerrim/perdeon/blob/v0.4.0-beta.1/docs/KNOWN_LIMITATIONS.md)
 
@@ -38,7 +38,7 @@ Ayarlarınızı ve posterlerinizi yedekleyin. Paylaşımı bitirin, güvenli old
 
 **Poster ekranı kilitlemez ve kaydı engellemez.** Paylaşım tüm masaüstünü gösterir. Bildirimler ve sistem pencereleri posterin önüne geçebilir. Çökme, uyku veya kablo değişiminde masaüstü görünebilir ya da yansıtma sürebilir. Hassas içerikte ekranı kilitleyin veya ayırın.
 
-- macOS betası yerel imzalıdır. Apple noter onayı yoktur ve Gatekeeper açılışı engelleyebilir. Gatekeeper’ı açık tutun. [Mac kurulum adımları](https://github.com/efeerrim/perdeon/blob/v0.4.0-beta.1/docs/INSTALLATION.tr.md#macos)
+- Universal DMG ve Mac uygulaması Developer ID ile imzalandı. Apple’ın noter onayı her iki dosyaya da eklendi. Gatekeeper’ı açık tutun. [Mac kurulum adımları](https://github.com/efeerrim/perdeon/blob/v0.4.0-beta.1/docs/INSTALLATION.tr.md#macos)
 - Windows kurulum dosyasının Authenticode imzası yoktur. Minisign, imzalanan dosya listesini doğrular. Windows yayıncı uyarısı gösterebilir.
 - GNOME Wayland’da hareketli poster için Curtain Bridge 1.4 gerekir. Fiziksel ekran denemeleri tamamlanmadı. [Bilinen sınırlamalar](https://github.com/efeerrim/perdeon/blob/v0.4.0-beta.1/docs/KNOWN_LIMITATIONS.tr.md)
 

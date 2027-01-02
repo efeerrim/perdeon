@@ -134,7 +134,7 @@ Paket yöneticisiyle kurduysanız yine onu kullanın.
 ### macOS
 
 [DMG dosyasını indirin](https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/Perdeon-0.4.0-beta.1-macos-universal.dmg)
-ve açmadan önce kaynağını doğrulayın. Bu sürüm Apple’ın noter onayından geçmedi. Gatekeeper’ı açık tutun.
+ve açmadan önce doğrulayın. DMG ve uygulama Developer ID ile imzalandı ve Apple’ın noter onayını aldı. Gatekeeper’ı açık tutun.
 macOS 12 ve sonrası, Apple Silicon ve Intel. **Deneysel.** [Adımlar](docs/INSTALLATION.tr.md#macos)
 
 ### Windows

@@ -45,17 +45,15 @@ Perdeon is in the Start menu afterwards.
 
 ## macOS
 
-1. [Check the DMG](#checking-a-download) **before mounting it**. In a private test, if you have no
+1. [Check the DMG](#checking-a-download) **before mounting it**. If you have no
    Minisign, ask the developer for the exact DMG’s SHA-256 through a separate authenticated channel.
    In Terminal, type `shasum -a 256 ` with a trailing space, drag the DMG in, press Return and compare all
    64 characters. A hash from the same download page alone cannot establish who published the file.
 2. Open the verified DMG, drag **Perdeon** to **Applications**, eject the image and launch the installed
    copy. For an update, first choose *Quit Perdeon* in the menu bar, then choose *Replace* when copying.
-3. This beta is signed ad hoc and lacks Developer ID and Apple notarization. Leave Gatekeeper enabled.
-   If the **only** issue is an unidentified developer and you trust this verified copy, macOS may offer
-   **Open Anyway** in *System Settings → Privacy & Security* after the first launch attempt. Use the
-   exception for Perdeon alone. Older systems use *System Preferences → Security & Privacy*.
-   Stop if the file is damaged, malware is reported, or policy blocks it. [Apple’s guidance](https://support.apple.com/en-us/102445)
+3. Keep Gatekeeper enabled. Both the DMG and the app have Developer ID signatures and Apple
+   notarization tickets. If macOS cannot verify the developer, reports damage or malware, or
+   blocks the app by policy, stop. [Apple’s guidance](https://support.apple.com/en-us/102445)
 
 The standard pointer guard needs no Accessibility access. Only enable Accessibility if you choose
 the strict pointer guard. After replacing the beta, macOS may ask you to review permissions again.

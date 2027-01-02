@@ -4,8 +4,9 @@
 
 ## All systems
 
-- Windows may warn about an unknown publisher. The Mac app is ad hoc signed and has no Apple notarization.
-  Gatekeeper may block it. [Verify before opening](INSTALLATION.md#before-the-first-start).
+- Windows may warn about an unknown publisher. On macOS, the signed DMG and app passed Gatekeeper on
+  Apple Silicon. First launch after a browser download on a clean Mac and physical Intel testing remain
+  unverified. [Verify before opening](INSTALLATION.md#before-the-first-start).
 - Update checks need the system curl. Direct downloads require GitHub digests and a developer-signed
   checksum list. The installer only runs when you start it. Use your package manager for managed copies.
 - Packages include the video tools or require them through the package manager. Codecs vary by distribution.

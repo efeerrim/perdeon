@@ -4,8 +4,9 @@
 
 ## Bütün sistemler
 
-- Windows tanınmayan yayıncı uyarısı verebilir. Mac uygulaması yerel imzalıdır ve Apple noter onayı yoktur.
-  Gatekeeper uygulamayı engelleyebilir. [Açmadan önce doğrulayın](INSTALLATION.tr.md#ilk-açılıştan-önce).
+- Windows tanınmayan yayıncı uyarısı verebilir. İmzalı DMG ve uygulama Apple Silicon’da Gatekeeper
+  denetiminden geçti. Temiz bir Mac’te tarayıcıdan indirme sonrası ilk açılış ve fiziksel Intel testi
+  henüz yapılmadı. [Açmadan önce doğrulayın](INSTALLATION.tr.md#ilk-açılıştan-önce).
 - Güncelleme kontrolü için sistemde curl gerekir. Doğrudan indirmelerde GitHub dosya özetleri ve geliştirici
   imzalı liste gerekir. Kurulumu siz başlatırsınız. Paket yöneticisiyle kurduysanız yine onu kullanın.
 - Oynatma araçlarını paket içerir veya paket yöneticisi kurar. Kodek desteği dağıtıma göre değişir.

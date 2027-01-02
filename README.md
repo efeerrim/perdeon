@@ -134,7 +134,7 @@ Stay with your package manager if it installed Perdeon.
 ### macOS
 
 [Download the DMG](https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/Perdeon-0.4.0-beta.1-macos-universal.dmg)
-and verify its origin before opening it. This build lacks Apple notarization. Keep Gatekeeper enabled.
+and verify it before opening. The DMG and app are signed with Developer ID and notarized by Apple. Keep Gatekeeper enabled.
 For macOS 12 or later, Apple Silicon and Intel. **Experimental.** [Steps](docs/INSTALLATION.md#macos)
 
 ### Windows
