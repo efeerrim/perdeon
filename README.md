@@ -48,11 +48,12 @@ Sharing mirrors your entire desktop, including any visible notifications.
 
 ## Features
 
-**In development for [0.4.0-beta.1](docs/RELEASE_NOTES_0.4.0-beta.1.md)**
+**[What’s new in 0.4.0-beta.1](https://github.com/efeerrim/perdeon/releases/tag/v0.4.0-beta.1)**
+
 The Poster page has five stills, including pure black, and two moving scenes. A local MP4, MOV, M4V, WebM or MKV
 can loop, pause or play at 25–200% speed. Sound starts off. Built-in artwork works offline without extra tools.
 [Playback requirements](docs/INSTALLATION.md#video-and-updates-in-040-beta1) apply to your own files.
-The links below still point to the published version.
+We haven’t tested this beta with two physical monitors. Use a sample document to check the audience display before sharing.
 
 - **Your poster on the other screen.** A picture or a plain color, with your logo where you want it.
 - **Share with one click.** The other screen shows the same as yours, until you bring the poster back.
@@ -171,8 +172,8 @@ with their normal updates.
 | Arch, CachyOS, EndeavourOS | [Pacman and AUR](#arch-cachyos-endeavouros-pacman-and-aur) | Recipe from this repository: **available**. `yay` and `paru`: **not yet** |
 | Windows | [WinGet](#windows-winget) | Check the version available in the catalog before installing. |
 
-Installed from their public addresses on 26 December 2026: Homebrew on macOS 27.3, APT on Debian 13 and Ubuntu 22.04, DNF on
-Fedora 44.
+These project sources carry beta releases. We tested the previous beta from the public Homebrew, APT and DNF sources on
+26 December 2026. For 0.4.0-beta.1 we tested local APT and DNF upgrades and checked the Homebrew recipe without installing it.
 
 ### macOS: Homebrew
 

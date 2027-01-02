@@ -4,14 +4,14 @@
 
 ## What changed
 
+- **We did not test this beta with two physical monitors on any platform.** Try a sample document first. A crash can expose your desktop or leave mirroring active. The watchdog may fail to restore the poster.
 - Choose from five still posters, two silent moving posters or a local video. Adjust the speed, loop or pause playback. Sound starts muted. Scaling a low-resolution video cannot restore missing detail.
 - Settings shows the version, last check and release notes. Automatic checks and downloads are separate choices, both off on first launch. Perdeon never runs a downloaded package or restarts itself to update.
 - If the service exits unexpectedly, an independent watchdog tries to restore the poster. Perdeon asks you to check the displays if it cannot identify the primary one.
-- A poster cannot lock the screen. A crash can expose your desktop or leave mirroring active.
 
 ## Upgrading safely
 
-Version 0.3.0-beta.2 has no updater or independent signature check. For direct installs, [verify the Minisign signature and file checksum](https://github.com/efeerrim/perdeon/blob/v0.4.0-beta.1/docs/INSTALLATION.md#checking-a-download). Confirm the public key through a separate trusted channel. If you installed through a package manager, wait for the update there.
+Version 0.3.0-beta.2 has no updater or independent signature check. For direct installs, [verify the Minisign signature and file checksum](https://github.com/efeerrim/perdeon/blob/v0.4.0-beta.1/docs/INSTALLATION.md#checking-a-download). Confirm the [public key](https://perdeon.efeer.im/perdeon.pub) through a separate trusted channel. If you installed through a package manager, wait for the update there.
 
 Back up your settings and posters. End sharing, quit Perdeon when safe, then replace the app or the entire portable folder. A manual selection may return to automatic control after a restart. Check both displays.
 
@@ -19,20 +19,20 @@ Back up your settings and posters. End sharing, quit Perdeon when safe, then rep
 
 - The Universal DMG and Mac app are signed with Developer ID. Both include Apple notarization tickets. Keep Gatekeeper enabled. [Mac installation steps](https://github.com/efeerrim/perdeon/blob/v0.4.0-beta.1/docs/INSTALLATION.md#macos)
 - The Windows installer has no Authenticode signature. Minisign authenticates the checksum list. Windows may show a publisher warning.
-- Moving posters on GNOME Wayland require Curtain Bridge 1.4. Physical display testing remains incomplete. [Known limitations](https://github.com/efeerrim/perdeon/blob/v0.4.0-beta.1/docs/KNOWN_LIMITATIONS.md)
+- Moving posters on GNOME Wayland require Curtain Bridge 1.4. [Known limitations](https://github.com/efeerrim/perdeon/blob/v0.4.0-beta.1/docs/KNOWN_LIMITATIONS.md)
 
 ## Türkçe
 
 ### Ne değişti
 
+- **Bu betayı hiçbir platformda iki fiziksel monitörle denemedik.** Önce örnek bir belgeyle kontrol edin. Perdeon çökerse masaüstünüz görünebilir veya yansıtma sürebilir. Gözcü posteri geri getiremeyebilir.
 - Beş sabit poster, iki sessiz hareketli poster veya kendi videonuzu seçebilirsiniz. Hızı ve döngüyü ayarlayabilir, oynatmayı duraklatabilirsiniz. Ses başlangıçta kapalıdır. Düşük çözünürlüklü videoyu büyütmek görüntüye ayrıntı eklemez.
 - Ayarlar, sürümü, son kontrol zamanını ve değişiklik notlarını gösterir. Otomatik kontrol ve indirme ayrı seçeneklerdir. İlk açılışta ikisi de kapalıdır. Perdeon indirilen paketi kendiliğinden çalıştırmaz veya uygulamayı yeniden başlatmaz.
 - Servis beklenmedik biçimde kapanırsa bağımsız gözcü posteri geri getirmeyi dener. Ana ekran belirlenemediğinde ekranları kontrol etmeniz istenir.
-- Poster ekranı kilitlemez. Çökme sırasında masaüstünüz görünebilir veya paylaşım sürebilir.
 
 ### Güvenli geçiş
 
-0.3.0-beta.2’de güncelleyici ve bağımsız imza kontrolü yok. Doğrudan kurulumda [Minisign imzasını ve dosya özetini doğrulayın](https://github.com/efeerrim/perdeon/blob/v0.4.0-beta.1/docs/INSTALLATION.tr.md#indirilen-dosyayı-doğrulamak). Açık anahtarı ayrı, güvenilir bir kanaldan doğrulayın. Paket yöneticisi kullandıysanız aynı kanalı bekleyin.
+0.3.0-beta.2’de güncelleyici ve bağımsız imza kontrolü yok. Doğrudan kurulumda [Minisign imzasını ve dosya özetini doğrulayın](https://github.com/efeerrim/perdeon/blob/v0.4.0-beta.1/docs/INSTALLATION.tr.md#indirilen-dosyayı-doğrulamak). [Açık anahtarı](https://perdeon.efeer.im/perdeon.pub) ayrı, güvenilir bir kanaldan doğrulayın. Paket yöneticisi kullandıysanız aynı kanalı bekleyin.
 
 Ayarlarınızı ve posterlerinizi yedekleyin. Paylaşımı bitirin, güvenli olduğunda Perdeon’dan çıkın ve uygulamayı veya taşınabilir klasörün tamamını değiştirin. Yeniden açılışta elle yaptığınız seçim otomatiğe dönebilir. İki ekranı da kontrol edin.
 
@@ -40,7 +40,7 @@ Ayarlarınızı ve posterlerinizi yedekleyin. Paylaşımı bitirin, güvenli old
 
 - Universal DMG ve Mac uygulaması Developer ID ile imzalandı. Apple’ın noter onayı her iki dosyaya da eklendi. Gatekeeper’ı açık tutun. [Mac kurulum adımları](https://github.com/efeerrim/perdeon/blob/v0.4.0-beta.1/docs/INSTALLATION.tr.md#macos)
 - Windows kurulum dosyasının Authenticode imzası yoktur. Minisign, imzalanan dosya listesini doğrular. Windows yayıncı uyarısı gösterebilir.
-- GNOME Wayland’da hareketli poster için Curtain Bridge 1.4 gerekir. Fiziksel ekran denemeleri tamamlanmadı. [Bilinen sınırlamalar](https://github.com/efeerrim/perdeon/blob/v0.4.0-beta.1/docs/KNOWN_LIMITATIONS.tr.md)
+- GNOME Wayland’da hareketli poster için Curtain Bridge 1.4 gerekir. [Bilinen sınırlamalar](https://github.com/efeerrim/perdeon/blob/v0.4.0-beta.1/docs/KNOWN_LIMITATIONS.tr.md)
 
 ### Kaynaklar / Sources
 

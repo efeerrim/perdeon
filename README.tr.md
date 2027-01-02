@@ -48,11 +48,12 @@ Paylaşım sırasında açık bildirimler dahil tüm masaüstünüz karşı ekra
 
 ## Özellikler
 
-**[0.4.0-beta.1](docs/RELEASE_NOTES_0.4.0-beta.1.md#türkçe) için geliştirmede**
+**[0.4.0-beta.1 sürümündeki yenilikler](https://github.com/efeerrim/perdeon/releases/tag/v0.4.0-beta.1#türkçe)**
+
 Poster sayfasında tam siyah dahil beş sabit ve iki hareketli seçenek var. Kendi MP4, MOV, M4V, WebM veya MKV dosyanızı
 döngüye alabilir, duraklatabilir ve hızını %25–200 arasında ayarlayabilirsiniz. Ses başlangıçta kapalıdır.
 Hazır posterler ek araç gerektirmez. Kendi dosyalarınız için [oynatma gereksinimlerine](docs/INSTALLATION.tr.md#video-ve-güncellemeler)
-bakın. Aşağıdaki bağlantılar yayımlanmış sürüme gider.
+bakın. Bu betayı iki fiziksel monitörle denemedik. Paylaşıma başlamadan önce örnek bir belgeyle karşı ekranı kontrol edin.
 
 - **Karşı ekranda sizin posteriniz.** Bir resim veya düz renk, istediğiniz yerde logonuzla.
 - **Tek tıkla paylaşım.** Siz posteri geri getirene kadar karşı ekran sizinkinin aynısını gösterir.
@@ -171,7 +172,8 @@ güncellemeleriyle getirir.
 | Arch, CachyOS, EndeavourOS | [Pacman ve AUR](#arch-cachyos-endeavouros-pacman-ve-aur) | Bu depodaki tarif: **kullanılabilir**. `yay` ve `paru`: **henüz değil** |
 | Windows | [WinGet](#windows-winget) | Kurmadan önce katalogdaki sürümü kontrol edin. |
 
-26 Aralık 2026'da herkese açık adreslerinden kuruldu: macOS 27.3'te Homebrew, Debian 13 ve Ubuntu 22.04'te APT, Fedora 44'te DNF.
+Bu proje depoları beta sürümlerini sunar. 26 Aralık 2026’da önceki betayı herkese açık Homebrew, APT ve DNF kaynaklarından
+kurduk. 0.4.0-beta.1 için yerel APT ve DNF yükseltmelerini denedik. Homebrew tarifini kurulum yapmadan kontrol ettik.
 
 ### macOS: Homebrew
 

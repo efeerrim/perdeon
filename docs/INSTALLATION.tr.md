@@ -78,8 +78,8 @@ Sonra Perdeon'u uygulama menüsünden açın. Ekranlarınızı bulur ve bilmesi 
 ## İndirilen Dosyayı Doğrulamak
 
 Doğrudan 0.4.0-beta.1 kurulumunda paketi, `SHA256SUMS.txt` ve `SHA256SUMS.txt.minisig` dosyalarını aynı
-sürümden alıp bir klasöre kaydedin. Perdeon’un Ed25519 doğrulama dosyasını (`perdeon.pub`) ayrıca güvenilir
-bir kaynaktan alın. Açık anahtarın tamamını geliştiriciyle farklı bir kanaldan karşılaştırın.
+sürümden alıp bir klasöre kaydedin. [Perdeon’un açık doğrulama anahtarını](https://perdeon.efeer.im/perdeon.pub)
+aynı klasöre `perdeon.pub` adıyla kaydedin. Anahtarın tamamını geliştiriciyle bağımsız bir kanaldan karşılaştırın.
 Bu klasörde [Minisign](https://jedisct1.github.io/minisign/) ile doğrulayın.
 
 ```sh

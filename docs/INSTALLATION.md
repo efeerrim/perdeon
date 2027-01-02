@@ -80,8 +80,8 @@ Then open Perdeon from the application menu. It finds your screens and asks what
 ## Checking a Download
 
 For 0.4.0-beta.1 direct installations, save the package, `SHA256SUMS.txt` and `SHA256SUMS.txt.minisig`
-from the same release in one folder. Obtain the Perdeon Ed25519 verification file `perdeon.pub` separately
-from a trusted source. Check the full key with the developer over another channel. In that folder run
+from the same release in one folder. Save [Perdeon’s public verification key](https://perdeon.efeer.im/perdeon.pub)
+as `perdeon.pub` in that folder. Confirm the full key with the developer through an independent channel. Then run
 [Minisign](https://jedisct1.github.io/minisign/).
 
 ```sh
