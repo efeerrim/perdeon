@@ -73,6 +73,21 @@ ALLOWED_IMAGES = {
     "17977f77a0efda5a90042fd103ff7128601a02011eeac8a138c0e44fad2152ff": "Inno Setup 6.7 wizard picture, dark",
 }
 
+# Only the raw outer file can contain these compressed fragments. The extracted
+# executables must still contain the original, unmodified allowlisted JPEGs.
+PACKED_POSTERS = {
+    # Inno Setup's executable filter transforms four bytes after E9 in silk-small.jpg.
+    "3a35147f2e58118a5dd8da6bc890a81129b67d35c90b43458498c469487c37d9": "-setup.exe",
+    # A 12-byte zstd frame header splits atrium.jpg in the SquashFS stream.
+    "3527ba625415e4216dc99ec5aefc50cf347c5cb688c5d9c70365ff7fe9f15cff": ".AppImage",
+}
+
+# Preserve upstream copyright contacts only in these exact AppImage license files.
+RUNTIME_NOTICES = {
+    "squashfuse.txt": "9e909cc8a8ba27b1a649c964cf9eda37de911f3138c2b64e6d2f01703904ac13",
+    "zlib.txt": "845efc77857d485d91fb3e0b884aaa929368c717ae8186b66fe1ed2495753243",
+}
+
 SECRET_PATTERNS = [
     ("private-key", re.compile(r"BEGIN (?:RSA |EC |OPENSSH |DSA |PGP )?PRIVATE KEY")),
     ("github-token", re.compile(r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{30,}\b")),
@@ -354,6 +369,10 @@ class Auditor:
         for pattern, encoding in ((UTF8_RUN, "utf-8"), (UTF16_RUN, "utf-16-le")):
             runs = [m.group().decode(encoding, "replace") for m in pattern.finditer(data)]
             hits = self.text_categories("\n".join(runs), binary)
+            if "email" in hits and not binary:
+                notice = label.partition(".AppImage!AppDir/usr/share/doc/perdeon/runtime/")[2]
+                if notice in RUNTIME_NOTICES and hashlib.sha256(data).hexdigest() == RUNTIME_NOTICES[notice]:
+                    hits.discard("email")
             if ("email" in hits and encoding == "utf-8" and label.endswith("/ffplay")
                     and data.startswith(b"\xca\xfe\xba\xbe") and FFPLAY_ARM64_CODE in data):
                 other = data.replace(FFPLAY_ARM64_CODE, b"\0")
@@ -411,7 +430,9 @@ class Auditor:
             if image_digest in self.rejected_hashes:
                 self.report("denylisted-file", label)
             elif image_digest not in ALLOWED_IMAGES and digest not in ALLOWED_IMAGES:
-                self.report("image-not-allowlisted", label)
+                outer = PACKED_POSTERS.get(image_digest)
+                if not (outer and label.endswith(outer) and data.startswith(b"MZ" if outer == "-setup.exe" else b"\x7fELF")):
+                    self.report("image-not-allowlisted", label)
 
         self.scan_text(data, label, packed=self.pick_unpacker(path, data) is not None)
         self.open_container(path, data, label, depth)

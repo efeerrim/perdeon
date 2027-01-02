@@ -13,7 +13,7 @@ The commands to copy are in the [README](../README.md#install-with-a-package-man
 | APT | **Works.** [Repository script](../packaging/repo/build-repo.sh); installed from the public address on Debian 13 and Ubuntu 22.04 | |
 | DNF | **Works.** The same script; installed from the public address on Fedora 44 | |
 | AUR | [PKGBUILD](../packaging/aur/PKGBUILD) works with `makepkg -si`, built and installed on Arch Linux. Not in the AUR | An AUR account; new registrations were closed in December 2026 |
-| WinGet | [Manifests](../packaging/winget) pass `winget validate`; installed and removed with WinGet 1.30 on Windows Server 2025. [Submitted](https://github.com/microsoft/winget-pkgs/pull/517962) | The contributor agreement, which the owner accepts, and the review |
+| WinGet | Microsoft [merged 0.3.0-beta.2](https://github.com/microsoft/winget-pkgs/pull/517962). That version was tested with WinGet 1.30 on Windows Server 2025. | Validate the [new manifests](../packaging/winget) on Windows and submit them after this version is public. |
 | Flatpak | Not offered, reasons below | |
 
 The short forms `brew install --cask perdeon` without a tap, and `apt` or `dnf` without adding a repository, need Homebrew,
@@ -136,8 +136,16 @@ Changing any package, even to add a platform signature, requires a fresh manifes
 The DEB, RPM and AUR recipes resolve FFmpeg through the distribution. Check that the target repository
 provides ffmpeg, ffprobe and ffplay and the required codecs. Both Linux tarballs and AppImages,
 Windows Setup and ZIP, and macOS bundles ship these as separate executables. Perdeon never fetches
-codecs at runtime. The Windows builder uses MSYS2 UCRT64.
+codecs at runtime. The Windows builder uses MSYS2 UCRT64. A Linux x86_64 packaging host with
+MinGW-w64 can use `PERDEON_MEDIA_MINGW_CROSS=1 bash packaging/media/build.sh dist/media/windows`.
+Check each helper with `-version` and `-L` in a Windows environment without MinGW on PATH.
+Keep the installer and portable ZIP on the same pair of executables and the same media directory.
 The macOS builder creates two slices per helper and signs the helpers before the bundle.
+
+For the optional AppImage, pass a verified runtime to `appimagetool --runtime-file` when packing the
+staged AppDir. Retain the runtime licenses and the matching sources, including the libfuse patch
+and build instructions. Include the AppImage and its runtime source archive in the signed list.
+The portable Linux tarball remains the direct download used by the updater.
 
 `packaging/media/build.sh` checks the pinned upstream archives for [FFmpeg](https://ffmpeg.org/legal.html)
 and [SDL2](https://www.libsdl.org/license.php). The restricted build disables networking, GPL, version 3

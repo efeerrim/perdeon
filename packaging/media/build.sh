@@ -5,6 +5,12 @@ out=${1:?usage: build.sh OUTPUT [SOURCE_DIRECTORY]}
 src=${2:-}
 jobs=${PERDEON_MEDIA_JOBS:-4}
 here=$(cd "$(dirname "$0")" && pwd)
+# PERDEON_MEDIA_MINGW_CROSS=1 builds the Windows helpers on a Linux x86_64 packaging host.
+host=$(uname -s)
+if [[ ${PERDEON_MEDIA_MINGW_CROSS:-0} == 1 ]]; then
+    [[ $host == Linux && $(uname -m) == x86_64 ]] || exit 2
+    host=MINGW_CROSS
+fi
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$out"
@@ -40,7 +46,7 @@ tools=(ffmpeg ffprobe ffplay)
 build() (
     local arch=$1 target=$2 prefix=$tmp/$1/sdl suffix=""
     local -a sdl_flags=() platform=()
-    case "$(uname -s)" in
+    case "$host" in
         Darwin)
             export MACOSX_DEPLOYMENT_TARGET=12.0
             export CC="clang -arch $arch" CXX="clang++ -arch $arch"
@@ -52,8 +58,15 @@ build() (
             ;;
         MINGW*|MSYS*|UCRT*)
             suffix=.exe
+            # FFmpeg 9.1 links dxva2_vp9.o only when the base VP9 backend is enabled.
             platform=(--enable-d3d11va --enable-dxva2 --extra-ldflags=-static
-                "--enable-hwaccel=h264_d3d11va,h264_d3d11va2,hevc_d3d11va,hevc_d3d11va2,vp9_d3d11va2,h264_dxva2,hevc_dxva2")
+                "--enable-hwaccel=h264_d3d11va,h264_d3d11va2,hevc_d3d11va,hevc_d3d11va2,vp9_d3d11va,vp9_d3d11va2,h264_dxva2,hevc_dxva2")
+            if [[ $host == MINGW_CROSS ]]; then
+                sdl_flags=(--host=x86_64-w64-mingw32)
+                platform+=(--enable-cross-compile --target-os=mingw32 --arch=x86_64
+                    --cross-prefix=x86_64-w64-mingw32- --pkg-config=pkg-config)
+                export PKG_CONFIG_LIBDIR="$prefix/lib/pkgconfig"
+            fi
             ;;
         Linux)
             sdl_flags=(--disable-video-x11 --disable-video-wayland --disable-video-kmsdrm
@@ -117,4 +130,11 @@ if [[ $(uname -s) == Darwin ]]; then
 else
     build "$(uname -m)" "$out"
 fi
-for tool in "${tools[@]}"; do "$out/$tool" -version | sed -n '1p'; done
+for tool in "${tools[@]}"; do
+    if [[ $host == MINGW_CROSS ]]; then
+        # A Windows runtime is needed for the separate -version smoke test.
+        x86_64-w64-mingw32-objdump -f "$out/$tool.exe" | grep 'file format pei-x86-64'
+    else
+        "$out/$tool" -version | sed -n '1p'
+    fi
+done

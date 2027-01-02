@@ -2,17 +2,17 @@
 
 [Türkçe](INSTALLATION.tr.md)
 
-The table lists public downloads. The verification steps below cover the first signed beta.
+The table lists the files for 0.4.0-beta.1. Verify the download before opening it.
 Keep your configuration and original poster files when replacing an older copy.
 
 | System | Status | File on the [releases page](https://github.com/efeerrim/perdeon/releases) |
 |---|---|---|
-| Windows 11 | Beta | `Perdeon-0.3.0-beta.2-windows-x64-setup.exe` |
+| Windows 11 | Beta | `Perdeon-0.4.0-beta.1-windows-x64-setup.exe` |
 | Windows 10 (1607 or later) | Experimental | the same |
-| macOS 12 or later, Apple Silicon and Intel | Experimental | `Perdeon-0.3.0-beta.2-macos-universal.dmg` |
-| Debian, Ubuntu, Linux Mint | Beta | `perdeon_0.3.0-beta.2_amd64.deb` |
-| Fedora | Beta | `perdeon-0.3.0-beta.2-1.x86_64.rpm` |
-| Other Linux systems (x86-64) | Beta | `perdeon-0.3.0-beta.2-linux-x86_64.tar.gz` |
+| macOS 12 or later, Apple Silicon and Intel | Experimental | `Perdeon-0.4.0-beta.1-macos-universal.dmg` |
+| Debian, Ubuntu, Linux Mint | Beta | `perdeon_0.4.0-beta.1_amd64.deb` |
+| Fedora | Beta | `perdeon-0.4.0-beta.1-1.x86_64.rpm` |
+| Other Linux systems (x86-64) | Beta | `perdeon-0.4.0-beta.1-linux-x86_64.tar.gz` |
 
 What does not work yet is in the [known limitations](KNOWN_LIMITATIONS.md). The commands for Homebrew, APT,
 DNF and the AUR recipe, and the state of WinGet, are in the [README](../README.md#install-with-a-package-manager).
@@ -32,7 +32,7 @@ DNF and the AUR recipe, and the state of WinGet, are in the [README](../README.m
 
 ## Windows
 
-1. Open `Perdeon-0.3.0-beta.2-windows-x64-setup.exe`.
+1. Open `Perdeon-0.4.0-beta.1-windows-x64-setup.exe`.
 2. Stop if Windows reports malware or you cannot verify the publisher and file. Follow your organization’s policy.
 3. Choose whether Perdeon starts with the computer, then **Install**. No administrator password is needed.
 4. Leave **Launch Perdeon** checked on the last page. Perdeon opens and finds your screens.
@@ -41,7 +41,7 @@ Perdeon is in the Start menu afterwards.
 
 - **Update:** when the displays can safely be uncovered, quit Perdeon and run the new installer. It keeps your settings.
 - **Remove:** *Settings*, *Apps*, *Installed apps*, Perdeon, *Uninstall*. Settings and posters stay in `%APPDATA%\Perdeon`; delete that folder if you want them gone too.
-- **Without installing:** unpack `Perdeon-0.3.0-beta.2-windows-x64-portable.zip` anywhere and open `perdeonw.exe`.
+- **Without installing:** unpack `Perdeon-0.4.0-beta.1-windows-x64-portable.zip` anywhere and open `perdeonw.exe`.
 
 ## macOS
 
@@ -124,8 +124,8 @@ to the previous public release.
 The window does all of this too.
 
 ```bash
-sudo apt install ./perdeon_0.3.0-beta.2_amd64.deb       # Debian, Ubuntu, Linux Mint
-sudo dnf install ./perdeon-0.3.0-beta.2-1.x86_64.rpm    # Fedora
+sudo apt install ./perdeon_0.4.0-beta.1_amd64.deb       # Debian, Ubuntu, Linux Mint
+sudo dnf install ./perdeon-0.4.0-beta.1-1.x86_64.rpm    # Fedora
 systemctl --user enable --now perdeon.service           # start now and with the session
 ```
 

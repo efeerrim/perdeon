@@ -2,17 +2,17 @@
 
 [English](INSTALLATION.md)
 
-Tabloda yayımlanmış dosyalar var. Aşağıdaki doğrulama adımları ilk imzalı betayı da kapsar.
+Tabloda 0.4.0-beta.1 için dosya adları var. İndirdiğiniz dosyayı açmadan önce doğrulayın.
 Eski sürümü değiştirirken ayarlarınızı ve özgün poster dosyalarınızı saklayın.
 
 | Sistem | Durum | [İndirme sayfasındaki](https://github.com/efeerrim/perdeon/releases) dosya |
 |---|---|---|
-| Windows 11 | Beta | `Perdeon-0.3.0-beta.2-windows-x64-setup.exe` |
+| Windows 11 | Beta | `Perdeon-0.4.0-beta.1-windows-x64-setup.exe` |
 | Windows 10 (1607 veya üstü) | Deneysel | aynı dosya |
-| macOS 12 veya üstü, Apple Silicon ve Intel | Deneysel | `Perdeon-0.3.0-beta.2-macos-universal.dmg` |
-| Debian, Ubuntu, Linux Mint | Beta | `perdeon_0.3.0-beta.2_amd64.deb` |
-| Fedora | Beta | `perdeon-0.3.0-beta.2-1.x86_64.rpm` |
-| Diğer Linux sistemleri (x86-64) | Beta | `perdeon-0.3.0-beta.2-linux-x86_64.tar.gz` |
+| macOS 12 veya üstü, Apple Silicon ve Intel | Deneysel | `Perdeon-0.4.0-beta.1-macos-universal.dmg` |
+| Debian, Ubuntu, Linux Mint | Beta | `perdeon_0.4.0-beta.1_amd64.deb` |
+| Fedora | Beta | `perdeon-0.4.0-beta.1-1.x86_64.rpm` |
+| Diğer Linux sistemleri (x86-64) | Beta | `perdeon-0.4.0-beta.1-linux-x86_64.tar.gz` |
 
 Henüz çalışmayanlar [bilinen sınırlamalarda](KNOWN_LIMITATIONS.tr.md) yazılı. Homebrew, APT, DNF ve AUR tarifinin
 komutları ile WinGet'in durumu [README](../README.tr.md#paket-yöneticisiyle-kurulum) sayfasında.
@@ -31,7 +31,7 @@ komutları ile WinGet'in durumu [README](../README.tr.md#paket-yöneticisiyle-ku
 
 ## Windows
 
-1. `Perdeon-0.3.0-beta.2-windows-x64-setup.exe` dosyasını açın.
+1. `Perdeon-0.4.0-beta.1-windows-x64-setup.exe` dosyasını açın.
 2. Windows zararlı yazılım bildirirse veya dosyayı ve yayıncıyı doğrulayamıyorsanız durun. Kurumunuzun güvenlik kurallarına uyun.
 3. Perdeon'un bilgisayarla birlikte açılıp açılmayacağını seçin, sonra **Kur** düğmesine tıklayın. Yönetici parolası gerekmez.
 4. Son sayfada Perdeon'u başlatma kutusunu işaretli bırakın. Perdeon açılır ve ekranlarınızı bulur.
@@ -40,7 +40,7 @@ Perdeon bundan sonra Başlat menüsündedir.
 
 - **Güncelleme:** Ekranın açılması güvenli olduğunda Perdeon’dan çıkıp yeni sürümün kurulum dosyasını açın. Ayarlarınız korunur.
 - **Kaldırma:** *Ayarlar*, *Uygulamalar*, *Yüklü uygulamalar*, Perdeon, *Kaldır*. Ayarlar ve posterler `%APPDATA%\Perdeon` klasöründe kalır. Onları da istemiyorsanız klasörü silin.
-- **Kurmadan kullanma:** `Perdeon-0.3.0-beta.2-windows-x64-portable.zip` dosyasını istediğiniz yere çıkarın ve `perdeonw.exe` dosyasını açın.
+- **Kurmadan kullanma:** `Perdeon-0.4.0-beta.1-windows-x64-portable.zip` dosyasını istediğiniz yere çıkarın ve `perdeonw.exe` dosyasını açın.
 
 ## macOS
 

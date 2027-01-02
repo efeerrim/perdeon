@@ -24,15 +24,15 @@ Sharing mirrors your entire desktop, including any visible notifications.
 > would be unsafe. [How recovery works](docs/PRIVACY_AND_SECURITY.md#5-video-and-failure-boundaries)
 
 <p align="center">
-  <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-macos-universal.dmg"><img src="docs/images/download-macos.en.svg" width="256" height="64" alt="Download for macOS (DMG, Experimental)"></a>
-  <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-windows-x64-setup.exe"><img src="docs/images/download-windows.en.svg" width="256" height="64" alt="Download for Windows (installer, Beta on Windows 11)"></a>
+  <a href="https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/Perdeon-0.4.0-beta.1-macos-universal.dmg"><img src="docs/images/download-macos.en.svg" width="256" height="64" alt="Download for macOS (DMG, Experimental)"></a>
+  <a href="https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/Perdeon-0.4.0-beta.1-windows-x64-setup.exe"><img src="docs/images/download-windows.en.svg" width="256" height="64" alt="Download for Windows (installer, Beta on Windows 11)"></a>
   <a href="#linux"><img src="docs/images/download-linux.en.svg" width="256" height="64" alt="Download for Linux (DEB, RPM or TAR.GZ, Beta)"></a>
 </p>
 
 <p align="center">
-  Linux: <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/perdeon_0.3.0-beta.2_amd64.deb">DEB</a> · <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/perdeon-0.3.0-beta.2-1.x86_64.rpm">RPM</a> · <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/perdeon-0.3.0-beta.2-linux-x86_64.tar.gz">TAR.GZ</a> &nbsp;|&nbsp;
-  Windows: <a href="https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-windows-x64-portable.zip">portable ZIP</a> &nbsp;|&nbsp;
-  <a href="https://github.com/efeerrim/perdeon/releases/tag/v0.3.0-beta.2">All files and checksums</a>
+  Linux: <a href="https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/perdeon_0.4.0-beta.1_amd64.deb">DEB</a> · <a href="https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/perdeon-0.4.0-beta.1-1.x86_64.rpm">RPM</a> · <a href="https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/perdeon-0.4.0-beta.1-linux-x86_64.tar.gz">TAR.GZ</a> &nbsp;|&nbsp;
+  Windows: <a href="https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/Perdeon-0.4.0-beta.1-windows-x64-portable.zip">portable ZIP</a> &nbsp;|&nbsp;
+  <a href="https://github.com/efeerrim/perdeon/releases/tag/v0.4.0-beta.1">All files and checksums</a>
 </p>
 
 <p align="center">Prefer a terminal? <a href="#install-with-a-package-manager">Homebrew, APT, DNF, AUR and WinGet</a></p>
@@ -133,27 +133,27 @@ Stay with your package manager if it installed Perdeon.
 
 ### macOS
 
-[Download the DMG](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-macos-universal.dmg)
+[Download the DMG](https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/Perdeon-0.4.0-beta.1-macos-universal.dmg)
 and verify its origin before opening it. This build lacks Apple notarization. Keep Gatekeeper enabled.
 For macOS 12 or later, Apple Silicon and Intel. **Experimental.** [Steps](docs/INSTALLATION.md#macos)
 
 ### Windows
 
-[Download the installer](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-windows-x64-setup.exe)
+[Download the installer](https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/Perdeon-0.4.0-beta.1-windows-x64-setup.exe)
 and check its origin. Stop if Windows reports malware or the file fails verification. **Beta** on Windows 11, **Experimental**
 on Windows 10. [Steps](docs/INSTALLATION.md#windows)
 
 To use Perdeon without installing it, unpack the
-[portable ZIP](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-windows-x64-portable.zip)
+[portable ZIP](https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/Perdeon-0.4.0-beta.1-windows-x64-portable.zip)
 and open `perdeonw.exe`.
 
 ### Linux
 
 | Your system | File |
 |---|---|
-| Debian, Ubuntu, Linux Mint | [Download the DEB](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/perdeon_0.3.0-beta.2_amd64.deb) |
-| Fedora | [Download the RPM](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/perdeon-0.3.0-beta.2-1.x86_64.rpm) |
-| Any other | [Download the TAR.GZ](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/perdeon-0.3.0-beta.2-linux-x86_64.tar.gz), unpack it and open `perdeon` |
+| Debian, Ubuntu, Linux Mint | [Download the DEB](https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/perdeon_0.4.0-beta.1_amd64.deb) |
+| Fedora | [Download the RPM](https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/perdeon-0.4.0-beta.1-1.x86_64.rpm) |
+| Any other | [Download the TAR.GZ](https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/perdeon-0.4.0-beta.1-linux-x86_64.tar.gz), unpack it and open `perdeon` |
 
 Open the DEB or RPM file, and the software center of your system installs it. All of them are for 64-bit Intel and AMD
 computers. **Beta.** [Steps](docs/INSTALLATION.md#linux)
@@ -169,7 +169,7 @@ with their normal updates.
 | Debian, Ubuntu, Linux Mint | [APT](#debian-ubuntu-linux-mint-apt) | **Available** |
 | Fedora | [DNF](#fedora-dnf) | **Available** |
 | Arch, CachyOS, EndeavourOS | [Pacman and AUR](#arch-cachyos-endeavouros-pacman-and-aur) | Recipe from this repository: **available**. `yay` and `paru`: **not yet** |
-| Windows | [WinGet](#windows-winget) | **Not yet**, use the [installer](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-windows-x64-setup.exe) |
+| Windows | [WinGet](#windows-winget) | Check the version available in the catalog before installing. |
 
 Installed from their public addresses on 26 December 2026: Homebrew on macOS 27.3, APT on Debian 13 and Ubuntu 22.04, DNF on
 Fedora 44.
@@ -217,22 +217,17 @@ makepkg -si
 ```
 
 Built and installed on Arch Linux before the release, not tried on CachyOS and EndeavourOS. To avoid building, take the
-[TAR.GZ](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/perdeon-0.3.0-beta.2-linux-x86_64.tar.gz).
+[TAR.GZ](https://github.com/efeerrim/perdeon/releases/download/v0.4.0-beta.1/perdeon-0.4.0-beta.1-linux-x86_64.tar.gz).
 
-**Not available yet:** Perdeon is not in the AUR, because the AUR accepts no new accounts at the moment. Once it is there, one of
-these will do:
-
-```bash
-yay -S perdeon
-paru -S perdeon
-```
+Perdeon has no public AUR entry. Use the recipe in this repository.
 
 ### Windows: WinGet
 
-**Not available yet:** Perdeon was [submitted to Microsoft's collection](https://github.com/microsoft/winget-pkgs/pull/517962) and
-waits for the review. Until then, use the [installer](https://github.com/efeerrim/perdeon/releases/download/v0.3.0-beta.2/Perdeon-0.3.0-beta.2-windows-x64-setup.exe). Once it is accepted, this will do:
+Microsoft [accepted 0.3.0-beta.2](https://github.com/microsoft/winget-pkgs/pull/517962). New versions go through a separate review.
+If you already use WinGet, wait for the version you want in its catalog before upgrading.
 
 ```powershell
+winget show --id Perdeon.Perdeon --exact --versions
 winget install --id Perdeon.Perdeon --exact
 ```
 
